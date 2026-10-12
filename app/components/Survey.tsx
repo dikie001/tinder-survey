@@ -8,9 +8,10 @@ import { SurveyData, QUESTIONS } from "./questions";
 
 interface SurveyProps {
   onSubmit: (data: SurveyData) => void;
+  selectedReward: "gold" | "cash" | null;
 }
 
-export default function Survey({ onSubmit }: SurveyProps) {
+export default function Survey({ onSubmit, selectedReward }: SurveyProps) {
   const [currentStep, setCurrentStep] = useState(0);
   const [data, setData] = useState<SurveyData>({
     q1_duration: "",
@@ -108,20 +109,20 @@ export default function Survey({ onSubmit }: SurveyProps) {
   };
 
   return (
-    <div className="min-h-screen bg-white flex flex-col">
+    <div className="min-h-screen bg-gradient-to-br from-pink-50 via-white to-purple-50 flex flex-col">
       <Header />
 
       <main className="flex-1 flex items-center justify-center px-4 py-6 md:py-8">
         <div className="w-full max-w-2xl">
-          <div className="bg-white rounded-2xl shadow-md overflow-hidden border border-gray-200">
+          <div className="bg-white rounded-2xl shadow-lg overflow-hidden border-2 border-pink-100">
             {/* Dotted Progress Indicator */}
             <div className="px-6 pt-4 flex items-center justify-center gap-1.5">
               {Array.from({ length: totalSteps }).map((_, i) => (
                 <div
                   key={i}
                   className={`rounded-full transition-all duration-300 ${i < currentStep + 1
-                      ? "bg-pink-500 w-2.5 h-2.5"
-                      : "bg-gray-300 w-1.5 h-1.5"
+                    ? "bg-pink-500 w-2.5 h-2.5"
+                    : "bg-gray-300 w-1.5 h-1.5"
                     }`}
                 />
               ))}
