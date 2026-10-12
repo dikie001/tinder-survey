@@ -28,6 +28,7 @@ export default function Survey({ onSubmit, selectedReward }: SurveyProps) {
 
   const currentQuestion = QUESTIONS[currentStep];
   const totalSteps = QUESTIONS.length;
+  const progressPercentage = ((currentStep + 1) / totalSteps) * 100;
 
   const validateCurrentQuestion = (): boolean => {
     const newErrors: Record<string, string> = {};
@@ -62,6 +63,7 @@ export default function Survey({ onSubmit, selectedReward }: SurveyProps) {
     if (validateCurrentQuestion()) {
       if (currentStep < totalSteps - 1) {
         setCurrentStep(currentStep + 1);
+        window.scrollTo({ top: 0, behavior: "smooth" });
       } else {
         handleSubmit();
       }
@@ -72,6 +74,7 @@ export default function Survey({ onSubmit, selectedReward }: SurveyProps) {
     if (currentStep > 0) {
       setCurrentStep(currentStep - 1);
       setErrors({});
+      window.scrollTo({ top: 0, behavior: "smooth" });
     }
   };
 
@@ -112,29 +115,24 @@ export default function Survey({ onSubmit, selectedReward }: SurveyProps) {
     <div className="min-h-screen bg-gradient-to-br from-pink-50 via-white to-purple-50 flex flex-col">
       <Header />
 
-      <main className="flex-1 flex items-center justify-center px-4 py-6 md:py-8">
+      <main className="flex-1 flex items-center justify-center px-4 py-8 md:py-12">
         <div className="w-full max-w-2xl">
-          <div className="bg-white rounded-2xl shadow-lg overflow-hidden border-2 border-pink-100">
-            {/* Dotted Progress Indicator */}
-            <div className="px-6 pt-4 flex items-center justify-center gap-1.5">
-              {Array.from({ length: totalSteps }).map((_, i) => (
-                <div
-                  key={i}
-                  className={`rounded-full transition-all duration-300 ${i < currentStep + 1
-                    ? "bg-pink-500 w-2.5 h-2.5"
-                    : "bg-gray-300 w-1.5 h-1.5"
-                    }`}
-                />
-              ))}
+          <div className="bg-white rounded-3xl shadow-2xl overflow-hidden border-2 border-pink-100">
+            {/* Progress Bar */}
+            <div className="h-1 bg-gray-200">
+              <div
+                className="h-full bg-gradient-to-r from-pink-500 to-pink-600 transition-all duration-500"
+                style={{ width: `${progressPercentage}%` }}
+              />
             </div>
 
             {/* Question Container */}
-            <div className="px-6 py-6">
+            <div className="px-6 md:px-8 py-8 md:py-10">
               {/* Question Meta */}
-              <div className="mb-4">
-                <div className="text-xs font-semibold text-gray-600 tracking-wide mb-1">
-                  <span className="text-pink-500">QUESTION {String(currentStep + 1).padStart(2, "0")} / 0{totalSteps}</span>
-                  <span className="text-gray-400 ml-2">
+              <div className="mb-6">
+                <div className="text-xs font-bold text-gray-600 tracking-widest mb-2 uppercase">
+                  <span className="text-pink-600">Question {String(currentStep + 1).padStart(2, "0")} / 0{totalSteps}</span>
+                  <span className="text-gray-400 ml-3">
                     {currentQuestion.type === "multiple-choice"
                       ? "MULTIPLE CHOICE"
                       : currentQuestion.type === "text"
@@ -143,25 +141,25 @@ export default function Survey({ onSubmit, selectedReward }: SurveyProps) {
                           ? "SLIDER"
                           : currentQuestion.type === "multi-select"
                             ? "MULTI-SELECT"
-                            : "FINAL OPEN TEXT"}
+                            : "— FINAL OPEN TEXT"}
                   </span>
                 </div>
               </div>
 
               {/* Question Title */}
-              <h2 className="text-xl font-bold text-gray-900 mb-2 leading-snug">
+              <h2 className="text-2xl md:text-3xl font-bold text-gray-900 mb-3 leading-tight">
                 {currentQuestion.title}
               </h2>
 
               {/* Question Description */}
               {currentQuestion.description && (
-                <p className="text-gray-600 text-sm mb-5 leading-relaxed">
+                <p className="text-gray-600 text-base mb-8 leading-relaxed">
                   {currentQuestion.description}
                 </p>
               )}
 
               {/* Question Component */}
-              <div className="mb-6">
+              <div className="mb-8">
                 <Question
                   question={currentQuestion}
                   value={data[currentQuestion.field as keyof SurveyData]}
@@ -174,24 +172,24 @@ export default function Survey({ onSubmit, selectedReward }: SurveyProps) {
 
               {/* Error Message */}
               {errors[currentQuestion.field] && (
-                <div className="text-pink-600 text-xs mb-4 font-semibold">
+                <div className="bg-pink-50 border-l-4 border-pink-500 text-pink-700 text-sm font-medium p-4 mb-6 rounded">
                   {errors[currentQuestion.field]}
                 </div>
               )}
 
               {/* Navigation Buttons */}
-              <div className="flex gap-3">
+              <div className="flex gap-4">
                 <button
                   onClick={handlePrevious}
                   disabled={currentStep === 0}
-                  className="flex-1 px-4 py-2.5 border-2 border-gray-300 text-gray-700 font-semibold rounded-full hover:bg-gray-100 disabled:opacity-30 disabled:cursor-not-allowed transition-all duration-200 text-sm"
+                  className="flex-1 px-6 py-3 border-2 border-gray-300 text-gray-700 font-bold rounded-full hover:bg-gray-50 disabled:opacity-30 disabled:cursor-not-allowed transition-all duration-200 text-base"
                 >
                   ← Back
                 </button>
                 <button
                   onClick={handleNext}
                   disabled={isSubmitting}
-                  className="flex-1 px-4 py-2.5 bg-pink-500 hover:bg-pink-600 disabled:bg-pink-300 text-white font-semibold rounded-full transition-all duration-200 text-sm"
+                  className="flex-1 px-6 py-3 bg-gradient-to-r from-pink-500 to-pink-600 hover:from-pink-600 hover:to-pink-700 disabled:from-pink-300 disabled:to-pink-300 text-white font-bold rounded-full transition-all duration-200 text-base shadow-lg hover:shadow-xl"
                 >
                   {isSubmitting
                     ? "Submitting..."

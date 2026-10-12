@@ -1,12 +1,12 @@
 export default function Header() {
   return (
-    <header className="bg-white border-b border-gray-200 sticky top-0 z-50">
-      <div className="max-w-7xl mx-auto px-4 py-3.5">
-        <div className="flex items-center gap-2 mb-1">
+    <header className="bg-white/80 backdrop-blur-md border-b border-gray-200 sticky top-0 z-50 shadow-sm">
+      <div className="max-w-7xl mx-auto px-4 md:px-6 py-4">
+        <div className="flex items-center gap-2">
           {/* Tinder Flame Logo */}
           <svg
-            width="28"
-            height="28"
+            width="32"
+            height="32"
             viewBox="0 0 48 48"
             fill="none"
             xmlns="http://www.w3.org/2000/svg"
@@ -22,13 +22,10 @@ export default function Header() {
             />
           </svg>
 
-          <h1 className="text-xl font-bold text-gray-900">
+          <h1 className="text-2xl font-bold text-gray-900">
             tinder
           </h1>
         </div>
-        <p className="text-gray-600 text-xs font-medium ml-8">
-          Help us improve your experience
-        </p>
       </div>
     </header>
   );
