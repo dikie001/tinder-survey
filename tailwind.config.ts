@@ -26,7 +26,8 @@ const config: Config = {
         },
       },
       fontFamily: {
-        sans: ["var(--font-inter)", "system-ui", "-apple-system", "sans-serif"],
+        sans: ["var(--font-dm-sans)", "system-ui", "-apple-system", "sans-serif"],
+        display: ["var(--font-rubik)", "system-ui", "-apple-system", "sans-serif"],
       },
       fontSize: {
         xs: ["12px", "16px"],

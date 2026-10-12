@@ -22,14 +22,14 @@ export default function Question({
           <button
             key={index}
             onClick={() => onChange(option)}
-            className={`w-full text-left px-4 sm:px-5 py-3.5 sm:py-4 rounded-xl border-2 transition-all duration-200 flex items-center gap-4 font-medium text-gray-700 ${value === option
-                ? "border-pink-500 bg-pink-50"
-                : "border-gray-300 bg-gray-50 hover:border-gray-400 hover:bg-gray-100"
+            className={`w-full text-left px-4 sm:px-5 py-3.5 sm:py-4 rounded-xl border-2 transition-all duration-200 flex items-center gap-4 font-semibold text-gray-700 ${value === option
+              ? "border-pink-500 bg-pink-50"
+              : "border-gray-300 bg-gray-50 hover:border-gray-400 hover:bg-gray-100"
               }`}
           >
             <div className={`flex-shrink-0 w-6 h-6 rounded-full border-2 flex items-center justify-center transition-all ${value === option
-                ? "border-pink-500 bg-pink-500"
-                : "border-gray-400"
+              ? "border-pink-500 bg-pink-500"
+              : "border-gray-400"
               }`}>
               {value === option && (
                 <div className="w-2 h-2 bg-white rounded-full"></div>
@@ -52,8 +52,8 @@ export default function Question({
           onChange={(e) => onChange(e.target.value)}
           placeholder="Type your answer here..."
           className={`w-full px-4 sm:px-5 py-3.5 sm:py-4 border-2 rounded-xl text-base focus:outline-none transition-colors font-medium ${error
-              ? "border-pink-300 focus:border-pink-500 bg-pink-50"
-              : "border-gray-300 focus:border-pink-500"
+            ? "border-pink-300 focus:border-pink-500 bg-pink-50"
+            : "border-gray-300 focus:border-pink-500"
             }`}
         />
         <div className="flex items-center justify-between mt-3">
@@ -86,8 +86,8 @@ export default function Question({
           placeholder="Type your detailed answer here..."
           rows={6}
           className={`w-full px-4 sm:px-5 py-3.5 sm:py-4 border-2 rounded-xl text-base focus:outline-none transition-colors font-medium resize-none ${error
-              ? "border-pink-300 focus:border-pink-500 bg-pink-50"
-              : "border-gray-300 focus:border-pink-500"
+            ? "border-pink-300 focus:border-pink-500 bg-pink-50"
+            : "border-gray-300 focus:border-pink-500"
             }`}
         />
         <div className="flex items-center justify-between mt-3">
@@ -123,7 +123,7 @@ export default function Question({
     return (
       <div className="space-y-6">
         <div className="flex items-center gap-4">
-          <span className="text-sm font-medium text-gray-600 w-12">1</span>
+          <span className="text-sm font-bold text-gray-600 w-8">1</span>
           <input
             type="range"
             min="1"
@@ -132,13 +132,19 @@ export default function Question({
             onChange={(e) => onChange(parseInt(e.target.value))}
             className="flex-1 h-2 bg-gray-300 rounded-full appearance-none cursor-pointer accent-pink-500 slider"
           />
-          <span className="text-sm font-medium text-gray-600 w-12">10</span>
+          <span className="text-sm font-bold text-gray-600 w-8">10</span>
         </div>
         <div className="text-center">
-          <div className="text-5xl md:text-6xl mb-2">{emojiMap[val]}</div>
-          <div className="text-2xl font-black text-gray-900">{val}</div>
-          <div className="text-sm text-gray-500 font-medium">
-            {val === 5 ? "Neutral" : val < 5 ? "Unhappy" : "Happy"}
+          <div className="text-5xl md:text-6xl mb-3">{emojiMap[val]}</div>
+          <div className="text-3xl md:text-4xl font-black text-gray-900" style={{ fontFamily: "var(--font-rubik)", fontWeight: 800, letterSpacing: "-0.5px" }}>
+            {val}
+          </div>
+          <div className="text-sm text-gray-500 font-semibold mt-2">
+            {val === 1 && "Very unhappy"}
+            {val <= 3 && val !== 1 && "Unhappy"}
+            {val === 5 && "Neutral"}
+            {val > 5 && val < 10 && "Happy"}
+            {val === 10 && "Love it!"}
           </div>
         </div>
       </div>
@@ -158,14 +164,14 @@ export default function Question({
                 onChange([...(value || []), option]);
               }
             }}
-            className={`w-full text-left px-4 sm:px-5 py-3.5 sm:py-4 rounded-xl border-2 transition-all duration-200 flex items-center gap-4 font-medium text-gray-700 ${(value || []).includes(option)
-                ? "border-pink-500 bg-pink-50"
-                : "border-gray-300 bg-gray-50 hover:border-gray-400 hover:bg-gray-100"
+            className={`w-full text-left px-4 sm:px-5 py-3.5 sm:py-4 rounded-xl border-2 transition-all duration-200 flex items-center gap-4 font-semibold text-gray-700 ${(value || []).includes(option)
+              ? "border-pink-500 bg-pink-50"
+              : "border-gray-300 bg-gray-50 hover:border-gray-400 hover:bg-gray-100"
               }`}
           >
             <div className={`flex-shrink-0 w-6 h-6 rounded-lg border-2 flex items-center justify-center transition-all ${(value || []).includes(option)
-                ? "border-pink-500 bg-pink-500"
-                : "border-gray-400"
+              ? "border-pink-500 bg-pink-500"
+              : "border-gray-400"
               }`}>
               {(value || []).includes(option) && (
                 <span className="text-white font-bold text-sm">✓</span>

@@ -115,13 +115,13 @@ export default function Survey({ onSubmit }: SurveyProps) {
         <div className="w-full max-w-2xl">
           <div className="bg-white rounded-3xl shadow-xl overflow-hidden border border-gray-200">
             {/* Dotted Progress Indicator */}
-            <div className="px-6 sm:px-8 pt-6 flex items-center justify-center gap-1.5">
+            <div className="px-6 sm:px-8 pt-6 flex items-center justify-center gap-2">
               {Array.from({ length: totalSteps }).map((_, i) => (
                 <div
                   key={i}
                   className={`rounded-full transition-all duration-300 ${i < currentStep + 1
-                      ? "bg-pink-500 w-3 h-3"
-                      : "bg-gray-300 w-2 h-2"
+                    ? "bg-pink-500 w-3 h-3"
+                    : "bg-gray-300 w-2 h-2"
                     }`}
                 />
               ))}
@@ -131,7 +131,7 @@ export default function Survey({ onSubmit }: SurveyProps) {
             <div className="px-6 sm:px-8 lg:px-10 py-8 sm:py-10">
               {/* Question Meta */}
               <div className="mb-6">
-                <div className="text-xs sm:text-sm font-black text-gray-600 tracking-wide mb-2">
+                <div className="text-xs sm:text-sm font-black text-gray-600 tracking-widest mb-2">
                   <span className="text-pink-500">QUESTION {String(currentStep + 1).padStart(2, "0")} / 0{totalSteps}</span>
                   <span className="text-gray-400 ml-2 sm:ml-3">
                     {currentQuestion.type === "multiple-choice"
@@ -147,14 +147,14 @@ export default function Survey({ onSubmit }: SurveyProps) {
                 </div>
               </div>
 
-              {/* Question Title */}
-              <h2 className="text-2xl sm:text-3xl lg:text-4xl font-black text-gray-900 mb-3 leading-tight">
+              {/* Question Title - Bold black heading like in screenshot */}
+              <h2 className="text-3xl sm:text-4xl lg:text-5xl font-black text-gray-900 mb-2 leading-tight" style={{ fontFamily: "var(--font-rubik)", fontWeight: 800, letterSpacing: "-0.5px" }}>
                 {currentQuestion.title}
               </h2>
 
               {/* Question Description */}
               {currentQuestion.description && (
-                <p className="text-gray-600 text-sm sm:text-base mb-8 leading-relaxed">
+                <p className="text-gray-600 text-base sm:text-lg mb-8 leading-relaxed">
                   {currentQuestion.description}
                 </p>
               )}
@@ -173,7 +173,7 @@ export default function Survey({ onSubmit }: SurveyProps) {
 
               {/* Error Message */}
               {errors[currentQuestion.field] && (
-                <div className="text-pink-600 text-sm mb-6 font-medium">
+                <div className="text-pink-600 text-sm mb-6 font-bold">
                   {errors[currentQuestion.field]}
                 </div>
               )}
