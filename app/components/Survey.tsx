@@ -3,7 +3,6 @@
 import { useState } from "react";
 import Header from "./Header";
 import Footer from "./Footer";
-import ProgressBar from "./ProgressBar";
 import Question from "./Question";
 import { SurveyData, QUESTIONS } from "./questions";
 
@@ -28,7 +27,6 @@ export default function Survey({ onSubmit }: SurveyProps) {
 
   const currentQuestion = QUESTIONS[currentStep];
   const totalSteps = QUESTIONS.length;
-  const progress = ((currentStep + 1) / totalSteps) * 100;
 
   const validateCurrentQuestion = (): boolean => {
     const newErrors: Record<string, string> = {};
@@ -36,7 +34,7 @@ export default function Survey({ onSubmit }: SurveyProps) {
 
     if (currentQuestion.type === "multiple-choice") {
       if (!data[field as keyof SurveyData]) {
-        newErrors[field] = "Please select an option to continue.";
+        newErrors[field] = "Please choose an answer to continue.";
       }
     } else if (currentQuestion.type === "text") {
       const value = (data[field as keyof SurveyData] as string) || "";
@@ -102,7 +100,6 @@ export default function Survey({ onSubmit }: SurveyProps) {
       ...prev,
       [field]: value,
     }));
-    // Clear error for this field when user starts typing/changing
     setErrors((prev) => {
       const newErrors = { ...prev };
       delete newErrors[field];
@@ -111,43 +108,53 @@ export default function Survey({ onSubmit }: SurveyProps) {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 flex flex-col">
+    <div className="min-h-screen bg-white flex flex-col">
       <Header />
 
-      <main className="flex-1 flex items-center justify-center px-4 py-8">
+      <main className="flex-1 flex items-center justify-center px-3 sm:px-4 py-8 sm:py-12">
         <div className="w-full max-w-2xl">
-          <div className="bg-white rounded-2xl shadow-xl overflow-hidden">
-            {/* Progress Bar */}
-            <ProgressBar progress={progress} />
+          <div className="bg-white rounded-3xl shadow-xl overflow-hidden border border-gray-200">
+            {/* Dotted Progress Indicator */}
+            <div className="px-6 sm:px-8 pt-6 flex items-center justify-center gap-1.5">
+              {Array.from({ length: totalSteps }).map((_, i) => (
+                <div
+                  key={i}
+                  className={`rounded-full transition-all duration-300 ${i < currentStep + 1
+                      ? "bg-pink-500 w-3 h-3"
+                      : "bg-gray-300 w-2 h-2"
+                    }`}
+                />
+              ))}
+            </div>
 
             {/* Question Container */}
-            <div className="p-8 md:p-12">
-              {/* Question Number and Type */}
-              <div className="flex items-center gap-3 mb-6">
-                <span className="inline-block bg-red-100 text-red-700 px-3 py-1 rounded-full text-sm font-semibold">
-                  Question {currentStep + 1} / {totalSteps}
-                </span>
-                <span className="text-slate-500 text-sm font-medium">
-                  {currentQuestion.type === "multiple-choice"
-                    ? "Multiple choice"
-                    : currentQuestion.type === "text"
-                    ? "Text input"
-                    : currentQuestion.type === "slider"
-                    ? "Slider"
-                    : currentQuestion.type === "multi-select"
-                    ? "Multi-select"
-                    : "Final Open text"}
-                </span>
+            <div className="px-6 sm:px-8 lg:px-10 py-8 sm:py-10">
+              {/* Question Meta */}
+              <div className="mb-6">
+                <div className="text-xs sm:text-sm font-black text-gray-600 tracking-wide mb-2">
+                  <span className="text-pink-500">QUESTION {String(currentStep + 1).padStart(2, "0")} / 0{totalSteps}</span>
+                  <span className="text-gray-400 ml-2 sm:ml-3">
+                    {currentQuestion.type === "multiple-choice"
+                      ? "MULTIPLE CHOICE"
+                      : currentQuestion.type === "text"
+                        ? "TEXT INPUT"
+                        : currentQuestion.type === "slider"
+                          ? "SLIDER"
+                          : currentQuestion.type === "multi-select"
+                            ? "MULTI-SELECT"
+                            : "FINAL OPEN TEXT"}
+                  </span>
+                </div>
               </div>
 
               {/* Question Title */}
-              <h2 className="text-2xl md:text-3xl font-bold text-slate-900 mb-3">
+              <h2 className="text-2xl sm:text-3xl lg:text-4xl font-black text-gray-900 mb-3 leading-tight">
                 {currentQuestion.title}
               </h2>
 
               {/* Question Description */}
               {currentQuestion.description && (
-                <p className="text-slate-600 text-base md:text-lg mb-8">
+                <p className="text-gray-600 text-sm sm:text-base mb-8 leading-relaxed">
                   {currentQuestion.description}
                 </p>
               )}
@@ -166,68 +173,32 @@ export default function Survey({ onSubmit }: SurveyProps) {
 
               {/* Error Message */}
               {errors[currentQuestion.field] && (
-                <div className="flex items-center gap-2 text-red-600 text-sm mb-6 bg-red-50 p-3 rounded-lg">
-                  <svg
-                    className="w-5 h-5 flex-shrink-0"
-                    fill="currentColor"
-                    viewBox="0 0 20 20"
-                  >
-                    <path
-                      fillRule="evenodd"
-                      d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z"
-                      clipRule="evenodd"
-                    />
-                  </svg>
+                <div className="text-pink-600 text-sm mb-6 font-medium">
                   {errors[currentQuestion.field]}
                 </div>
               )}
 
               {/* Navigation Buttons */}
-              <div className="flex gap-4">
+              <div className="flex gap-3 sm:gap-4">
                 <button
                   onClick={handlePrevious}
                   disabled={currentStep === 0}
-                  className="flex-1 px-6 py-3 border-2 border-slate-300 text-slate-700 font-semibold rounded-lg hover:bg-slate-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                  className="flex-1 px-4 sm:px-6 py-3.5 border-2 border-gray-300 text-gray-700 font-bold rounded-full hover:bg-gray-100 disabled:opacity-30 disabled:cursor-not-allowed transition-all duration-200 text-sm sm:text-base"
                 >
-                  Previous
+                  ← Back
                 </button>
                 <button
                   onClick={handleNext}
                   disabled={isSubmitting}
-                  className="flex-1 px-6 py-3 bg-red-500 hover:bg-red-600 disabled:bg-red-400 text-white font-semibold rounded-lg transition-colors"
+                  className="flex-1 px-4 sm:px-6 py-3.5 bg-pink-500 hover:bg-pink-600 disabled:bg-pink-300 text-white font-bold rounded-full transition-all duration-200 text-sm sm:text-base"
                 >
                   {isSubmitting
                     ? "Submitting..."
                     : currentStep === totalSteps - 1
-                    ? "Submit"
-                    : "Next"}
+                      ? "Submit →"
+                      : "Next →"}
                 </button>
               </div>
-            </div>
-          </div>
-
-          {/* Trust Indicators */}
-          <div className="mt-8 grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div className="bg-white rounded-lg p-4 shadow text-center">
-              <div className="text-2xl mb-2">🔒</div>
-              <p className="text-sm text-slate-600 font-semibold">
-                Secure & Encrypted
-              </p>
-              <p className="text-xs text-slate-500">Your data is protected</p>
-            </div>
-            <div className="bg-white rounded-lg p-4 shadow text-center">
-              <div className="text-2xl mb-2">✅</div>
-              <p className="text-sm text-slate-600 font-semibold">
-                Official Tinder
-              </p>
-              <p className="text-xs text-slate-500">Verified survey</p>
-            </div>
-            <div className="bg-white rounded-lg p-4 shadow text-center">
-              <div className="text-2xl mb-2">📊</div>
-              <p className="text-sm text-slate-600 font-semibold">
-                Your Feedback Matters
-              </p>
-              <p className="text-xs text-slate-500">Shapes our product</p>
             </div>
           </div>
         </div>

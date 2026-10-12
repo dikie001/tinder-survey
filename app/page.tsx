@@ -8,34 +8,34 @@ export default function Home() {
 
   if (submitted) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 flex items-center justify-center p-4">
-        <div className="max-w-md w-full bg-white rounded-2xl shadow-lg p-8 text-center">
+      <div className="min-h-screen bg-white flex items-center justify-center p-4">
+        <div className="max-w-md w-full bg-white rounded-2xl shadow-lg p-8 md:p-10 text-center">
           <div className="mb-6">
-            <div className="inline-flex items-center justify-center w-16 h-16 bg-green-100 rounded-full mb-4">
+            <div className="inline-flex items-center justify-center w-16 h-16 bg-red-50 rounded-full mb-6">
               <svg
-                className="w-8 h-8 text-green-600"
+                className="w-8 h-8 text-tinder-primary"
                 fill="none"
                 stroke="currentColor"
                 viewBox="0 0 24 24"
+                strokeWidth={2}
               >
                 <path
                   strokeLinecap="round"
                   strokeLinejoin="round"
-                  strokeWidth={2}
                   d="M5 13l4 4L19 7"
                 />
               </svg>
             </div>
-            <h1 className="text-2xl font-bold text-slate-900 mb-2">
+            <h1 className="text-3xl font-bold text-tinder-dark mb-2">
               Thank you!
             </h1>
-            <p className="text-slate-600">
+            <p className="text-tinder-gray-600 leading-relaxed">
               Your feedback has been submitted successfully. We really appreciate your insights—they help us make Tinder better for everyone.
             </p>
           </div>
           <button
             onClick={() => setSubmitted(false)}
-            className="w-full bg-red-500 hover:bg-red-600 text-white font-semibold py-3 rounded-lg transition-colors"
+            className="w-full bg-tinder-primary hover:bg-red-600 text-white font-semibold py-3 rounded-full transition-colors duration-200"
           >
             Start Another Survey
           </button>
