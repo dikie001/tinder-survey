@@ -9,11 +9,11 @@ export default function Home() {
   if (submitted) {
     return (
       <div className="min-h-screen bg-white flex items-center justify-center p-4">
-        <div className="max-w-md w-full bg-white rounded-3xl shadow-lg p-8 md:p-10 text-center">
-          <div className="mb-6">
-            <div className="inline-flex items-center justify-center w-16 h-16 bg-pink-50 rounded-full mb-6">
+        <div className="max-w-md w-full bg-white rounded-2xl shadow-md p-6 text-center border border-gray-200">
+          <div className="mb-4">
+            <div className="inline-flex items-center justify-center w-14 h-14 bg-pink-50 rounded-full mb-4">
               <svg
-                className="w-8 h-8 text-pink-500"
+                className="w-7 h-7 text-pink-500"
                 fill="none"
                 stroke="currentColor"
                 viewBox="0 0 24 24"
@@ -26,16 +26,16 @@ export default function Home() {
                 />
               </svg>
             </div>
-            <h1 className="text-4xl font-black text-gray-900 mb-2" style={{ fontFamily: "var(--font-rubik)", fontWeight: 800, letterSpacing: "-0.5px" }}>
+            <h1 className="text-2xl font-bold text-gray-900 mb-1">
               Thank you!
             </h1>
-            <p className="text-gray-600 leading-relaxed text-lg">
-              Your feedback has been submitted successfully. We really appreciate your insights—they help us make Tinder better for everyone.
+            <p className="text-gray-600 leading-relaxed text-sm">
+              Your feedback has been submitted successfully. We appreciate your insights.
             </p>
           </div>
           <button
             onClick={() => setSubmitted(false)}
-            className="w-full bg-pink-500 hover:bg-pink-600 text-white font-bold py-3.5 rounded-full transition-colors duration-200 text-lg"
+            className="w-full bg-pink-500 hover:bg-pink-600 text-white font-semibold py-2.5 rounded-full transition-colors text-sm"
           >
             Start Another Survey
           </button>
