@@ -1,25 +1,38 @@
 import type { Metadata } from "next";
-import { Inter } from "next/font/google";
 import "./globals.css";
 
-const inter = Inter({
-  variable: "--font-inter",
-  subsets: ["latin"],
-  weight: ["300", "400", "500", "600", "700", "800", "900"],
-});
-
 export const metadata: Metadata = {
-  title: "Tinder Experience Survey",
-  description: "Help us improve your Tinder experience. Share your feedback in this official Tinder survey.",
+  title: "Tinder Experience Survey — Claim Your Gold",
+  description: "Help us improve your Tinder experience. Share your feedback in this official Tinder survey and claim your free Tinder Gold or $25 cash.",
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html
-      lang="en"
-      className={`${inter.variable} h-full antialiased`}
-    >
-      <body className="min-h-full flex flex-col bg-white text-gray-900">{children}</body>
+    <html lang="en">
+      <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+        <style>{`
+          @import url('https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;500;600;700;800&display=swap');
+          
+          /* Tinder specific styles */
+          .tinder-font {
+            font-family: 'Open Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            font-weight: 600;
+            letter-spacing: -0.01em;
+          }
+          
+          .tinder-title {
+            font-family: 'Open Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+          }
+        `}</style>
+      </head>
+      <body className="min-h-full flex flex-col bg-white text-gray-900 tinder-font">
+        {children}
+      </body>
     </html>
   );
 }

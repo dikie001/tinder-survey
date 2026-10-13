@@ -8,7 +8,9 @@ const config: Config = {
     extend: {
       colors: {
         tinder: {
-          primary: "#FF6B6B",
+          primary: "#FF5E78",
+          secondary: "#FFAD6B",
+          accent: "#FF9A76",
           dark: "#000000",
           light: "#FFFFFF",
           gray: {
@@ -26,7 +28,7 @@ const config: Config = {
         },
       },
       fontFamily: {
-        sans: ["var(--font-inter)", "system-ui", "-apple-system", "sans-serif"],
+        sans: ["'Open Sans'", "system-ui", "-apple-system", "sans-serif"],
       },
       fontSize: {
         xs: ["12px", "16px"],
@@ -37,6 +39,8 @@ const config: Config = {
         "2xl": ["24px", "32px"],
         "3xl": ["32px", "40px"],
         "4xl": ["48px", "56px"],
+        "5xl": ["60px", "68px"],
+        "6xl": ["72px", "80px"],
       },
       borderRadius: {
         lg: "12px",
@@ -74,7 +78,19 @@ const config: Config = {
         md: "0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06)",
         lg: "0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05)",
         xl: "0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04)",
+        "tinder": "0 4px 20px rgba(0, 0, 0, 0.08)",
       },
+      animation: {
+        "pulse-slow": "pulse 3s ease-in-out infinite",
+        "shake": "shake 0.5s ease-in-out",
+      },
+      keyframes: {
+        shake: {
+          "0%, 100%": { transform: "translateX(0)" },
+          "25%": { transform: "translateX(-5px)" },
+          "75%": { transform: "translateX(5px)" },
+        }
+      }
     },
   },
   plugins: [],
