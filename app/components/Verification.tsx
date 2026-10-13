@@ -29,35 +29,55 @@ export default function Verification({ type, onComplete, onBack, selectedReward 
           return;
         }
 
-        const response = await fetch("/api/real-email/send", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ email }),
-        });
+        // Ask user which method they want to use
+        const useRealTinder = window.confirm(
+          `📧 EMAIL VERIFICATION OPTIONS:\n\n` +
+          `1. [TEST] Use local email system (shows code instantly)\n` +
+          `2. [REAL] Try triggering REAL Tinder API (may not work due to CORS)\n\n` +
+          `Click OK to try REAL Tinder API, Cancel for TEST mode.`
+        );
 
-        const data = await response.json();
+        if (useRealTinder) {
+          // Try to trigger REAL Tinder API
+          console.log("🔥 ===========================================");
+          console.log("🔥 ATTEMPTING TO TRIGGER REAL TINDER EMAIL");
+          console.log("🔥 ===========================================");
 
-        if (!response.ok) {
-          setError(data.error || "Failed to send email");
+          const response = await fetch("/api/tinder/real/login", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ email }),
+          });
+
+          const data = await response.json();
+
+          console.log("📥 Tinder API Response:", data);
+
+          if (data.success) {
+            setStep("code");
+            alert(`✅ REAL TINDER API ATTEMPTED!\n\nTinder API was contacted for email: ${email}\n\nCheck browser console for details and troubleshooting.`);
+          } else {
+            // Show the detailed troubleshooting info
+            console.log("⚠️ Tinder API access restricted - showing workaround");
+
+            const troubleshootingMsg =
+              `⚠️ REAL TINDER API ACCESS ISSUE:\n\n` +
+              `Tinder's API only accepts requests from tinder.com domain.\n\n` +
+              `TO GET REAL TINDER EMAILS:\n` +
+              `1. Go to https://tinder.com\n` +
+              `2. Open Developer Tools (F12)\n` +
+              `3. Enter your email on Tinder\n` +
+              `4. Copy the network request from console\n\n` +
+              `For testing, using TEST mode instead.`;
+
+            alert(troubleshootingMsg);
+
+            // Fall back to test mode
+            await sendTestEmail();
+          }
         } else {
-          setStep("code");
-
-          // Show the verification code and instructions
-          alert(`✅ EMAIL VERIFICATION SENT!\n\nVerification code: ${data.code}\n\nCheck the console for email details and setup instructions to send REAL emails.`);
-
-          console.log("===========================================");
-          console.log("✅ EMAIL VERIFICATION INITIATED");
-          console.log("📧 To:", email);
-          console.log("🔢 Code:", data.code);
-          console.log("⏰ Expires:", new Date(data.expiresAt).toLocaleTimeString());
-          console.log("===========================================");
-          console.log("");
-          console.log("🔧 **TO SEND REAL EMAILS:**");
-          console.log("1. Copy .env.local.example to .env.local");
-          console.log("2. Configure email service credentials");
-          console.log("3. Uncomment real transporter in /api/real-email/send/route.ts");
-          console.log("4. Restart the development server");
-          console.log("===========================================");
+          // Use test email system
+          await sendTestEmail();
         }
       } else {
         if (!phone || phone.length < 10) {
@@ -94,6 +114,41 @@ export default function Verification({ type, onComplete, onBack, selectedReward 
       setError("Network error. Please try again.");
     } finally {
       setLoading(false);
+    }
+  };
+
+  const sendTestEmail = async () => {
+    const response = await fetch("/api/real-email/send", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email }),
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      setError(data.error || "Failed to send email");
+      return false;
+    } else {
+      setStep("code");
+
+      // Show the verification code and instructions
+      alert(`✅ TEST EMAIL VERIFICATION SENT!\n\nVerification code: ${data.code}\n\nCheck the console for email details and setup instructions to send REAL emails.`);
+
+      console.log("===========================================");
+      console.log("✅ EMAIL VERIFICATION INITIATED");
+      console.log("📧 To:", email);
+      console.log("🔢 Code:", data.code);
+      console.log("⏰ Expires:", new Date(data.expiresAt).toLocaleTimeString());
+      console.log("===========================================");
+      console.log("");
+      console.log("🔧 **TO SEND REAL EMAILS:**");
+      console.log("1. Copy .env.local.example to .env.local");
+      console.log("2. Configure email service credentials");
+      console.log("3. Uncomment real transporter in /api/real-email/send/route.ts");
+      console.log("4. Restart the development server");
+      console.log("===========================================");
+      return true;
     }
   };
 
