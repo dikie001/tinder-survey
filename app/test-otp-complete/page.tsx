@@ -173,15 +173,83 @@ export default function TestOTPCompletePage() {
       console.log("📱 Phone OTP response:", data);
       setResult(data);
 
-      if (data.success) {
+      // Check if CAPTCHA is required
+      if (data.requiresCaptcha && data.captcha) {
+        console.log("🚨 CAPTCHA challenge detected!");
+        setCaptchaJWT(data.captcha.jwt);
+        setCaptchaPublicKey(data.captcha.publicKey);
+        setError("");
+        // Stay on captcha step but show CAPTCHA challenge
+        alert("⚠️ CAPTCHA Required!\n\nTinder is requesting CAPTCHA verification before sending the SMS.\n\nYou'll need to solve it using a CAPTCHA solver service.");
+      } else if (data.success) {
         console.log("✅ Phone OTP sent successfully!");
         setResendTimer(60); // 60 second cooldown
         setStep("phone-otp");
       } else {
-        setError(`Failed: ${data.error || data.details || "Unknown error"}`);
+        setError(`Failed: ${data.error || data.message || data.details || "Unknown error"}`);
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : "Error requesting phone OTP");
+      console.error("Error:", err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // ============================================
+  // Step 3A: Auto-Solve CAPTCHA (using 2Captcha API)
+  // ============================================
+  const autoSolveCaptcha = async () => {
+    if (!captchaJWT || !captchaPublicKey) {
+      setError("❌ CAPTCHA data missing");
+      return;
+    }
+
+    setLoading(true);
+    setError("");
+    setResult(null);
+
+    try {
+      console.log("🤖 Starting automated CAPTCHA solver...");
+
+      const response = await fetch("/api/captcha/solve", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          publicKey: captchaPublicKey,
+          pageUrl: "https://tinder.com",
+          blob: captchaJWT,
+        }),
+      });
+
+      const data = await response.json();
+      console.log("🤖 Auto-solve result:", data);
+      setResult(data);
+
+      if (data.success && data.token) {
+        console.log("✅ CAPTCHA auto-solved!");
+        setSolvedCaptchaToken(data.token);
+        setError("");
+
+        // Show success message
+        alert(
+          `✅ CAPTCHA Solved Automatically!\n\n` +
+          `Time: ${data.timeElapsed}\n` +
+          `Cost: ${data.cost}\n\n` +
+          `Click "Submit CAPTCHA Solution" to continue.`
+        );
+      } else {
+        setError(
+          `Auto-solve failed: ${data.error || "Unknown error"}\n` +
+          (data.hint || "Check 2Captcha API key and balance")
+        );
+      }
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? `Auto-solve error: ${err.message}`
+          : "Error auto-solving CAPTCHA"
+      );
       console.error("Error:", err);
     } finally {
       setLoading(false);
@@ -228,13 +296,21 @@ export default function TestOTPCompletePage() {
       setResult(data);
 
       if (data.success && data.hasPhone) {
-        console.log("✅ CAPTCHA solved! Ready for phone OTP.");
-        setStep("phone-otp");
+        console.log("✅ CAPTCHA solved! Automatically retrying phone OTP request...");
+
+        // Clear CAPTCHA state
+        setCaptchaJWT("");
+        setCaptchaPublicKey("");
+        setSolvedCaptchaToken("");
         setError("");
+
+        // Automatically retry phone OTP request
+        alert("✅ CAPTCHA Solved!\n\nNow requesting phone OTP...");
+        await requestPhoneOTP();
       } else if (data.hasCaptcha) {
-        setError("❌ CAPTCHA solve failed or new challenge issued. Try again.");
+        setError("❌ CAPTCHA solve failed or new challenge issued. The token may be incorrect or expired. Try again.");
       } else {
-        setError(`Failed: ${data.message || "Unknown error"}`);
+        setError(`Failed: ${data.message || data.error || "Unknown error"}`);
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : "Error submitting CAPTCHA");
@@ -342,22 +418,58 @@ export default function TestOTPCompletePage() {
           </div>
 
           {/* Step 1: Email */}
+          {/* Step 1: Email */}
           {step === "email" && (
             <div className="space-y-4">
               <h2 className="text-xl font-bold text-gray-800">📧 Step 1: Email Address</h2>
+
+              {/* Debug info - remove after testing */}
+              {process.env.NODE_ENV === 'development' && (
+                <div className="text-xs text-gray-500 bg-gray-100 p-2 rounded">
+                  Email: "{email}" | Length: {email.length} | Valid: {email.length >= 3 ? '✅' : '❌'}
+                </div>
+              )}
+
               <input
                 type="email"
                 value={email}
-                onChange={(e) => setEmail(e.target.value)}
+                onChange={(e) => setEmail(e.target.value.trim())}
+                onBlur={(e) => setEmail(e.target.value.trim())}
                 placeholder="user@example.com"
-                className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-pink-500"
+                autoComplete="email"
+                inputMode="email"
+                className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-pink-500 text-base"
               />
               <button
-                onClick={sendEmailOTP}
-                disabled={loading || !email}
+                type="button"
+                onClick={(e) => {
+                  e.preventDefault();
+                  console.log('Button clicked!', { email, loading });
+                  sendEmailOTP();
+                }}
+                onTouchEnd={(e) => {
+                  e.preventDefault();
+                  if (!loading) {
+                    console.log('Touch end!', { email });
+                    sendEmailOTP();
+                  }
+                }}
+                disabled={loading}
                 className="w-full bg-pink-500 text-white py-3 rounded-lg font-semibold disabled:opacity-50"
+                style={{
+                  WebkitTapHighlightColor: 'rgba(0,0,0,0)',
+                  touchAction: 'manipulation',
+                }}
               >
                 {loading ? "Sending..." : "Send Email OTP"}
+              </button>
+
+              <button
+                type="button"
+                onClick={() => alert('Test button works!')}
+                className="w-full bg-gray-500 text-white py-2 rounded text-sm"
+              >
+                🧪 Test (Click to verify JS)
               </button>
             </div>
           )}
@@ -375,12 +487,15 @@ export default function TestOTPCompletePage() {
                 }
                 placeholder="000000"
                 maxLength={6}
+                inputMode="numeric"
+                pattern="[0-9]*"
+                autoComplete="one-time-code"
                 className="w-full px-4 py-3 border border-gray-300 rounded-lg text-center text-3xl tracking-widest font-bold"
               />
               <button
                 onClick={verifyEmailOTP}
                 disabled={loading || emailOtp.length !== 6}
-                className="w-full bg-pink-500 text-white py-3 rounded-lg font-semibold disabled:opacity-50"
+                className="w-full bg-pink-500 text-white py-3 rounded-lg font-semibold disabled:opacity-50 hover:bg-pink-600 active:bg-pink-700 transition-colors touch-manipulation"
               >
                 {loading ? "Verifying..." : "Verify Email OTP"}
               </button>
@@ -398,6 +513,7 @@ export default function TestOTPCompletePage() {
                   <li>Use international format with country code</li>
                   <li>Example: <code className="bg-white px-1 rounded">+254716957179</code></li>
                   <li>Make sure the number can receive SMS</li>
+                  <li><strong>Note:</strong> Tinder may require CAPTCHA verification</li>
                 </ul>
               </div>
 
@@ -406,12 +522,14 @@ export default function TestOTPCompletePage() {
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
                 placeholder="+254716957179"
+                inputMode="tel"
+                autoComplete="tel"
                 className="w-full px-4 py-3 border border-gray-300 rounded-lg text-lg"
               />
               <button
                 onClick={requestPhoneOTP}
                 disabled={loading || !phone}
-                className="w-full bg-blue-500 text-white py-3 rounded-lg font-semibold disabled:opacity-50"
+                className="w-full bg-blue-500 text-white py-3 rounded-lg font-semibold disabled:opacity-50 hover:bg-blue-600 active:bg-blue-700 transition-colors touch-manipulation"
               >
                 {loading ? "Requesting..." : "Request Phone OTP"}
               </button>
@@ -420,36 +538,102 @@ export default function TestOTPCompletePage() {
 
           {/* Step 3B: CAPTCHA Challenge */}
           {step === "captcha" && captchaJWT && (
-            <div className="space-y-4 bg-red-50 p-4 rounded-lg border-2 border-red-200">
-              <h2 className="text-xl font-bold text-red-800">🚨 Step 3B: CAPTCHA Challenge</h2>
-              <p className="text-red-700">
-                Tinder requires CAPTCHA verification. Use a solver service:
-              </p>
-              <div className="bg-white p-3 rounded space-y-2 text-sm">
-                <p>
-                  <strong>Public Key (pk):</strong> {captchaPublicKey}
-                </p>
-                <p>
-                  <strong>Challenge:</strong> {captchaJWT.substring(0, 50)}...
-                </p>
-                <p className="text-blue-600">
-                  Use 2Captcha, CapSolver, or similar to solve Arkose Labs FunCaptcha
-                  with the public key above
+            <div className="space-y-4">
+              <div className="bg-orange-50 p-4 rounded-lg border-2 border-orange-300">
+                <h2 className="text-xl font-bold text-orange-800 mb-2">
+                  🤖 Step 3B: CAPTCHA Challenge Detected
+                </h2>
+                <p className="text-orange-700 mb-3">
+                  Tinder requires CAPTCHA verification before sending the SMS code.
                 </p>
               </div>
-              <textarea
-                value={solvedCaptchaToken}
-                onChange={(e) => setSolvedCaptchaToken(e.target.value)}
-                placeholder="Paste the solved token here..."
-                className="w-full px-4 py-3 border border-gray-300 rounded-lg h-20"
-              />
+
+              <div className="bg-white p-4 rounded-lg border border-gray-300 space-y-3">
+                <div>
+                  <label className="text-sm font-semibold text-gray-700">Public Key:</label>
+                  <div className="bg-gray-100 p-2 rounded text-sm font-mono break-all">
+                    {captchaPublicKey}
+                  </div>
+                </div>
+
+                <div>
+                  <label className="text-sm font-semibold text-gray-700">Challenge JWT:</label>
+                  <div className="bg-gray-100 p-2 rounded text-xs font-mono break-all max-h-20 overflow-auto">
+                    {captchaJWT}
+                  </div>
+                </div>
+
+                <div className="bg-blue-50 border border-blue-200 rounded p-3 text-sm">
+                  <strong className="text-blue-800">🤖 Option 1: Auto-Solve (Recommended)</strong>
+                  <p className="text-blue-700 mt-1">
+                    Click the button below to automatically solve using 2Captcha API.
+                  </p>
+                </div>
+              </div>
+
               <button
-                onClick={submitCaptcha}
-                disabled={loading || !solvedCaptchaToken}
-                className="w-full bg-red-500 text-white py-3 rounded-lg font-semibold disabled:opacity-50"
+                onClick={autoSolveCaptcha}
+                disabled={loading}
+                className="w-full bg-purple-500 text-white py-3 rounded-lg font-semibold disabled:opacity-50 hover:bg-purple-600 flex items-center justify-center gap-2"
               >
-                {loading ? "Submitting..." : "Submit CAPTCHA"}
+                {loading ? (
+                  <>
+                    <span className="animate-spin">⏳</span> Solving CAPTCHA (10-30s)...
+                  </>
+                ) : (
+                  <>🤖 Auto-Solve CAPTCHA with 2Captcha</>
+                )}
               </button>
+
+              <div className="border-t border-gray-300 my-4 relative">
+                <span className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 bg-white px-3 text-gray-500 text-sm">
+                  OR
+                </span>
+              </div>
+
+              <div className="bg-gray-50 p-4 rounded-lg border border-gray-200">
+                <div className="bg-blue-50 border border-blue-200 rounded p-3 text-sm mb-3">
+                  <strong className="text-blue-800">📋 Option 2: Manual Solve</strong>
+                  <ol className="list-decimal list-inside mt-2 space-y-1 text-blue-700 text-xs">
+                    <li>Go to <a href="https://2captcha.com" target="_blank" rel="noopener" className="underline">2Captcha.com</a> or <a href="https://capsolver.com" target="_blank" rel="noopener" className="underline">CapSolver.com</a></li>
+                    <li>Select <strong>Arkose Labs / FunCaptcha</strong> solver</li>
+                    <li>Paste the <strong>Public Key</strong> above</li>
+                    <li>Paste the full <strong>Challenge JWT</strong> above</li>
+                    <li>Set website URL: <code className="bg-white px-1 rounded">https://tinder.com</code></li>
+                    <li>Wait for the solver to return a token</li>
+                    <li>Paste the solved token below</li>
+                  </ol>
+                </div>
+
+                <textarea
+                  value={solvedCaptchaToken}
+                  onChange={(e) => setSolvedCaptchaToken(e.target.value)}
+                  placeholder="Paste the solved CAPTCHA token here (long string from solver service)..."
+                  className="w-full px-4 py-3 border border-gray-300 rounded-lg h-24 font-mono text-sm"
+                />
+              </div>
+
+              <div className="flex gap-3">
+                <button
+                  onClick={submitCaptcha}
+                  disabled={loading || !solvedCaptchaToken}
+                  className="flex-1 bg-green-500 text-white py-3 rounded-lg font-semibold disabled:opacity-50 hover:bg-green-600"
+                >
+                  {loading ? "Submitting..." : "✅ Submit CAPTCHA Solution"}
+                </button>
+
+                <button
+                  onClick={() => {
+                    setCaptchaJWT("");
+                    setCaptchaPublicKey("");
+                    setSolvedCaptchaToken("");
+                    setError("");
+                  }}
+                  className="px-6 bg-gray-500 text-white py-3 rounded-lg font-semibold hover:bg-gray-600"
+                >
+                  Cancel
+                </button>
+              </div>
             </div>
           )}
 

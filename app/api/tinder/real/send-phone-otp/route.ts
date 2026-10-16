@@ -54,6 +54,129 @@ function normalizePhoneNumber(phone: string): { valid: boolean; formatted: strin
   return { valid: true, formatted: normalized };
 }
 
+// Parse protobuf response to detect CAPTCHA challenges
+function parseProtobufResponse(bytes: Uint8Array): any {
+  const result: any = {
+    fields: {},
+    hasCaptcha: false,
+    hasPhone: false,
+    hasAuth: false,
+  };
+
+  let i = 0;
+
+  while (i < bytes.length) {
+    try {
+      const tag = bytes[i++];
+      if (!tag) break;
+
+      const fieldNum = tag >> 3;
+      const wireType = tag & 0x07;
+
+      if (fieldNum === 18) {
+        result.hasCaptcha = true;
+
+        // Parse field 18 (CAPTCHA challenge) - it's a nested message
+        if (wireType === 2) {
+          if (i >= bytes.length) break;
+          let len = 0;
+          let shift = 0;
+          while (i < bytes.length && bytes[i] & 0x80) {
+            len |= (bytes[i++] & 0x7f) << shift;
+            shift += 7;
+          }
+          if (i < bytes.length) {
+            len |= bytes[i++] << shift;
+          }
+
+          if (i + len > bytes.length) break;
+          const captchaData = bytes.slice(i, i + len);
+          i += len;
+
+          // Parse nested CAPTCHA message
+          let j = 0;
+          while (j < captchaData.length) {
+            const captchaTag = captchaData[j++];
+            if (!captchaTag) break;
+
+            const captchaFieldNum = captchaTag >> 3;
+            const captchaWireType = captchaTag & 0x07;
+
+            if (captchaWireType === 2) {
+              let captchaLen = 0;
+              let captchaShift = 0;
+              while (j < captchaData.length && captchaData[j] & 0x80) {
+                captchaLen |= (captchaData[j++] & 0x7f) << captchaShift;
+                captchaShift += 7;
+              }
+              if (j < captchaData.length) {
+                captchaLen |= captchaData[j++] << captchaShift;
+              }
+
+              if (j + captchaLen > captchaData.length) break;
+              const captchaFieldData = captchaData.slice(j, j + captchaLen);
+              j += captchaLen;
+
+              try {
+                const str = new TextDecoder("utf-8", { fatal: false }).decode(captchaFieldData);
+                if (str && str.length > 0 && !str.includes("\uFFFD")) {
+                  if (captchaFieldNum === 1) {
+                    result.fields.field_18_captchaJWT = str;
+                  } else if (captchaFieldNum === 2) {
+                    result.fields.field_18_publicKey = str;
+                  }
+                }
+              } catch (e) { }
+            }
+          }
+        }
+      }
+
+      if (fieldNum === 3) result.hasPhone = true;
+      if (fieldNum === 6) result.hasAuth = true;
+
+      if (wireType === 0) {
+        let value = 0;
+        let shift = 0;
+        while (i < bytes.length && bytes[i] & 0x80) {
+          value |= (bytes[i++] & 0x7f) << shift;
+          shift += 7;
+        }
+        if (i < bytes.length) {
+          value |= bytes[i++] << shift;
+        }
+        result.fields[`field_${fieldNum}_varint`] = value;
+      } else if (wireType === 2 && fieldNum !== 18) {
+        if (i >= bytes.length) break;
+        let len = 0;
+        let shift = 0;
+        while (i < bytes.length && bytes[i] & 0x80) {
+          len |= (bytes[i++] & 0x7f) << shift;
+          shift += 7;
+        }
+        if (i < bytes.length) {
+          len |= bytes[i++] << shift;
+        }
+
+        if (i + len > bytes.length) break;
+        const data = bytes.slice(i, i + len);
+        i += len;
+
+        try {
+          const str = new TextDecoder("utf-8", { fatal: false }).decode(data);
+          if (str && str.length > 0 && !str.includes("\uFFFD")) {
+            result.fields[`field_${fieldNum}_string`] = str;
+          }
+        } catch (e) { }
+      }
+    } catch (e) {
+      break;
+    }
+  }
+
+  return result;
+}
+
 export async function POST(request: NextRequest) {
   try {
     const {
@@ -163,16 +286,22 @@ export async function POST(request: NextRequest) {
 
     const contentType = response.headers.get("content-type") || "";
     let responseBody: any;
+    let parsedProtobuf: any = null;
     const responseClone = response.clone();
 
     try {
       if (contentType.includes("protobuf")) {
         const buffer = await response.arrayBuffer();
         const bytes = new Uint8Array(buffer);
+
+        // Parse protobuf to detect CAPTCHA challenge
+        parsedProtobuf = parseProtobufResponse(bytes);
+
         responseBody = {
           type: "protobuf",
           hex: Array.from(bytes).map(b => b.toString(16).padStart(2, '0')).join(''),
-          length: bytes.length
+          length: bytes.length,
+          parsed: parsedProtobuf
         };
       } else {
         responseBody = await response.text();
@@ -206,7 +335,56 @@ export async function POST(request: NextRequest) {
       }, { status: 200 });
     }
 
+    // Check if response contains CAPTCHA challenge (field 18)
+    // OR if we have a JWT with captcha indicators in field 1/2
+    const field1 = parsedProtobuf?.fields?.field_1_string || "";
+    const field2 = parsedProtobuf?.fields?.field_2_string || "";
+
+    // Check if field 1 is a JWT with CAPTCHA data
+    const isCaptchaResponse = field1.includes("displayReason") ||
+      field1.includes("captchaKeyId") ||
+      field2 === "B5B07C8C-F93F-44A8-A353-4A47B8AD5238";
+
+    if (parsedProtobuf?.hasCaptcha || isCaptchaResponse) {
+      console.log("🚨 CAPTCHA challenge detected in response!");
+      console.log("Field 1 (JWT):", field1.substring(0, 80) + "...");
+      console.log("Field 2 (Public Key):", field2);
+
+      // Extract CAPTCHA details
+      const captchaJWT = field1 || parsedProtobuf.fields?.field_18_captchaJWT || "";
+      const captchaPublicKey = field2 || parsedProtobuf.fields?.field_18_publicKey || "B5B07C8C-F93F-44A8-A353-4A47B8AD5238";
+
+      return NextResponse.json({
+        success: false,
+        status: 200,
+        requiresCaptcha: true,
+        captcha: {
+          jwt: captchaJWT,
+          publicKey: captchaPublicKey,
+          challengeUrl: "https://tinder-api.arkoselabs.com/fc/gfct/"
+        },
+        message: "CAPTCHA challenge required before phone OTP can be sent",
+        hint: "Use 2Captcha or CapSolver to solve the Arkose Labs FunCaptcha, then submit the token",
+        raw_response: responseBody,
+        session_data: {
+          phone: normalizedPhone,
+          refreshToken,
+          appSessionId,
+          persistentDeviceId,
+          funnelSessionId,
+          email
+        }
+      }, { status: 200 });
+    }
+
     console.log("✅ Phone OTP sent!");
+    console.log("Protobuf parse result:", {
+      hasCaptcha: parsedProtobuf?.hasCaptcha,
+      hasPhone: parsedProtobuf?.hasPhone,
+      hasAuth: parsedProtobuf?.hasAuth,
+      fields: Object.keys(parsedProtobuf?.fields || {})
+    });
+    console.log("Full parsed fields:", JSON.stringify(parsedProtobuf?.fields, null, 2));
     console.log("=== END ===\n");
 
     return NextResponse.json({
@@ -215,6 +393,7 @@ export async function POST(request: NextRequest) {
       phone_number: normalizedPhone,
       message: `OTP sent to ${normalizedPhone}`,
       raw_response: responseBody,
+      parsed_protobuf: parsedProtobuf,
       session_data: {
         phone: normalizedPhone,
         refreshToken,
