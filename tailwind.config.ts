@@ -28,7 +28,7 @@ const config: Config = {
         },
       },
       fontFamily: {
-        sans: ["'Open Sans'", "system-ui", "-apple-system", "sans-serif"],
+        sans: ["'Nunito'", "system-ui", "-apple-system", "sans-serif"],
       },
       fontSize: {
         xs: ["12px", "16px"],

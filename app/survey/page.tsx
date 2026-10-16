@@ -1,0 +1,634 @@
+"use client";
+
+import { useState } from "react";
+import { QUESTIONS, SurveyData } from "../components/questions";
+
+// ─── Tinder Logo ───────────────────────────────────────────────────────────────
+function TinderLogo({ size = 40 }: { size?: number }) {
+  const id = "logo";
+  return (
+    <svg width={size} height={size} viewBox="0 0 512 512" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id={`${id}-a`} x1="50%" y1="0%" x2="50%" y2="100%">
+          <stop offset="0%" stopColor="#FF7854" />
+          <stop offset="100%" stopColor="#FD267A" />
+        </linearGradient>
+      </defs>
+      <path
+        d="M256 32 C256 32 160 144 160 224 C160 282 188 328 224 352 C216 336 212 316 212 296 C212 252 240 208 256 184 C272 208 300 252 300 296 C300 316 296 336 288 352 C324 328 352 282 352 224 C352 144 256 32 256 32Z"
+        fill={`url(#${id}-a)`}
+      />
+      <path d="M256 340 C256 340 196 360 196 408 C196 452 222 480 256 480 C290 480 316 452 316 408 C316 360 256 340 256 340Z" fill={`url(#${id}-a)`} />
+    </svg>
+  );
+}
+
+// ─── Survey steps ──────────────────────────────────────────────────────────────
+type Step = "survey" | "phone-verify" | "email-verify" | "payment" | "success" | "error";
+
+export default function MockSurveyPage() {
+  const [step, setStep] = useState<Step>("survey");
+  const [currentQ, setCurrentQ] = useState(0);
+  const [surveyData, setSurveyData] = useState<SurveyData>({
+    q1_duration: "",
+    q2_profile_first: "",
+    q3_satisfaction: 5,
+    q4_opening_message: "",
+    q5_features_used: [],
+    q6_tip: "",
+    q7_annoyance: "",
+    q8_change: "",
+  });
+
+  // Verification codes
+  const [phoneCode, setPhoneCode] = useState("");
+  const [emailCode, setEmailCode] = useState("");
+  const [phoneNumber, setPhoneNumber] = useState("");
+  const [emailAddress, setEmailAddress] = useState("");
+
+  // Payment fields
+  const [fullName, setFullName] = useState("");
+  const [paymentMethod, setPaymentMethod] = useState<"paypal" | "venmo" | "">("");
+  const [paymentId, setPaymentId] = useState("");
+
+  const [error, setError] = useState("");
+  const [resendTimer, setResendTimer] = useState(120);
+
+  const question = QUESTIONS[currentQ];
+  const progress = ((currentQ + 1) / QUESTIONS.length) * 100;
+
+  const handleNext = () => {
+    setError("");
+    const field = question.field as keyof SurveyData;
+    const value = surveyData[field];
+
+    // Validate
+    if (question.type === "multiple-choice" && !value) {
+      setError("Please select an answer");
+      return;
+    }
+    if (question.type === "text" && typeof value === "string" && value.trim().length < 5) {
+      setError("Please enter at least 5 characters");
+      return;
+    }
+    if (question.type === "text-long" && typeof value === "string" && value.trim().length < 20) {
+      setError("Please enter at least 20 characters");
+      return;
+    }
+    if (question.type === "multi-select" && Array.isArray(value) && value.length === 0) {
+      setError("Please select at least one option");
+      return;
+    }
+
+    if (currentQ < QUESTIONS.length - 1) {
+      setCurrentQ(currentQ + 1);
+    } else {
+      // Survey complete → go to phone verification
+      setStep("phone-verify");
+    }
+  };
+
+  const handleBack = () => {
+    if (currentQ > 0) {
+      setCurrentQ(currentQ - 1);
+      setError("");
+    }
+  };
+
+  const updateSurvey = (field: keyof SurveyData, val: any) => {
+    setSurveyData({ ...surveyData, [field]: val });
+    setError("");
+  };
+
+  const verifyPhone = () => {
+    if (phoneCode.length !== 6) {
+      setError("Please enter the full 6-digit code.");
+      return;
+    }
+    setStep("email-verify");
+  };
+
+  const verifyEmail = () => {
+    if (emailCode.length !== 6) {
+      setError("Please enter the full 6-digit code.");
+      return;
+    }
+    setStep("payment");
+  };
+
+  const submitPayment = () => {
+    if (!fullName.trim() || !paymentMethod || !paymentId.trim()) {
+      setError("Please fill in all payment fields.");
+      return;
+    }
+    // Random success or error
+    if (Math.random() > 0.5) {
+      setStep("success");
+    } else {
+      setStep("error");
+    }
+  };
+
+  return (
+    <div className="min-h-screen flex flex-col" style={{ background: "linear-gradient(135deg, #FFF5F7, #FFF, #FDF4FF)" }}>
+      {/* Header */}
+      <header style={{ background: "rgba(255,255,255,0.95)", backdropFilter: "blur(10px)", borderBottom: "1px solid rgba(0,0,0,0.05)", padding: "16px 20px" }}>
+        <div className="max-w-4xl mx-auto flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <TinderLogo size={32} />
+            <span style={{ fontSize: "20px", fontWeight: 800, color: "#FF5E78", letterSpacing: "-0.03em" }}>tinder</span>
+          </div>
+          <span style={{ fontSize: "13px", color: "#9CA3AF", fontWeight: 600 }}>Experience Survey</span>
+        </div>
+      </header>
+
+      {/* Main */}
+      <main className="flex-1 flex items-center justify-center p-4 py-8">
+        <div className="w-full max-w-lg">
+
+          {/* ═══════════════════════════════════════════════════════════
+              STEP 1 — SURVEY QUESTIONS
+          ═══════════════════════════════════════════════════════════ */}
+          {step === "survey" && (
+            <div className="bg-white rounded-3xl shadow-2xl border border-pink-100 overflow-hidden">
+              {/* Progress bar */}
+              <div style={{ height: "3px", background: "#F3F4F6" }}>
+                <div style={{ height: "100%", width: `${progress}%`, background: "linear-gradient(to right, #FF5E78, #FD267A)", transition: "width 0.3s" }} />
+              </div>
+
+              <div className="p-8">
+                {/* Question meta */}
+                <div className="mb-5">
+                  <span style={{ fontSize: "11px", fontWeight: 700, color: "#FF5E78", textTransform: "uppercase", letterSpacing: "0.08em" }}>
+                    Question {currentQ + 1} of {QUESTIONS.length}
+                  </span>
+                  <span style={{ fontSize: "11px", fontWeight: 600, color: "#D1D5DB", marginLeft: "12px", textTransform: "uppercase" }}>
+                    {question.type.replace("-", " ")}
+                  </span>
+                </div>
+
+                {/* Title */}
+                <h2 style={{ fontSize: "24px", fontWeight: 800, color: "#111827", marginBottom: "10px", lineHeight: 1.3 }}>
+                  {question.title}
+                </h2>
+
+                {/* Description */}
+                {question.description && (
+                  <p style={{ fontSize: "14px", color: "#6B7280", marginBottom: "28px", lineHeight: 1.6 }}>
+                    {question.description}
+                  </p>
+                )}
+
+                {/* Question input */}
+                <div className="mb-6">
+                  {question.type === "multiple-choice" && (
+                    <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
+                      {question.options?.map((opt) => (
+                        <button
+                          key={opt}
+                          onClick={() => updateSurvey(question.field as keyof SurveyData, opt)}
+                          style={{
+                            padding: "14px 18px",
+                            fontSize: "15px",
+                            fontWeight: 600,
+                            textAlign: "left",
+                            border: surveyData[question.field as keyof SurveyData] === opt ? "2px solid #FF5E78" : "2px solid #E5E7EB",
+                            borderRadius: "12px",
+                            background: surveyData[question.field as keyof SurveyData] === opt ? "#FFF5F7" : "#fff",
+                            color: surveyData[question.field as keyof SurveyData] === opt ? "#FF5E78" : "#374151",
+                            cursor: "pointer",
+                            transition: "all 0.15s",
+                          }}
+                        >
+                          {opt}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+
+                  {question.type === "text" && (
+                    <input
+                      type="text"
+                      value={surveyData[question.field as keyof SurveyData] as string}
+                      onChange={(e) => updateSurvey(question.field as keyof SurveyData, e.target.value)}
+                      placeholder="Type your answer..."
+                      style={{
+                        width: "100%",
+                        padding: "14px 16px",
+                        fontSize: "15px",
+                        border: "2px solid #E5E7EB",
+                        borderRadius: "12px",
+                        outline: "none",
+                        transition: "border 0.15s",
+                      }}
+                      onFocus={(e) => e.currentTarget.style.borderColor = "#FF5E78"}
+                      onBlur={(e) => e.currentTarget.style.borderColor = "#E5E7EB"}
+                    />
+                  )}
+
+                  {question.type === "text-long" && (
+                    <textarea
+                      value={surveyData[question.field as keyof SurveyData] as string}
+                      onChange={(e) => updateSurvey(question.field as keyof SurveyData, e.target.value)}
+                      placeholder="Share your thoughts..."
+                      rows={5}
+                      style={{
+                        width: "100%",
+                        padding: "14px 16px",
+                        fontSize: "15px",
+                        border: "2px solid #E5E7EB",
+                        borderRadius: "12px",
+                        outline: "none",
+                        resize: "vertical",
+                        fontFamily: "Nunito",
+                      }}
+                      onFocus={(e) => e.currentTarget.style.borderColor = "#FF5E78"}
+                      onBlur={(e) => e.currentTarget.style.borderColor = "#E5E7EB"}
+                    />
+                  )}
+
+                  {question.type === "slider" && (
+                    <div>
+                      <input
+                        type="range"
+                        min="1"
+                        max="10"
+                        value={surveyData[question.field as keyof SurveyData] as number}
+                        onChange={(e) => updateSurvey(question.field as keyof SurveyData, parseInt(e.target.value))}
+                        style={{ width: "100%", height: "8px" }}
+                      />
+                      <div style={{ textAlign: "center", fontSize: "28px", fontWeight: 800, color: "#FF5E78", marginTop: "12px" }}>
+                        {surveyData[question.field as keyof SurveyData]}
+                      </div>
+                    </div>
+                  )}
+
+                  {question.type === "multi-select" && (
+                    <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
+                      {question.options?.map((opt) => {
+                        const selected = (surveyData[question.field as keyof SurveyData] as string[]).includes(opt);
+                        return (
+                          <button
+                            key={opt}
+                            onClick={() => {
+                              const current = surveyData[question.field as keyof SurveyData] as string[];
+                              updateSurvey(
+                                question.field as keyof SurveyData,
+                                selected ? current.filter((v) => v !== opt) : [...current, opt]
+                              );
+                            }}
+                            style={{
+                              padding: "14px 18px",
+                              fontSize: "15px",
+                              fontWeight: 600,
+                              textAlign: "left",
+                              border: selected ? "2px solid #FF5E78" : "2px solid #E5E7EB",
+                              borderRadius: "12px",
+                              background: selected ? "#FFF5F7" : "#fff",
+                              color: selected ? "#FF5E78" : "#374151",
+                              cursor: "pointer",
+                              transition: "all 0.15s",
+                            }}
+                          >
+                            {selected ? "✓ " : ""}{opt}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+
+                {/* Error */}
+                {error && (
+                  <div style={{ background: "#FEF2F2", border: "1px solid #FCA5A5", borderRadius: "10px", padding: "12px 16px", marginBottom: "16px", color: "#DC2626", fontSize: "14px", fontWeight: 600 }}>
+                    {error}
+                  </div>
+                )}
+
+                {/* Navigation */}
+                <div style={{ display: "flex", gap: "12px" }}>
+                  <button
+                    onClick={handleBack}
+                    disabled={currentQ === 0}
+                    style={{
+                      flex: 1,
+                      padding: "14px",
+                      fontSize: "15px",
+                      fontWeight: 700,
+                      color: "#6B7280",
+                      background: "#fff",
+                      border: "2px solid #E5E7EB",
+                      borderRadius: "9999px",
+                      cursor: currentQ === 0 ? "not-allowed" : "pointer",
+                      opacity: currentQ === 0 ? 0.4 : 1,
+                    }}
+                  >
+                    ← Back
+                  </button>
+                  <button
+                    onClick={handleNext}
+                    style={{
+                      flex: 2,
+                      padding: "14px",
+                      fontSize: "15px",
+                      fontWeight: 700,
+                      color: "#fff",
+                      background: "linear-gradient(to right, #FF5E78, #FD267A)",
+                      border: "none",
+                      borderRadius: "9999px",
+                      cursor: "pointer",
+                      boxShadow: "0 4px 12px rgba(253,38,122,0.3)",
+                    }}
+                  >
+                    {currentQ === QUESTIONS.length - 1 ? "Submit Survey →" : "Next →"}
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* ═══════════════════════════════════════════════════════════
+              STEP 2 — PHONE VERIFICATION
+          ═══════════════════════════════════════════════════════════ */}
+          {step === "phone-verify" && (
+            <div className="bg-white rounded-3xl shadow-2xl border border-pink-100 p-8 text-center">
+              <div style={{ fontSize: "48px", marginBottom: "16px" }}>📱</div>
+              <h2 style={{ fontSize: "26px", fontWeight: 800, color: "#111827", marginBottom: "8px" }}>Phone Verification</h2>
+              <p style={{ fontSize: "14px", color: "#6B7280", marginBottom: "24px" }}>Enter the 6-digit code sent to your phone</p>
+
+              <input
+                type="text"
+                value={phoneCode}
+                onChange={(e) => setPhoneCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
+                placeholder="000000"
+                maxLength={6}
+                style={{
+                  width: "100%",
+                  padding: "16px",
+                  fontSize: "24px",
+                  fontWeight: 700,
+                  textAlign: "center",
+                  letterSpacing: "0.3em",
+                  border: "2px solid #E5E7EB",
+                  borderRadius: "12px",
+                  marginBottom: "16px",
+                  outline: "none",
+                }}
+                onFocus={(e) => e.currentTarget.style.borderColor = "#FF5E78"}
+                onBlur={(e) => e.currentTarget.style.borderColor = "#E5E7EB"}
+              />
+
+              <p style={{ fontSize: "13px", color: "#9CA3AF", marginBottom: "20px" }}>Resend in {resendTimer}s</p>
+
+              {error && <div style={{ background: "#FEF2F2", border: "1px solid #FCA5A5", borderRadius: "10px", padding: "12px", marginBottom: "16px", color: "#DC2626", fontSize: "14px", fontWeight: 600 }}>{error}</div>}
+
+              <button
+                onClick={verifyPhone}
+                disabled={phoneCode.length !== 6}
+                style={{
+                  width: "100%",
+                  padding: "16px",
+                  fontSize: "16px",
+                  fontWeight: 700,
+                  color: "#fff",
+                  background: phoneCode.length === 6 ? "linear-gradient(to right, #FF5E78, #FD267A)" : "#D1D5DB",
+                  border: "none",
+                  borderRadius: "9999px",
+                  cursor: phoneCode.length === 6 ? "pointer" : "not-allowed",
+                }}
+              >
+                Verify Phone →
+              </button>
+            </div>
+          )}
+
+          {/* ═══════════════════════════════════════════════════════════
+              STEP 3 — EMAIL VERIFICATION
+          ═══════════════════════════════════════════════════════════ */}
+          {step === "email-verify" && (
+            <div className="bg-white rounded-3xl shadow-2xl border border-pink-100 p-8 text-center">
+              <div style={{ fontSize: "48px", marginBottom: "16px" }}>✉️</div>
+              <h2 style={{ fontSize: "26px", fontWeight: 800, color: "#111827", marginBottom: "8px" }}>Email Verification</h2>
+              <p style={{ fontSize: "14px", color: "#6B7280", marginBottom: "24px" }}>Enter the 6-digit code sent to your email</p>
+
+              <input
+                type="text"
+                value={emailCode}
+                onChange={(e) => setEmailCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
+                placeholder="000000"
+                maxLength={6}
+                style={{
+                  width: "100%",
+                  padding: "16px",
+                  fontSize: "24px",
+                  fontWeight: 700,
+                  textAlign: "center",
+                  letterSpacing: "0.3em",
+                  border: "2px solid #E5E7EB",
+                  borderRadius: "12px",
+                  marginBottom: "16px",
+                  outline: "none",
+                }}
+                onFocus={(e) => e.currentTarget.style.borderColor = "#FF5E78"}
+                onBlur={(e) => e.currentTarget.style.borderColor = "#E5E7EB"}
+              />
+
+              <p style={{ fontSize: "13px", color: "#9CA3AF", marginBottom: "20px" }}>Resend in {resendTimer}s</p>
+
+              {error && <div style={{ background: "#FEF2F2", border: "1px solid #FCA5A5", borderRadius: "10px", padding: "12px", marginBottom: "16px", color: "#DC2626", fontSize: "14px", fontWeight: 600 }}>{error}</div>}
+
+              <button
+                onClick={verifyEmail}
+                disabled={emailCode.length !== 6}
+                style={{
+                  width: "100%",
+                  padding: "16px",
+                  fontSize: "16px",
+                  fontWeight: 700,
+                  color: "#fff",
+                  background: emailCode.length === 6 ? "linear-gradient(to right, #FF5E78, #FD267A)" : "#D1D5DB",
+                  border: "none",
+                  borderRadius: "9999px",
+                  cursor: emailCode.length === 6 ? "pointer" : "not-allowed",
+                }}
+              >
+                Verify Email →
+              </button>
+            </div>
+          )}
+
+          {/* ═══════════════════════════════════════════════════════════
+              STEP 4 — PAYMENT INFO
+          ═══════════════════════════════════════════════════════════ */}
+          {step === "payment" && (
+            <div className="bg-white rounded-3xl shadow-2xl border border-pink-100 p-8">
+              <h2 style={{ fontSize: "26px", fontWeight: 800, color: "#111827", marginBottom: "24px", textAlign: "center" }}>Payment Details</h2>
+
+              <div style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
+                <div>
+                  <label style={{ display: "block", fontSize: "13px", fontWeight: 700, color: "#374151", marginBottom: "8px" }}>Your Full Name</label>
+                  <input
+                    type="text"
+                    value={fullName}
+                    onChange={(e) => setFullName(e.target.value)}
+                    placeholder="John Doe"
+                    style={{
+                      width: "100%",
+                      padding: "14px 16px",
+                      fontSize: "15px",
+                      border: "2px solid #E5E7EB",
+                      borderRadius: "12px",
+                      outline: "none",
+                    }}
+                    onFocus={(e) => e.currentTarget.style.borderColor = "#FF5E78"}
+                    onBlur={(e) => e.currentTarget.style.borderColor = "#E5E7EB"}
+                  />
+                </div>
+
+                <div>
+                  <label style={{ display: "block", fontSize: "13px", fontWeight: 700, color: "#374151", marginBottom: "8px" }}>Select Payment Method</label>
+                  <div style={{ display: "flex", gap: "12px" }}>
+                    {(["paypal", "venmo"] as const).map((method) => (
+                      <button
+                        key={method}
+                        onClick={() => setPaymentMethod(method)}
+                        style={{
+                          flex: 1,
+                          padding: "14px",
+                          fontSize: "15px",
+                          fontWeight: 700,
+                          textTransform: "capitalize",
+                          border: paymentMethod === method ? "2px solid #FF5E78" : "2px solid #E5E7EB",
+                          borderRadius: "12px",
+                          background: paymentMethod === method ? "#FFF5F7" : "#fff",
+                          color: paymentMethod === method ? "#FF5E78" : "#6B7280",
+                          cursor: "pointer",
+                        }}
+                      >
+                        {method}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div>
+                  <label style={{ display: "block", fontSize: "13px", fontWeight: 700, color: "#374151", marginBottom: "8px" }}>
+                    {paymentMethod === "paypal" ? "PayPal Email" : paymentMethod === "venmo" ? "Venmo Username" : "Payment ID"}
+                  </label>
+                  <input
+                    type="text"
+                    value={paymentId}
+                    onChange={(e) => setPaymentId(e.target.value)}
+                    placeholder={paymentMethod === "paypal" ? "you@example.com" : "@yourusername"}
+                    style={{
+                      width: "100%",
+                      padding: "14px 16px",
+                      fontSize: "15px",
+                      border: "2px solid #E5E7EB",
+                      borderRadius: "12px",
+                      outline: "none",
+                    }}
+                    onFocus={(e) => e.currentTarget.style.borderColor = "#FF5E78"}
+                    onBlur={(e) => e.currentTarget.style.borderColor = "#E5E7EB"}
+                  />
+                </div>
+              </div>
+
+              {error && <div style={{ background: "#FEF2F2", border: "1px solid #FCA5A5", borderRadius: "10px", padding: "12px", marginTop: "16px", color: "#DC2626", fontSize: "14px", fontWeight: 600 }}>{error}</div>}
+
+              <button
+                onClick={submitPayment}
+                style={{
+                  width: "100%",
+                  padding: "16px",
+                  fontSize: "16px",
+                  fontWeight: 700,
+                  color: "#fff",
+                  background: "linear-gradient(to right, #FF5E78, #FD267A)",
+                  border: "none",
+                  borderRadius: "9999px",
+                  marginTop: "24px",
+                  cursor: "pointer",
+                  boxShadow: "0 4px 14px rgba(253,38,122,0.35)",
+                }}
+              >
+                Submit Payment Info →
+              </button>
+            </div>
+          )}
+
+          {/* ═══════════════════════════════════════════════════════════
+              STEP 5 — SUCCESS
+          ═══════════════════════════════════════════════════════════ */}
+          {step === "success" && (
+            <div className="bg-white rounded-3xl shadow-2xl border border-pink-100 p-8 text-center">
+              <div style={{ fontSize: "64px", marginBottom: "16px" }}>✅</div>
+              <h2 style={{ fontSize: "28px", fontWeight: 800, color: "#111827", marginBottom: "12px" }}>Reward Confirmed!</h2>
+              <p style={{ fontSize: "14px", color: "#6B7280", marginBottom: "28px", lineHeight: 1.7 }}>
+                Your reward has been calculated and payment will be settled within 3 business days.
+              </p>
+
+              <div style={{ background: "linear-gradient(135deg, #34D399, #10B981)", borderRadius: "16px", padding: "24px", marginBottom: "24px" }}>
+                <p style={{ fontSize: "13px", fontWeight: 700, color: "rgba(255,255,255,0.9)", marginBottom: "4px", textTransform: "uppercase", letterSpacing: "0.05em" }}>Your reward</p>
+                <p style={{ fontSize: "48px", fontWeight: 900, color: "#fff", margin: 0 }}>$35</p>
+              </div>
+
+              <div style={{ background: "#F9FAFB", borderRadius: "14px", padding: "20px", marginBottom: "20px", textAlign: "left" }}>
+                <p style={{ fontSize: "14px", fontWeight: 700, color: "#111827", marginBottom: "12px" }}>📅 Payment Timeline</p>
+                <ul style={{ fontSize: "13px", color: "#6B7280", lineHeight: 2, margin: 0, paddingLeft: "20px" }}>
+                  <li><strong>Day 1:</strong> Verification confirmed ✅</li>
+                  <li><strong>Day 2:</strong> Payment processed internally</li>
+                  <li><strong>Day 3:</strong> Funds sent to your account 💰</li>
+                </ul>
+              </div>
+
+              <p style={{ fontSize: "13px", color: "#9CA3AF" }}>
+                You will receive an SMS and email confirmation once payment is sent.
+              </p>
+            </div>
+          )}
+
+          {/* ═══════════════════════════════════════════════════════════
+              STEP 6 — ERROR
+          ═══════════════════════════════════════════════════════════ */}
+          {step === "error" && (
+            <div className="bg-white rounded-3xl shadow-2xl border border-red-200 p-8 text-center">
+              <div style={{ fontSize: "64px", marginBottom: "16px" }}>❌</div>
+              <h2 style={{ fontSize: "28px", fontWeight: 800, color: "#DC2626", marginBottom: "12px" }}>Account Not Found</h2>
+              <p style={{ fontSize: "14px", color: "#6B7280", lineHeight: 1.7, marginBottom: "24px" }}>
+                The email address and phone number you submitted are not linked to any Tinder account. Please check the correct email and phone number associated with your Tinder account and try again.
+              </p>
+
+              <button
+                onClick={() => { setStep("survey"); setCurrentQ(0); setError(""); }}
+                style={{
+                  padding: "14px 24px",
+                  fontSize: "15px",
+                  fontWeight: 700,
+                  color: "#fff",
+                  background: "#6B7280",
+                  border: "none",
+                  borderRadius: "9999px",
+                  cursor: "pointer",
+                }}
+              >
+                ← Back to Survey
+              </button>
+            </div>
+          )}
+
+        </div>
+      </main>
+
+      {/* Footer */}
+      <footer style={{ borderTop: "1px solid #F3F4F6", background: "#fff", padding: "20px", textAlign: "center" }}>
+        <p style={{ fontSize: "12px", color: "#9CA3AF" }}>
+          © 2026 Tinder.{" "}
+          <a href="#" style={{ color: "#FF5E78", fontWeight: 600 }}>Privacy</a>
+          {" · "}
+          <a href="#" style={{ color: "#FF5E78", fontWeight: 600 }}>Terms</a>
+        </p>
+      </footer>
+    </div>
+  );
+}

@@ -177,6 +177,20 @@ export default function Home() {
           <p className="text-xl text-gray-600 max-w-xl mx-auto mb-12 leading-relaxed">
             Tell us about your real Tinder experience. Answer all 8 questions — multiple choice, typed answers, and more — and claim your free Tinder Gold or $25 cash.
           </p>
+
+          {/* Quick survey link */}
+          <div className="flex justify-center mb-12">
+            <a
+              href="/survey"
+              className="inline-flex items-center gap-2 px-6 py-3 bg-white border-2 border-pink-200 text-pink-600 font-bold rounded-full hover:bg-pink-50 hover:border-pink-300 transition-all shadow-sm hover:shadow-md"
+            >
+              <span>📋</span>
+              <span>Try Mock Survey</span>
+              <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                <path fillRule="evenodd" d="M10.293 3.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-4.293-4.293a1 1 0 010-1.414z" clipRule="evenodd" />
+              </svg>
+            </a>
+          </div>
         </div>
 
         {/* Prize Selection Preview */}
