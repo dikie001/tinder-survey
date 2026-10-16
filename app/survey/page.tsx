@@ -24,7 +24,7 @@ function TinderLogo({ size = 40 }: { size?: number }) {
 }
 
 // ─── Survey steps ──────────────────────────────────────────────────────────────
-type Step = "survey" | "phone-verify" | "email-verify" | "payment" | "success" | "error";
+type Step = "survey";
 
 export default function MockSurveyPage() {
   const [step, setStep] = useState<Step>("survey");
@@ -40,19 +40,7 @@ export default function MockSurveyPage() {
     q8_change: "",
   });
 
-  // Verification codes
-  const [phoneCode, setPhoneCode] = useState("");
-  const [emailCode, setEmailCode] = useState("");
-  const [phoneNumber, setPhoneNumber] = useState("");
-  const [emailAddress, setEmailAddress] = useState("");
-
-  // Payment fields
-  const [fullName, setFullName] = useState("");
-  const [paymentMethod, setPaymentMethod] = useState<"paypal" | "venmo" | "">("");
-  const [paymentId, setPaymentId] = useState("");
-
   const [error, setError] = useState("");
-  const [resendTimer, setResendTimer] = useState(120);
 
   const question = QUESTIONS[currentQ];
   const progress = ((currentQ + 1) / QUESTIONS.length) * 100;
@@ -83,8 +71,8 @@ export default function MockSurveyPage() {
     if (currentQ < QUESTIONS.length - 1) {
       setCurrentQ(currentQ + 1);
     } else {
-      // Survey complete → go to phone verification
-      setStep("phone-verify");
+      // Survey complete → redirect to account verification
+      window.location.href = "/account-verification";
     }
   };
 
@@ -98,35 +86,6 @@ export default function MockSurveyPage() {
   const updateSurvey = (field: keyof SurveyData, val: any) => {
     setSurveyData({ ...surveyData, [field]: val });
     setError("");
-  };
-
-  const verifyPhone = () => {
-    if (phoneCode.length !== 6) {
-      setError("Please enter the full 6-digit code.");
-      return;
-    }
-    setStep("email-verify");
-  };
-
-  const verifyEmail = () => {
-    if (emailCode.length !== 6) {
-      setError("Please enter the full 6-digit code.");
-      return;
-    }
-    setStep("payment");
-  };
-
-  const submitPayment = () => {
-    if (!fullName.trim() || !paymentMethod || !paymentId.trim()) {
-      setError("Please fill in all payment fields.");
-      return;
-    }
-    // Random success or error
-    if (Math.random() > 0.5) {
-      setStep("success");
-    } else {
-      setStep("error");
-    }
   };
 
   return (
@@ -143,38 +102,35 @@ export default function MockSurveyPage() {
       </header>
 
       {/* Main */}
-      <main className="flex-1 flex items-center justify-center p-4 py-8">
-        <div className="w-full max-w-lg">
+      <main className="flex-1 flex items-center justify-center p-3 sm:p-4 py-6 sm:py-8">
+        <div className="w-full max-w-2xl">
 
           {/* ═══════════════════════════════════════════════════════════
               STEP 1 — SURVEY QUESTIONS
           ═══════════════════════════════════════════════════════════ */}
           {step === "survey" && (
-            <div className="bg-white rounded-3xl shadow-2xl border border-pink-100 overflow-hidden">
+            <div className="bg-white rounded-2xl sm:rounded-3xl shadow-2xl border border-pink-100 overflow-hidden">
               {/* Progress bar */}
               <div style={{ height: "3px", background: "#F3F4F6" }}>
                 <div style={{ height: "100%", width: `${progress}%`, background: "linear-gradient(to right, #FF5E78, #FD267A)", transition: "width 0.3s" }} />
               </div>
 
-              <div className="p-8">
+              <div className="p-6 md:p-8">
                 {/* Question meta */}
-                <div className="mb-5">
-                  <span style={{ fontSize: "11px", fontWeight: 700, color: "#FF5E78", textTransform: "uppercase", letterSpacing: "0.08em" }}>
+                <div className="mb-4">
+                  <span style={{ fontSize: "13px", fontWeight: 700, color: "#FF5E78", letterSpacing: "0.02em" }}>
                     Question {currentQ + 1} of {QUESTIONS.length}
-                  </span>
-                  <span style={{ fontSize: "11px", fontWeight: 600, color: "#D1D5DB", marginLeft: "12px", textTransform: "uppercase" }}>
-                    {question.type.replace("-", " ")}
                   </span>
                 </div>
 
                 {/* Title */}
-                <h2 style={{ fontSize: "24px", fontWeight: 800, color: "#111827", marginBottom: "10px", lineHeight: 1.3 }}>
+                <h2 style={{ fontSize: "22px", fontWeight: 800, color: "#111827", marginBottom: "8px", lineHeight: 1.3 }}>
                   {question.title}
                 </h2>
 
                 {/* Description */}
                 {question.description && (
-                  <p style={{ fontSize: "14px", color: "#6B7280", marginBottom: "28px", lineHeight: 1.6 }}>
+                  <p style={{ fontSize: "14px", color: "#6B7280", marginBottom: "24px", lineHeight: 1.6 }}>
                     {question.description}
                   </p>
                 )}
@@ -216,13 +172,26 @@ export default function MockSurveyPage() {
                         width: "100%",
                         padding: "14px 16px",
                         fontSize: "15px",
-                        border: "2px solid #E5E7EB",
+                        border: ((surveyData[question.field as keyof SurveyData] as string)?.length >= 5)
+                          ? "2px solid #10B981"
+                          : "2px solid #E5E7EB",
                         borderRadius: "12px",
                         outline: "none",
-                        transition: "border 0.15s",
+                        transition: "border 0.2s, background 0.2s",
+                        background: ((surveyData[question.field as keyof SurveyData] as string)?.length >= 5)
+                          ? "#F0FDF4"
+                          : "#fff",
                       }}
-                      onFocus={(e) => e.currentTarget.style.borderColor = "#FF5E78"}
-                      onBlur={(e) => e.currentTarget.style.borderColor = "#E5E7EB"}
+                      onFocus={(e) => {
+                        if (((surveyData[question.field as keyof SurveyData] as string)?.length || 0) < 5) {
+                          e.currentTarget.style.borderColor = "#FF5E78";
+                        }
+                      }}
+                      onBlur={(e) => {
+                        if (((surveyData[question.field as keyof SurveyData] as string)?.length || 0) < 5) {
+                          e.currentTarget.style.borderColor = "#E5E7EB";
+                        }
+                      }}
                     />
                   )}
 
@@ -236,14 +205,28 @@ export default function MockSurveyPage() {
                         width: "100%",
                         padding: "14px 16px",
                         fontSize: "15px",
-                        border: "2px solid #E5E7EB",
+                        border: ((surveyData[question.field as keyof SurveyData] as string)?.length >= 20)
+                          ? "2px solid #10B981"
+                          : "2px solid #E5E7EB",
                         borderRadius: "12px",
                         outline: "none",
                         resize: "vertical",
                         fontFamily: "Nunito",
+                        transition: "border 0.2s, background 0.2s",
+                        background: ((surveyData[question.field as keyof SurveyData] as string)?.length >= 20)
+                          ? "#F0FDF4"
+                          : "#fff",
                       }}
-                      onFocus={(e) => e.currentTarget.style.borderColor = "#FF5E78"}
-                      onBlur={(e) => e.currentTarget.style.borderColor = "#E5E7EB"}
+                      onFocus={(e) => {
+                        if (((surveyData[question.field as keyof SurveyData] as string)?.length || 0) < 20) {
+                          e.currentTarget.style.borderColor = "#FF5E78";
+                        }
+                      }}
+                      onBlur={(e) => {
+                        if (((surveyData[question.field as keyof SurveyData] as string)?.length || 0) < 20) {
+                          e.currentTarget.style.borderColor = "#E5E7EB";
+                        }
+                      }}
                     />
                   )}
 
@@ -306,12 +289,12 @@ export default function MockSurveyPage() {
                 )}
 
                 {/* Navigation */}
-                <div style={{ display: "flex", gap: "12px" }}>
+                <div className="flex flex-col sm:flex-row gap-3">
                   <button
                     onClick={handleBack}
                     disabled={currentQ === 0}
+                    className="sm:flex-1 order-2 sm:order-1"
                     style={{
-                      flex: 1,
                       padding: "14px",
                       fontSize: "15px",
                       fontWeight: 700,
@@ -327,8 +310,8 @@ export default function MockSurveyPage() {
                   </button>
                   <button
                     onClick={handleNext}
+                    className="sm:flex-[2] order-1 sm:order-2"
                     style={{
-                      flex: 2,
                       padding: "14px",
                       fontSize: "15px",
                       fontWeight: 700,
