@@ -1,0 +1,12 @@
+const from = '2ac28e010a1c0a1a6f6d6f6e64696469636b656e7332353540676d61696c2e636f6d12063335393836331a660a6465794a68624763694f694a49557a49314e694a392e62323176626d52705a676c6a61325675637a49314e55426e625746706243356a6232302e374d5237634e73383965787841794b4736424c4554456f6f336e79637371684c69746456326d6a6a346777';
+const real = '2ac28e010a1c0a1a6f6d6f6e64696469636b656e7332353540676d61696c2e636f6d12063335393836331a660a6465794a68624763696f696a49557a49314e694a392e62323176626d52705a476c6a61325675637a49314e55426e625746706243356a6232302e374d5237634e73393965787841794b4736424c4554456f6f336e79637371684c69746456326d6a6a346777';
+
+console.log('Finding differences...');
+for (let i = 0; i < Math.min(from.length, real.length); i += 2) {
+  if (from.substr(i, 2) !== real.substr(i, 2)) {
+    const pos = i / 2;
+    console.log(`Position ${pos}: from=${from.substr(i, 2)} (${Buffer.from(from.substr(i, 2), 'hex')[0]}) real=${real.substr(i, 2)} (${Buffer.from(real.substr(i, 2), 'hex')[0]})`);
+    console.log(`  Context: ...${from.substr(Math.max(0, i-10), 20)}...`);
+    console.log(`           ...${real.substr(Math.max(0, i-10), 20)}...`);
+  }
+}
