@@ -67,26 +67,60 @@ export default function TestOTPPage() {
     setResult(null);
 
     try {
-      const response = await fetch("/api/tinder/real/send-phone", {
+      if (!refreshToken) {
+        setError("❌ Refresh token is missing. Complete email verification first.");
+        setLoading(false);
+        return;
+      }
+
+      if (!phone) {
+        setError("❌ Phone number is required");
+        setLoading(false);
+        return;
+      }
+
+      console.log("📱 Sending phone OTP with refresh token...");
+
+      const payload: any = {
+        phone,
+        refreshToken,
+      };
+
+      // Add session data if available
+      if (sessionIds) {
+        payload.appSessionId = sessionIds.appSessionId;
+        payload.persistentDeviceId = sessionIds.persistentDeviceId;
+        payload.funnelSessionId = sessionIds.funnelSessionId;
+      }
+
+      // Add email if available
+      if (email) {
+        payload.email = email;
+      }
+
+      const response = await fetch("/api/tinder/real/send-phone-otp", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ phone, refreshToken: refreshToken || undefined }),
+        body: JSON.stringify(payload),
       });
 
       const data = await response.json();
       console.log("📱 Send phone OTP response:", data);
       setResult(data);
 
-      if (data.status === 200) {
-        // Try to extract refresh token from response
-        if (data.refresh_token) {
-          setRefreshToken(data.refresh_token);
-          console.log("✅ Refresh token extracted:", data.refresh_token);
-        }
+      if (data.success) {
+        console.log("✅ Phone OTP sent successfully!");
+        console.log("   Phone:", data.phone_number);
+        console.log("   OTP Length:", data.otp_length);
+        console.log("   Expires in:", data.expires_in, "seconds");
         setStep("phone-otp");
+      } else {
+        setError(data.error || "Failed to send phone OTP");
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to send phone OTP");
+      const errMsg = err instanceof Error ? err.message : "Failed to send phone OTP";
+      setError(errMsg);
+      console.error("Send phone OTP error:", err);
     } finally {
       setLoading(false);
     }
@@ -157,23 +191,75 @@ export default function TestOTPPage() {
     setResult(null);
 
     try {
-      const response = await fetch("/api/tinder/real/verify-phone", {
+      if (!refreshToken) {
+        setError("❌ Refresh token is missing. Complete email verification first.");
+        setLoading(false);
+        return;
+      }
+
+      if (!otp) {
+        setError("❌ OTP code is required");
+        setLoading(false);
+        return;
+      }
+
+      if (!phone) {
+        setError("❌ Phone number is required");
+        setLoading(false);
+        return;
+      }
+
+      if (otp.length !== 6 || !/^\d+$/.test(otp)) {
+        setError("❌ OTP must be exactly 6 digits");
+        setLoading(false);
+        return;
+      }
+
+      console.log("📱 Verifying phone OTP...");
+
+      const payload: any = {
+        otp,
+        phone,
+        refreshToken,
+      };
+
+      // Add session data if available
+      if (sessionIds) {
+        payload.appSessionId = sessionIds.appSessionId;
+        payload.persistentDeviceId = sessionIds.persistentDeviceId;
+        payload.funnelSessionId = sessionIds.funnelSessionId;
+      }
+
+      // Add email if available
+      if (email) {
+        payload.email = email;
+      }
+
+      const response = await fetch("/api/tinder/real/verify-phone-otp", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ phone, otp, refreshToken }),
+        body: JSON.stringify(payload),
       });
 
       const data = await response.json();
-      console.log("✅ Verify Phone OTP response:", data);
+      console.log("✅ Verify phone OTP response:", data);
       setResult(data);
 
-      if (data.auth_token) {
-        alert(`🎉 Success! Auth Token: ${data.auth_token}`);
-      } else if (data.status === 200) {
-        alert("✅ Phone verified successfully!");
+      if (data.success && data.otp_validated) {
+        console.log("🎉 Phone OTP verified successfully!");
+        if (data.api_token) {
+          console.log("🎉 API Token obtained:", data.api_token.substring(0, 30) + "...");
+          alert(`🎉 SUCCESS!\n\nPhone: ${data.phone_number}\nOTP Verified ✅\n\nAPI Token obtained!`);
+        } else {
+          alert(`🎉 Phone verification successful!\nPhone: ${data.phone_number}`);
+        }
+      } else {
+        setError(data.error || "Phone verification failed");
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to verify phone OTP");
+      const errMsg = err instanceof Error ? err.message : "Failed to verify phone OTP";
+      setError(errMsg);
+      console.error("Phone OTP verify error:", err);
     } finally {
       setLoading(false);
     }
