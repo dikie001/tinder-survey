@@ -40,13 +40,32 @@ export default function TestOTPPage() {
           setError("⚠️ Refresh token not extracted. This might cause verification to fail.");
         }
 
+        // Extract session JWT token (should be in tokens array)
+        let sessionJWT = null;
+        if (data.all_tokens && data.all_tokens.length > 0) {
+          // Look for JWT token (has format: xxxxx.xxxxx.xxxxx)
+          for (const tokenObj of data.all_tokens) {
+            if (tokenObj.token && tokenObj.token.includes('.') && tokenObj.token.split('.').length === 3) {
+              sessionJWT = tokenObj.token;
+              console.log("✅ Session JWT extracted:", sessionJWT.substring(0, 30) + "...");
+              break;
+            }
+          }
+        }
+
         // Store session IDs for reuse
         if (data.session_ids) {
-          setSessionIds(data.session_ids);
+          setSessionIds({
+            ...data.session_ids,
+            sessionToken: sessionJWT, // Add JWT to session data
+          });
           console.log("✅ Session IDs stored for verification:");
           console.log("   - appSessionId:", data.session_ids.appSessionId);
           console.log("   - persistentDeviceId:", data.session_ids.persistentDeviceId);
           console.log("   - funnelSessionId:", data.session_ids.funnelSessionId);
+          if (sessionJWT) {
+            console.log("   - sessionToken:", sessionJWT.substring(0, 30) + "...");
+          }
         }
 
         setStep("otp");
@@ -67,23 +86,16 @@ export default function TestOTPPage() {
     setResult(null);
 
     try {
-      if (!refreshToken) {
-        setError("❌ Refresh token is missing. Complete email verification first.");
-        setLoading(false);
-        return;
-      }
-
       if (!phone) {
         setError("❌ Phone number is required");
         setLoading(false);
         return;
       }
 
-      console.log("📱 Sending phone OTP with refresh token...");
+      console.log("📱 Sending phone OTP...");
 
       const payload: any = {
         phone,
-        refreshToken,
       };
 
       // Add session data if available
@@ -91,6 +103,17 @@ export default function TestOTPPage() {
         payload.appSessionId = sessionIds.appSessionId;
         payload.persistentDeviceId = sessionIds.persistentDeviceId;
         payload.funnelSessionId = sessionIds.funnelSessionId;
+
+        // CRITICAL: Pass the session token (JWT from email verification)
+        if (sessionIds.sessionToken) {
+          payload.sessionToken = sessionIds.sessionToken;
+          console.log("✅ Session token included in request");
+        }
+      }
+
+      // Add refresh token if we have it
+      if (refreshToken) {
+        payload.refreshToken = refreshToken;
       }
 
       // Add email if available
@@ -111,7 +134,6 @@ export default function TestOTPPage() {
       if (data.success) {
         console.log("✅ Phone OTP sent successfully!");
         console.log("   Phone:", data.phone_number);
-        console.log("   OTP Length:", data.otp_length);
         console.log("   Expires in:", data.expires_in, "seconds");
         setStep("phone-otp");
       } else {
