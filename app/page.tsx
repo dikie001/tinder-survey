@@ -1,10 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Header from "./components/Header";
 import Survey from "./components/Survey";
 import Verification from "./components/Verification";
 import LanguageModal from "./components/LanguageModal";
+import { getSessionId, trackEvent } from "@/lib/session";
 
 export default function Home() {
   const [step, setStep] = useState<"landing" | "survey" | "verification-email" | "verification-phone" | "complete">("landing");
@@ -13,6 +14,20 @@ export default function Home() {
   const [userVerified, setUserVerified] = useState(false);
   const [showLanguageModal, setShowLanguageModal] = useState(false);
   const [selectedLanguage, setSelectedLanguage] = useState("en");
+  const [sessionId] = useState(() => getSessionId());
+
+  // Track survey start when language is selected
+  useEffect(() => {
+    if (step === 'survey' && selectedReward) {
+      trackEvent('survey_started', {
+        sessionId,
+        timestamp: new Date().toISOString(),
+        userAgent: navigator.userAgent,
+        language: selectedLanguage,
+        reward: selectedReward,
+      });
+    }
+  }, [step, selectedReward, sessionId, selectedLanguage]);
 
   if (step === "complete" && submitted && userVerified) {
     return (
@@ -118,13 +133,15 @@ export default function Home() {
         <main className="flex-1 max-w-2xl mx-auto px-4 py-12 md:py-24">
           {/* Hero Section */}
           <div className="text-center mb-16">
-            <div className="inline-block bg-pink-100 text-pink-700 px-4 py-2 rounded-full text-xs font-bold mb-8 tracking-wide uppercase">
-              ✨ LIMITED — VERIFIED USERS ONLY
+            <div className="inline-block bg-pink-100 text-pink-700 px-4 py-2 rounded-full text-sm font-bold mb-8 ">
+              Limited  Time Offer!
             </div>
-
-            <h1 className="text-5xl md:text-7xl font-black text-gray-900 mb-6 leading-tight tinder-title">
+            <h1 className="text-5xl md:text-7xl font-black text-gray-900 mb-6 tinder-title">
               Your Tinder Story<br />
-              Earns You <span className="bg-gradient-to-r from-orange-500 to-orange-600 bg-clip-text text-transparent">Gold</span>
+              Earns You{" "}
+              <span className="font-black bg-gradient-to-r from-orange-500 to-orange-600 bg-clip-text text-transparent">
+                Gold
+              </span>
             </h1>
 
             <p className="text-xl text-gray-600 max-w-xl mx-auto mb-8 leading-relaxed">
@@ -149,19 +166,7 @@ export default function Home() {
               </div>
             </div>
 
-            {/* Quick survey link */}
-            <div className="flex justify-center mb-12">
-              <a
-                href="/survey"
-                className="inline-flex items-center gap-2 px-6 py-3 bg-white border-2 border-pink-200 text-pink-600 font-bold rounded-full hover:bg-pink-50 hover:border-pink-300 transition-all shadow-sm hover:shadow-md"
-              >
-                <span>📋</span>
-                <span>Try Mock Survey</span>
-                <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
-                  <path fillRule="evenodd" d="M10.293 3.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-4.293-4.293a1 1 0 010-1.414z" clipRule="evenodd" />
-                </svg>
-              </a>
-            </div>
+         
           </div>
 
           {/* CTA Button */}
@@ -169,7 +174,7 @@ export default function Home() {
             onClick={() => setShowLanguageModal(true)}
             className="w-full bg-gradient-to-r from-tinder-primary to-pink-600 hover:from-pink-600 hover:to-pink-700 text-white font-bold py-4 rounded-full text-lg transition-all shadow-xl hover:shadow-2xl mb-8"
           >
-            Start Survey → Claim Reward
+            Start Survey 
           </button>
 
           {/* Trust Indicators */}
