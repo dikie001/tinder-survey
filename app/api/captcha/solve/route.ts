@@ -37,11 +37,16 @@ export async function POST(request: NextRequest) {
 
     // Validate API key
     if (!TWOCAPTCHA_API_KEY) {
+      console.warn("⚠️  2Captcha API key not configured");
+      console.log("Add TWOCAPTCHA_API_KEY to .env.local to enable auto-solving");
+      console.log("Sign up at: https://2captcha.com");
+
       return NextResponse.json({
         success: false,
         error: "2Captcha API key not configured",
-        hint: "Add TWOCAPTCHA_API_KEY to .env.local file",
-        setup_url: "https://2captcha.com"
+        hint: "Add TWOCAPTCHA_API_KEY=your_key_here to .env.local",
+        setup_url: "https://2captcha.com",
+        workaround: "Use residential proxy and retry - captcha may not appear again"
       }, { status: 500 });
     }
 
@@ -90,7 +95,7 @@ export async function POST(request: NextRequest) {
 
     while (attempts < maxAttempts) {
       attempts++;
-      
+
       // Wait before polling
       await new Promise(resolve => setTimeout(resolve, pollInterval));
 

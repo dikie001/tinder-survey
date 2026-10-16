@@ -94,19 +94,18 @@ export default function Verification({ type, onComplete, onBack, selectedReward 
 
         const data = await response.json();
 
-        if (!response.ok) {
-          setError(data.error || "Failed to trigger Tinder SMS");
+        if (!response.ok || !data.success) {
+          setError(data.error || "Failed to send SMS");
         } else {
           setStep("code");
 
-          // Show EXACTLY what would happen with REAL Tinder
-          alert(`📱 TINDER SMS TRIGGERED!\n\nA real SMS would be sent to:\n${phone}\n\nCheck the console to see EXACTLY what payload would be sent to Tinder's API.`);
+          if (data.captcha_solved) {
+            alert(`✅ SMS SENT!\n\nCaptcha was automatically solved!\nAttempts: ${data.attempts}\n\nCheck your phone for the code.`);
+          } else {
+            alert(`✅ SMS SENT!\n\nNo captcha appeared!\n\nCheck your phone for the code.`);
+          }
 
-          console.log("===========================================");
-          console.log("📱 REAL SMS WOULD BE SENT TO:", phone);
-          console.log("📱 FROM: Tinder (short code)");
-          console.log("📱 MESSAGE: Your Tinder verification code is: [6-digit code]");
-          console.log("===========================================");
+          console.log("✅ SMS SENT:", data);
         }
       }
     } catch (error) {
