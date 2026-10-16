@@ -113,6 +113,20 @@ export async function POST(request: NextRequest) {
     const persistentDeviceId = generateUUID();
     const funnelSessionId = generateSessionId();
 
+    // Generate x-client-trace (random 64-char hex)
+    const clientTrace = Array.from({ length: 64 }, () =>
+      Math.floor(Math.random() * 16).toString(16)
+    ).join('');
+
+    // Generate x-client-session (format: v1.{64 hex chars}.{64 hex chars})
+    const clientSessionPart1 = Array.from({ length: 64 }, () =>
+      Math.floor(Math.random() * 16).toString(16)
+    ).join('');
+    const clientSessionPart2 = Array.from({ length: 64 }, () =>
+      Math.floor(Math.random() * 16).toString(16)
+    ).join('');
+    const clientSession = `v1.${clientSessionPart1}.${clientSessionPart2}`;
+
     const headers = {
       "accept": "application/x-protobuf",
       "accept-language": "en,en-US,sw",
@@ -137,6 +151,11 @@ export async function POST(request: NextRequest) {
       "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/153.0.0.0 Safari/537.36",
       "user-session-id": "null",
       "user-session-time-elapsed": "null",
+      "x-agent-signals": "eyJ2ZXJzaW9uIjoyLCJ2ZXJkaWN0Ijp7Imxpa2VseUFnZW50IjpmYWxzZSwic3VzcGVjdGVkQWdlbnRzIjpbXSwibWF0Y2hlZFJ1bGVzIjpbXSwicnVsZXNWZXJzaW9uIjo1fX0=",
+      "x-attribution-id": "",
+      "x-attribution-source": "",
+      "x-client-session": clientSession,
+      "x-client-trace": clientTrace,
       "x-supported-image-formats": "webp,jpeg",
     };
 

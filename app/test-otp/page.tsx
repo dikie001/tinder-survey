@@ -24,33 +24,15 @@ export default function TestOTPPage() {
       });
 
       const data = await response.json();
-      console.log("Send email response:", data);
+      console.log("📧 Send email response:", data);
       setResult(data);
 
       if (data.status === 200) {
         // Try to extract refresh token from response
-        if (data.body?.parsed?.tokens) {
-          const token = data.body.parsed.tokens.find((t: any) => t.token)?.token;
-          if (token) {
-            setRefreshToken(token);
-          }
+        if (data.refresh_token) {
+          setRefreshToken(data.refresh_token);
+          console.log("✅ Refresh token extracted:", data.refresh_token);
         }
-        
-        // Also try to decode the response
-        if (data.body?.hex) {
-          const decodeResponse = await fetch("/api/tinder/real/decode", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ hex: data.body.hex }),
-          });
-          const decoded = await decodeResponse.json();
-          console.log("Decoded response:", decoded);
-          
-          if (decoded.refresh_token) {
-            setRefreshToken(decoded.refresh_token);
-          }
-        }
-
         setStep("otp");
       }
     } catch (err) {
@@ -73,11 +55,13 @@ export default function TestOTPPage() {
       });
 
       const data = await response.json();
-      console.log("Verify OTP response:", data);
+      console.log("✅ Verify OTP response:", data);
       setResult(data);
 
       if (data.auth_token) {
-        alert(`Success! Auth Token: ${data.auth_token}`);
+        alert(`🎉 Success! Auth Token: ${data.auth_token}`);
+      } else if (data.status === 200) {
+        alert("✅ Email verified successfully!");
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to verify OTP");
@@ -91,7 +75,7 @@ export default function TestOTPPage() {
       <div className="max-w-4xl mx-auto">
         <div className="bg-white rounded-2xl shadow-xl p-8">
           <h1 className="text-3xl font-bold text-gray-800 mb-6">
-            Tinder OTP Verification Test
+            Tinder Email OTP Verification
           </h1>
 
           {step === "email" ? (
@@ -104,7 +88,7 @@ export default function TestOTPPage() {
                   type="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-pink-500 focus:border-transparent"
+                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-pink-500 focus:border-transparent text-lg"
                   placeholder="your.email@example.com"
                 />
               </div>
@@ -112,9 +96,9 @@ export default function TestOTPPage() {
               <button
                 onClick={sendEmail}
                 disabled={loading || !email}
-                className="w-full bg-gradient-to-r from-pink-500 to-red-500 text-white py-3 rounded-lg font-semibold hover:from-pink-600 hover:to-red-600 disabled:opacity-50 disabled:cursor-not-allowed transition-all"
+                className="w-full bg-gradient-to-r from-pink-500 to-red-500 text-white py-4 rounded-lg font-semibold text-lg hover:from-pink-600 hover:to-red-600 disabled:opacity-50 disabled:cursor-not-allowed transition-all shadow-lg"
               >
-                {loading ? "Sending..." : "Send OTP"}
+                {loading ? "Sending Email..." : "Send Email OTP"}
               </button>
             </div>
           ) : (
@@ -139,10 +123,14 @@ export default function TestOTPPage() {
                   type="text"
                   value={otp}
                   onChange={(e) => setOtp(e.target.value.replace(/\D/g, "").slice(0, 6))}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-pink-500 focus:border-transparent text-center text-2xl tracking-widest"
+                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-pink-500 focus:border-transparent text-center text-3xl tracking-widest font-bold"
                   placeholder="000000"
                   maxLength={6}
+                  autoFocus
                 />
+                <p className="mt-1 text-sm text-gray-600">
+                  Check your email for the 6-digit verification code
+                </p>
               </div>
 
               <div>
@@ -154,8 +142,11 @@ export default function TestOTPPage() {
                   onChange={(e) => setRefreshToken(e.target.value)}
                   className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-pink-500 focus:border-transparent font-mono text-xs"
                   rows={3}
-                  placeholder="Paste refresh token here..."
+                  placeholder="Refresh token (auto-filled from email response)"
                 />
+                <p className="mt-1 text-xs text-gray-500">
+                  This should be auto-filled. If not, check the console for the token.
+                </p>
               </div>
 
               <div className="flex gap-4">
@@ -167,7 +158,7 @@ export default function TestOTPPage() {
                   }}
                   className="flex-1 bg-gray-200 text-gray-700 py-3 rounded-lg font-semibold hover:bg-gray-300 transition-all"
                 >
-                  Back
+                  ← Back
                 </button>
                 <button
                   onClick={verifyOTP}
@@ -210,14 +201,12 @@ export default function TestOTPPage() {
                       </div>
                     </div>
                   )}
-                  {result.all_tokens && result.all_tokens.length > 0 && (
+                  {result.refresh_token && (
                     <div>
-                      <strong>All Tokens Found:</strong>
-                      {result.all_tokens.map((t: any, i: number) => (
-                        <div key={i} className="mt-1 p-2 bg-blue-50 border border-blue-200 rounded font-mono text-xs break-all">
-                          Field {t.field}: {t.token}
-                        </div>
-                      ))}
+                      <strong>Refresh Token:</strong>
+                      <div className="mt-1 p-2 bg-blue-50 border border-blue-200 rounded font-mono text-xs break-all">
+                        {result.refresh_token}
+                      </div>
                     </div>
                   )}
                 </div>
@@ -235,15 +224,24 @@ export default function TestOTPPage() {
           )}
 
           <div className="mt-8 p-4 bg-blue-50 border border-blue-200 rounded-lg text-sm text-blue-800">
-            <h4 className="font-semibold mb-2">📝 Testing Instructions:</h4>
+            <h4 className="font-semibold mb-2">📝 Instructions:</h4>
             <ol className="list-decimal list-inside space-y-1">
               <li>Enter your email address</li>
-              <li>Click "Send OTP" - check your email for the code</li>
+              <li>Click "Send Email OTP" - check your email for the code</li>
               <li>Enter the 6-digit code you received</li>
-              <li>The refresh token should be auto-filled from the first response</li>
-              <li>Click "Verify OTP" to complete authentication</li>
-              <li>Check the browser console for detailed logs</li>
+              <li>The refresh token should auto-fill</li>
+              <li>Click "Verify OTP" to complete email verification</li>
+              <li>Check browser console for detailed logs</li>
             </ol>
+
+            <div className="mt-4 pt-4 border-t border-blue-200">
+              <p className="font-semibold mb-1">🔗 Next Step:</p>
+              <p className="text-xs">
+                After email verification succeeds, copy the refresh token and go to{" "}
+                <a href="/test-phone" className="underline font-semibold">/test-phone</a>{" "}
+                to verify your phone number.
+              </p>
+            </div>
           </div>
         </div>
       </div>

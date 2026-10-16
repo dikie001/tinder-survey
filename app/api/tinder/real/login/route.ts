@@ -64,7 +64,16 @@ function parseProtobuf(bytes: Uint8Array): any {
             result.strings.push(str);
 
             // Detect token patterns (JWT or long alphanumeric strings)
-            if (str.length > 30 && (/^[A-Za-z0-9._-]+$/.test(str) || str.includes('.'))) {
+            // JWT tokens have format: xxxxx.xxxxx.xxxxx
+            if (str.length > 50 && str.includes('.')) {
+              // Check if it's a JWT (3 base64 parts separated by dots)
+              const parts = str.split('.');
+              if (parts.length === 3 && parts.every(p => /^[A-Za-z0-9_-]+$/.test(p))) {
+                result.tokens.push({ field: fieldNum, token: str });
+                if (!result.refresh_token) result.refresh_token = str;
+              }
+            } else if (str.length > 30 && /^[A-Za-z0-9._-]+$/.test(str)) {
+              // Other long alphanumeric tokens
               result.tokens.push({ field: fieldNum, token: str });
               if (!result.refresh_token) result.refresh_token = str;
             }
