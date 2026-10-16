@@ -5,14 +5,11 @@ import { NextRequest, NextResponse } from "next/server";
  * 
  * POST https://api.gotinder.com/v3/auth/login?locale=en
  * 
- * After email verification, Tinder returns a refresh_token.
- * Use that token + phone number to request phone OTP.
- * 
- * Protobuf Structure:
+ * Protobuf Structure (matching email flow):
  * AuthGatewayRequest {
  *   field 1 (phone): Phone {
- *     field 1: phone_number (string)
- *     field 2: refresh_token (string) - from email verification
+ *     field 1: phone_number (StringValue wrapper)
+ *     field 2: refresh_token (StringValue wrapper)
  *   }
  * }
  */
@@ -33,7 +30,6 @@ function generateSessionId() {
   ).join('');
 }
 
-// Encode varint
 function encodeVarint(value: number): number[] {
   const result: number[] = [];
   while (value >= 0x80) {
@@ -44,7 +40,6 @@ function encodeVarint(value: number): number[] {
   return result;
 }
 
-// Validate and normalize phone
 function normalizePhoneNumber(phone: string): { valid: boolean; formatted: string; error?: string } {
   if (!phone) return { valid: false, formatted: "", error: "Phone required" };
 
@@ -63,7 +58,7 @@ export async function POST(request: NextRequest) {
   try {
     const {
       phone,
-      refreshToken, // REQUIRED from email verification
+      refreshToken,
       sessionToken,
       appSessionId: clientAppSessionId,
       persistentDeviceId: clientDeviceId,
@@ -74,8 +69,8 @@ export async function POST(request: NextRequest) {
     console.log("\n=== TINDER PHONE OTP SEND (v3 Protobuf) ===");
     console.log("Phone:", phone);
     console.log("Has refresh token:", !!refreshToken);
+    console.log("Refresh token:", refreshToken?.substring(0, 30) + "...");
 
-    // Validate phone
     const phoneValidation = normalizePhoneNumber(phone);
     if (!phoneValidation.valid) {
       return NextResponse.json({
@@ -89,22 +84,31 @@ export async function POST(request: NextRequest) {
     const normalizedPhone = phoneValidation.formatted;
     console.log("✅ Normalized:", normalizedPhone);
 
-    // Session IDs
     const appSessionId = clientAppSessionId || generateUUID();
     const persistentDeviceId = clientDeviceId || generateUUID();
     const funnelSessionId = clientFunnelSessionId || generateSessionId();
 
-    // Build Phone message: field 1 = phone_number, field 2 = refresh_token
-    const phoneBytes = new TextEncoder().encode(normalizedPhone);
+    // Build Phone message with StringValue wrappers (matching email structure)
     const phoneMessage: number[] = [];
 
-    // Field 1: phone_number
-    phoneMessage.push(0x0a, phoneBytes.length, ...phoneBytes);
+    // Field 1: phone_number (StringValue wrapper)
+    const phoneBytes = new TextEncoder().encode(normalizedPhone);
+    const phoneStringValue = [0x0a, phoneBytes.length, ...phoneBytes];
+    phoneMessage.push(
+      0x0a, // field 1
+      ...encodeVarint(phoneStringValue.length),
+      ...phoneStringValue
+    );
 
-    // Field 2: refresh_token (if provided)
+    // Field 2: refresh_token (StringValue wrapper)
     if (refreshToken) {
       const tokenBytes = new TextEncoder().encode(refreshToken);
-      phoneMessage.push(0x12, ...encodeVarint(tokenBytes.length), ...tokenBytes);
+      const tokenStringValue = [0x0a, tokenBytes.length, ...tokenBytes];
+      phoneMessage.push(
+        0x12, // field 2
+        ...encodeVarint(tokenStringValue.length),
+        ...tokenStringValue
+      );
     }
 
     // Wrap in AuthGatewayRequest field 1
@@ -115,8 +119,8 @@ export async function POST(request: NextRequest) {
     ]);
 
     console.log("Payload hex:", Array.from(payload).map(b => b.toString(16).padStart(2, '0')).join(''));
+    console.log("Payload length:", payload.length);
 
-    // Headers
     const headers = {
       "accept": "application/x-protobuf",
       "accept-language": "en,en-US,sw",
@@ -187,7 +191,8 @@ export async function POST(request: NextRequest) {
       console.error("❌ Failed:", response.status);
 
       let errorMessage = "Phone OTP request failed";
-      if (response.status === 401) errorMessage = "Unauthorized - invalid refresh token";
+      if (response.status === 400) errorMessage = "Invalid request - check refresh token";
+      else if (response.status === 401) errorMessage = "Unauthorized - invalid refresh token";
       else if (response.status === 403) errorMessage = "Forbidden - phone blocked";
       else if (response.status === 404) errorMessage = "Not Found - check payload structure";
       else if (response.status === 429) errorMessage = "Too many requests";

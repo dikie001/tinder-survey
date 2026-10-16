@@ -145,6 +145,13 @@ export default function TestOTPCompletePage() {
         payload.funnelSessionId = sessionIds.funnelSessionId;
       }
 
+      console.log("🔍 Sending payload:", {
+        phone,
+        hasRefreshToken: !!refreshToken,
+        refreshTokenPreview: refreshToken?.substring(0, 30) + "...",
+        hasSessionIds: !!sessionIds
+      });
+
       const response = await fetch("/api/tinder/real/send-phone-otp", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
