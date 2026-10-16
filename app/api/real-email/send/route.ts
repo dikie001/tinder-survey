@@ -1,5 +1,4 @@
 import { NextRequest, NextResponse } from "next/server";
-import nodemailer from 'nodemailer';
 
 // Create a transporter for sending real emails
 const createTransporter = () => {
