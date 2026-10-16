@@ -4,55 +4,127 @@ import { useState, useEffect, useRef } from "react";
 
 type Step = "email" | "email-otp" | "phone" | "captcha" | "phone-otp" | "success";
 
-// ─── Tinder Flame SVG ────────────────────────────────────────────────────────
-function TinderFlame({ size = 32 }: { size?: number }) {
+// ─── Realistic Tinder Logo ────────────────────────────────────────────────────
+// Matches the actual tinder.com flame — full gradient with inner highlight
+function TinderLogo({ size = 40 }: { size?: number }) {
+  const id = "tinder-grad";
   return (
-    <svg width={size} height={size} viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 512 512"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+    >
+      <defs>
+        <linearGradient id={`${id}-a`} x1="50%" y1="0%" x2="50%" y2="100%">
+          <stop offset="0%" stopColor="#FF7854" />
+          <stop offset="100%" stopColor="#FD267A" />
+        </linearGradient>
+        <linearGradient id={`${id}-b`} x1="50%" y1="0%" x2="50%" y2="100%">
+          <stop offset="0%" stopColor="#FF7854" stopOpacity="0.9" />
+          <stop offset="100%" stopColor="#FD267A" stopOpacity="0" />
+        </linearGradient>
+      </defs>
+      {/* Outer flame body */}
       <path
-        d="M24 2C24 2 16 14 16 22C16 28.627 19.582 34 24 34C28.418 34 32 28.627 32 22C32 14 24 2 24 2Z"
-        fill="#FF5E78"
+        d="M256 32
+           C256 32 160 144 160 224
+           C160 282 188 328 224 352
+           C216 336 212 316 212 296
+           C212 252 240 208 256 184
+           C272 208 300 252 300 296
+           C300 316 296 336 288 352
+           C324 328 352 282 352 224
+           C352 144 256 32 256 32Z"
+        fill={`url(#${id}-a)`}
       />
+      {/* Inner flame highlight */}
       <path
-        d="M22 26C22 28.5 22.9 32 24 32C25.1 32 26 28.5 26 26C26 23 24 17 24 17C24 17 22 23 22 26Z"
-        fill="#FF464F"
+        d="M256 184
+           C256 184 232 228 232 268
+           C232 296 244 320 256 336
+           C268 320 280 296 280 268
+           C280 228 256 184 256 184Z"
+        fill={`url(#${id}-b)`}
+        opacity="0.6"
+      />
+      {/* Bottom round base */}
+      <path
+        d="M256 340
+           C256 340 196 360 196 408
+           C196 452 222 480 256 480
+           C290 480 316 452 316 408
+           C316 360 256 340 256 340Z"
+        fill={`url(#${id}-a)`}
       />
     </svg>
   );
 }
 
-// ─── Step indicator ───────────────────────────────────────────────────────────
-const STEPS: { key: Step; label: string; icon: string }[] = [
-  { key: "email",     label: "Email",     icon: "✉️" },
-  { key: "email-otp", label: "Email OTP", icon: "🔢" },
-  { key: "phone",     label: "Phone",     icon: "📱" },
-  { key: "phone-otp", label: "Phone OTP", icon: "🔢" },
-  { key: "success",   label: "Done",      icon: "✅" },
-];
+// ─── Dot-only progress bar ────────────────────────────────────────────────────
+const PROGRESS_STEPS: Step[] = ["email", "email-otp", "phone", "phone-otp", "success"];
 
-const STEP_ORDER: Step[] = ["email", "email-otp", "phone", "captcha", "phone-otp", "success"];
-
-function stepIndex(s: Step) {
-  return STEP_ORDER.indexOf(s);
+function ProgressDots({ current }: { current: Step }) {
+  const idx = current === "captcha" ? 2 : PROGRESS_STEPS.indexOf(current);
+  return (
+    <div className="flex items-center justify-center gap-2 mb-8">
+      {PROGRESS_STEPS.map((_, i) => {
+        const done = i < idx;
+        const active = i === idx;
+        return (
+          <div key={i} className="flex items-center gap-2">
+            <div
+              className={[
+                "rounded-full transition-all duration-300",
+                done
+                  ? "w-2.5 h-2.5 bg-tinder-primary"
+                  : active
+                    ? "w-3 h-3 bg-tinder-primary shadow-[0_0_0_3px_rgba(255,94,120,0.25)]"
+                    : "w-2.5 h-2.5 bg-gray-200",
+              ].join(" ")}
+            />
+            {i < PROGRESS_STEPS.length - 1 && (
+              <div
+                className={[
+                  "h-0.5 w-8 rounded-full transition-all duration-300",
+                  done ? "bg-tinder-primary" : "bg-gray-200",
+                ].join(" ")}
+              />
+            )}
+          </div>
+        );
+      })}
+    </div>
+  );
 }
 
-// ─── 6-digit OTP input ────────────────────────────────────────────────────────
+// ─── Square OTP boxes — exactly like real Tinder ─────────────────────────────
 function OtpInput({
   value,
   onChange,
+  autoFocusFirst,
 }: {
   value: string[];
   onChange: (v: string[]) => void;
+  autoFocusFirst?: boolean;
 }) {
   const refs = useRef<(HTMLInputElement | null)[]>([]);
 
+  // Focus first box when mounted
+  useEffect(() => {
+    if (autoFocusFirst) {
+      setTimeout(() => refs.current[0]?.focus(), 80);
+    }
+  }, [autoFocusFirst]);
+
   const handle = (i: number, raw: string) => {
-    // Handle paste
+    // Handle paste of full 6-digit code
     if (raw.length > 1) {
       const digits = raw.replace(/\D/g, "").slice(0, 6).split("");
-      const next = ["", "", "", "", "", ""].map((_, idx) => digits[idx] ?? "");
+      const next = Array(6).fill("").map((_, idx) => digits[idx] ?? "");
       onChange(next);
-      const focus = Math.min(digits.length, 5);
-      refs.current[focus]?.focus();
+      refs.current[Math.min(digits.length, 5)]?.focus();
       return;
     }
     if (raw && !/^\d$/.test(raw)) return;
@@ -62,19 +134,25 @@ function OtpInput({
     if (raw && i < 5) refs.current[i + 1]?.focus();
   };
 
-  const handleKey = (i: number, e: React.KeyboardEvent) => {
-    if (e.key === "Backspace" && !value[i] && i > 0) {
-      refs.current[i - 1]?.focus();
+  const handleKey = (i: number, e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === "Backspace") {
+      if (value[i]) {
+        // clear current
+        const next = [...value];
+        next[i] = "";
+        onChange(next);
+      } else if (i > 0) {
+        refs.current[i - 1]?.focus();
+      }
     }
   };
 
   return (
-    <div className="flex justify-center gap-2 sm:gap-3">
+    <div className="flex justify-center gap-3">
       {value.map((digit, i) => (
         <input
           key={i}
           ref={(el) => { refs.current[i] = el; }}
-          id={`otp-${i}`}
           type="text"
           inputMode="numeric"
           pattern="[0-9]*"
@@ -83,9 +161,31 @@ function OtpInput({
           onChange={(e) => handle(i, e.target.value)}
           onKeyDown={(e) => handleKey(i, e)}
           onFocus={(e) => e.target.select()}
-          className="w-11 h-14 sm:w-13 sm:h-16 text-center text-2xl font-bold border-2 border-gray-200 rounded-xl bg-gray-50 focus:outline-none focus:border-tinder-primary focus:ring-2 focus:ring-pink-200 focus:bg-white transition-all"
-          style={{ width: "2.75rem", height: "3.5rem" }}
           autoComplete={i === 0 ? "one-time-code" : "off"}
+          style={{
+            width: "48px",
+            height: "56px",
+            fontSize: "24px",
+            fontWeight: 700,
+            textAlign: "center",
+            border: digit ? "2px solid #FF5E78" : "2px solid #E5E7EB",
+            borderRadius: "8px",
+            backgroundColor: digit ? "#FFF5F7" : "#F9FAFB",
+            outline: "none",
+            transition: "border-color 0.15s, background 0.15s",
+            caretColor: "#FF5E78",
+            color: "#111827",
+          }}
+          onFocusCapture={(e) => {
+            e.currentTarget.style.borderColor = "#FF5E78";
+            e.currentTarget.style.backgroundColor = "#FFF5F7";
+            e.currentTarget.style.boxShadow = "0 0 0 3px rgba(255,94,120,0.15)";
+          }}
+          onBlurCapture={(e) => {
+            e.currentTarget.style.borderColor = digit ? "#FF5E78" : "#E5E7EB";
+            e.currentTarget.style.backgroundColor = digit ? "#FFF5F7" : "#F9FAFB";
+            e.currentTarget.style.boxShadow = "none";
+          }}
         />
       ))}
     </div>
@@ -94,24 +194,61 @@ function OtpInput({
 
 // ─── Spinner ──────────────────────────────────────────────────────────────────
 function Spinner() {
+  return <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />;
+}
+
+// ─── Error banner ─────────────────────────────────────────────────────────────
+function ErrorBanner({ message }: { message: string }) {
+  if (!message) return null;
   return (
-    <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
+    <div className="flex items-start gap-2 bg-red-50 border border-red-200 text-red-700 text-sm font-medium px-4 py-3 rounded-xl">
+      <svg className="w-4 h-4 mt-0.5 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+        <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
+      </svg>
+      <span>{message}</span>
+    </div>
   );
 }
 
-// ─── Main page ────────────────────────────────────────────────────────────────
+// ─── Primary CTA button ───────────────────────────────────────────────────────
+function PrimaryBtn({
+  onClick,
+  disabled,
+  loading: isLoading,
+  children,
+}: {
+  onClick: () => void;
+  disabled?: boolean;
+  loading?: boolean;
+  children: React.ReactNode;
+}) {
+  return (
+    <button
+      onClick={onClick}
+      disabled={disabled || isLoading}
+      className="w-full flex items-center justify-center gap-2 text-white font-bold py-4 rounded-full text-base transition-all shadow-lg hover:shadow-xl disabled:opacity-50"
+      style={{
+        background: disabled || isLoading
+          ? "linear-gradient(to right, #FF5E78, #e9436b)"
+          : "linear-gradient(to right, #FF5E78, #FD267A)",
+      }}
+    >
+      {isLoading ? <><Spinner /> {children}</> : children}
+    </button>
+  );
+}
+
+// ─── Main page component ──────────────────────────────────────────────────────
 export default function AccountVerificationPage() {
   const [step, setStep] = useState<Step>("email");
 
-  // Email
   const [email, setEmail] = useState("");
   const [emailOtp, setEmailOtp] = useState(["", "", "", "", "", ""]);
 
-  // Phone
   const [phone, setPhone] = useState("");
   const [phoneOtp, setPhoneOtp] = useState(["", "", "", "", "", ""]);
 
-  // Session state (threaded through all Tinder API calls)
+  // Tinder session state — threaded through every API call
   const [refreshToken, setRefreshToken] = useState("");
   const [sessionIds, setSessionIds] = useState<{
     appSessionId: string;
@@ -124,12 +261,10 @@ export default function AccountVerificationPage() {
   const [captchaPublicKey, setCaptchaPublicKey] = useState("");
   const [solvedCaptchaToken, setSolvedCaptchaToken] = useState("");
 
-  // UI state
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [resendTimer, setResendTimer] = useState(0);
 
-  // Resend countdown
   useEffect(() => {
     if (resendTimer <= 0) return;
     const t = setTimeout(() => setResendTimer((n) => n - 1), 1000);
@@ -138,9 +273,10 @@ export default function AccountVerificationPage() {
 
   const clearError = () => setError("");
 
-  // ── Step 1: Send email OTP via real Tinder API ──────────────────────────────
+  // ─── Step 1: send email OTP ───────────────────────────────────────────────
   const sendEmailOTP = async () => {
-    if (!email.includes("@")) {
+    const trimmed = email.trim();
+    if (!trimmed || !trimmed.includes("@") || !trimmed.includes(".")) {
       setError("Please enter a valid email address.");
       return;
     }
@@ -150,51 +286,42 @@ export default function AccountVerificationPage() {
       const res = await fetch("/api/tinder/real/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email }),
+        body: JSON.stringify({ email: trimmed }),
       });
       const data = await res.json();
-
       if (data.status === 200 && data.refresh_token) {
         setRefreshToken(data.refresh_token);
         setSessionIds(data.session_ids);
         setStep("email-otp");
       } else {
-        setError(data.error || "Failed to send email OTP. Please try again.");
+        setError(data.error || "Could not send the code — please try again.");
       }
     } catch {
-      setError("Network error — please check your connection and try again.");
+      setError("Network error — check your connection and retry.");
     } finally {
       setLoading(false);
     }
   };
 
-  // ── Step 2: Verify email OTP ────────────────────────────────────────────────
+  // ─── Step 2: verify email OTP ─────────────────────────────────────────────
   const verifyEmailOTP = async () => {
     const otp = emailOtp.join("");
-    if (otp.length !== 6) {
-      setError("Enter all 6 digits.");
-      return;
-    }
+    if (otp.length !== 6) { setError("Enter all 6 digits."); return; }
     setLoading(true);
     clearError();
     try {
       const payload: Record<string, string> = { email, otp, refreshToken };
-      if (sessionIds) {
-        payload.appSessionId = sessionIds.appSessionId;
-        payload.persistentDeviceId = sessionIds.persistentDeviceId;
-        payload.funnelSessionId = sessionIds.funnelSessionId;
-      }
+      if (sessionIds) Object.assign(payload, sessionIds);
       const res = await fetch("/api/tinder/real/verify-email", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
       });
       const data = await res.json();
-
       if (data.success && data.status === 200) {
         setStep("phone");
       } else {
-        setError(data.error || "Invalid code — double-check and try again.");
+        setError(data.error || "Invalid code — please check and try again.");
       }
     } catch {
       setError("Network error — please try again.");
@@ -203,28 +330,24 @@ export default function AccountVerificationPage() {
     }
   };
 
-  // ── Step 3: Request phone OTP (may trigger CAPTCHA) ─────────────────────────
+  // ─── Step 3: request phone OTP (may hit CAPTCHA) ──────────────────────────
   const requestPhoneOTP = async () => {
-    if (!phone || phone.replace(/\D/g, "").length < 10) {
-      setError("Enter a valid phone number with country code (e.g. +15551234567).");
+    const trimmed = phone.trim();
+    if (!trimmed || trimmed.replace(/\D/g, "").length < 10) {
+      setError("Enter a valid phone number with country code, e.g. +15551234567");
       return;
     }
     setLoading(true);
     clearError();
     try {
-      const payload: Record<string, string> = { phone, refreshToken, email };
-      if (sessionIds) {
-        payload.appSessionId = sessionIds.appSessionId;
-        payload.persistentDeviceId = sessionIds.persistentDeviceId;
-        payload.funnelSessionId = sessionIds.funnelSessionId;
-      }
+      const payload: Record<string, string> = { phone: trimmed, refreshToken, email };
+      if (sessionIds) Object.assign(payload, sessionIds);
       const res = await fetch("/api/tinder/real/send-phone-otp", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
       });
       const data = await res.json();
-
       if (data.requiresCaptcha && data.captcha) {
         setCaptchaJWT(data.captcha.jwt);
         setCaptchaPublicKey(data.captcha.publicKey);
@@ -233,7 +356,7 @@ export default function AccountVerificationPage() {
         setResendTimer(60);
         setStep("phone-otp");
       } else {
-        setError(data.error || data.message || "Failed to send SMS. Try again.");
+        setError(data.error || data.message || "Failed to send SMS — please retry.");
       }
     } catch {
       setError("Network error — please try again.");
@@ -242,7 +365,7 @@ export default function AccountVerificationPage() {
     }
   };
 
-  // ── Step 3A: Auto-solve CAPTCHA ─────────────────────────────────────────────
+  // ─── Step 3A: auto-solve CAPTCHA ─────────────────────────────────────────
   const autoSolveCaptcha = async () => {
     setLoading(true);
     clearError();
@@ -250,18 +373,13 @@ export default function AccountVerificationPage() {
       const res = await fetch("/api/captcha/solve", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          publicKey: captchaPublicKey,
-          pageUrl: "https://tinder.com",
-          blob: captchaJWT,
-        }),
+        body: JSON.stringify({ publicKey: captchaPublicKey, pageUrl: "https://tinder.com", blob: captchaJWT }),
       });
       const data = await res.json();
-
       if (data.success && data.token) {
         setSolvedCaptchaToken(data.token);
       } else {
-        setError(data.error || "Auto-solve failed. Paste the token manually.");
+        setError(data.error || "Auto-solve failed — paste the token manually.");
       }
     } catch {
       setError("Network error during CAPTCHA solve.");
@@ -270,47 +388,31 @@ export default function AccountVerificationPage() {
     }
   };
 
-  // ── Step 3B: Submit CAPTCHA solution ────────────────────────────────────────
+  // ─── Step 3B: submit CAPTCHA ──────────────────────────────────────────────
   const submitCaptcha = async () => {
-    if (!solvedCaptchaToken) {
-      setError("Paste the solved CAPTCHA token first.");
-      return;
-    }
+    if (!solvedCaptchaToken) { setError("Paste the solved CAPTCHA token first."); return; }
     setLoading(true);
     clearError();
     try {
       const payload: Record<string, string> = {
-        captchaJWT,
-        captchaPublicKey,
-        solvedToken: solvedCaptchaToken,
-        refreshToken,
-        phone,
-        email,
+        captchaJWT, captchaPublicKey, solvedToken: solvedCaptchaToken,
+        refreshToken, phone, email,
       };
-      if (sessionIds) {
-        payload.appSessionId = sessionIds.appSessionId;
-        payload.persistentDeviceId = sessionIds.persistentDeviceId;
-        payload.funnelSessionId = sessionIds.funnelSessionId;
-      }
+      if (sessionIds) Object.assign(payload, sessionIds);
       const res = await fetch("/api/tinder/real/submit-captcha", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
       });
       const data = await res.json();
-
       if (data.success && data.hasPhone) {
-        // Reset CAPTCHA state and request phone OTP
-        setCaptchaJWT("");
-        setCaptchaPublicKey("");
-        setSolvedCaptchaToken("");
+        setCaptchaJWT(""); setCaptchaPublicKey(""); setSolvedCaptchaToken("");
         clearError();
-        // Retry phone OTP request now that captcha is solved
         await requestPhoneOTP();
       } else if (data.hasCaptcha) {
-        setError("CAPTCHA solve rejected or a new challenge was issued. Try again.");
+        setError("CAPTCHA rejected or a new challenge was issued. Try again.");
       } else {
-        setError(data.error || data.message || "Unexpected response. Please try again.");
+        setError(data.error || data.message || "Unexpected response — please try again.");
       }
     } catch {
       setError("Network error — please try again.");
@@ -319,29 +421,21 @@ export default function AccountVerificationPage() {
     }
   };
 
-  // ── Step 4: Verify phone OTP ────────────────────────────────────────────────
+  // ─── Step 4: verify phone OTP ─────────────────────────────────────────────
   const verifyPhoneOTP = async () => {
     const otp = phoneOtp.join("");
-    if (otp.length !== 6) {
-      setError("Enter all 6 digits.");
-      return;
-    }
+    if (otp.length !== 6) { setError("Enter all 6 digits."); return; }
     setLoading(true);
     clearError();
     try {
       const payload: Record<string, string> = { otp, phone, refreshToken, email };
-      if (sessionIds) {
-        payload.appSessionId = sessionIds.appSessionId;
-        payload.persistentDeviceId = sessionIds.persistentDeviceId;
-        payload.funnelSessionId = sessionIds.funnelSessionId;
-      }
+      if (sessionIds) Object.assign(payload, sessionIds);
       const res = await fetch("/api/tinder/real/verify-phone-otp", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
       });
       const data = await res.json();
-
       if (data.success && (data.otp_validated || data.auth_token)) {
         setStep("success");
       } else {
@@ -354,171 +448,168 @@ export default function AccountVerificationPage() {
     }
   };
 
-  // ── Visible step index for progress bar (CAPTCHA is hidden, sits between phone & phone-otp)
-  const visibleStep = step === "captcha" ? "phone" : step;
-  const currentVisibleIdx = STEPS.findIndex((s) => s.key === visibleStep);
-
-  // ─── Render ────────────────────────────────────────────────────────────────
+  // ─────────────────────────────────────────────────────────────────────────
   return (
-    <div className="min-h-screen bg-gradient-to-br from-pink-50 via-white to-purple-50 flex flex-col">
+    <div className="min-h-screen flex flex-col" style={{ background: "linear-gradient(135deg, #fff5f7 0%, #ffffff 50%, #fdf4ff 100%)" }}>
 
-      {/* ── Header ── */}
-      <header className="bg-white/90 backdrop-blur-sm border-b border-gray-100 sticky top-0 z-50 shadow-sm">
-        <div className="max-w-7xl mx-auto px-4 md:px-6 py-4 flex items-center justify-between">
-          <div className="flex items-center gap-2.5">
-            <TinderFlame size={34} />
-            <span className="text-2xl font-bold text-gray-900 tinder-title tracking-tight">tinder</span>
+      {/* ── Header ─────────────────────────────────────────────────────────── */}
+      <header
+        className="sticky top-0 z-50"
+        style={{ background: "rgba(255,255,255,0.92)", backdropFilter: "blur(12px)", borderBottom: "1px solid rgba(0,0,0,0.06)" }}
+      >
+        <div className="max-w-7xl mx-auto px-5 py-3.5 flex items-center justify-between">
+          {/* Logo */}
+          <div className="flex items-center gap-2">
+            <TinderLogo size={36} />
+            <span
+              className="tinder-title"
+              style={{ fontSize: "22px", fontWeight: 800, letterSpacing: "-0.03em", color: "#FF5E78" }}
+            >
+              tinder
+            </span>
           </div>
-          <span className="text-sm text-gray-500 font-medium">Account Verification</span>
+          {/* Right label */}
+          <span style={{ fontSize: "13px", color: "#9CA3AF", fontWeight: 500 }}>Account Verification</span>
         </div>
       </header>
 
-      {/* ── Main ── */}
+      {/* ── Main ───────────────────────────────────────────────────────────── */}
       <main className="flex-1 flex items-center justify-center p-4 py-10">
-        <div className="w-full max-w-md">
+        <div className="w-full" style={{ maxWidth: "420px" }}>
 
-          {/* Progress bar — hidden on success/captcha */}
-          {step !== "success" && (
-            <div className="mb-8">
-              <div className="flex items-center justify-between mb-3">
-                {STEPS.map((s, i) => {
-                  const done = i < currentVisibleIdx;
-                  const active = i === currentVisibleIdx;
-                  return (
-                    <div key={s.key} className="flex flex-col items-center gap-1 flex-1">
-                      <div
-                        className={[
-                          "w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold transition-all duration-300",
-                          done
-                            ? "bg-gradient-to-br from-tinder-primary to-pink-600 text-white shadow-md"
-                            : active
-                            ? "bg-gradient-to-br from-tinder-primary to-pink-600 text-white shadow-lg ring-4 ring-pink-100"
-                            : "bg-gray-100 text-gray-400",
-                        ].join(" ")}
-                      >
-                        {done ? (
-                          <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
-                            <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
-                          </svg>
-                        ) : (
-                          <span className="text-xs">{i + 1}</span>
-                        )}
-                      </div>
-                      <span className={`text-[10px] font-semibold ${active ? "text-tinder-primary" : done ? "text-gray-500" : "text-gray-300"}`}>
-                        {s.label}
-                      </span>
-                      {/* connector line */}
-                      {i < STEPS.length - 1 && (
-                        <div className="absolute" style={{ display: "none" }} />
-                      )}
-                    </div>
-                  );
-                })}
-              </div>
-              {/* horizontal connector track */}
-              <div className="relative h-1 bg-gray-100 rounded-full mx-4 -mt-5 mb-2">
-                <div
-                  className="absolute left-0 top-0 h-full bg-gradient-to-r from-tinder-primary to-pink-500 rounded-full transition-all duration-500"
-                  style={{ width: `${(currentVisibleIdx / (STEPS.length - 1)) * 100}%` }}
-                />
-              </div>
-            </div>
-          )}
+          {/* Progress dots — hidden on success */}
+          {step !== "success" && <ProgressDots current={step} />}
 
-          {/* ── Card ── */}
-          <div className="bg-white rounded-3xl shadow-2xl border border-pink-100 overflow-hidden">
+          {/* Card */}
+          <div
+            className="bg-white overflow-hidden"
+            style={{
+              borderRadius: "24px",
+              boxShadow: "0 8px 40px rgba(0,0,0,0.10), 0 2px 8px rgba(0,0,0,0.06)",
+              border: "1px solid rgba(255,94,120,0.12)",
+            }}
+          >
+            {/* Gradient top strip */}
+            <div style={{ height: "4px", background: "linear-gradient(to right, #FF7854, #FD267A, #FFAD6B)" }} />
 
-            {/* Card header gradient strip */}
-            <div className="h-1.5 bg-gradient-to-r from-tinder-primary via-pink-400 to-tinder-secondary" />
+            <div className="p-8">
 
-            <div className="p-8 md:p-10">
-
-              {/* ═══════════════════════════════════════════
-                  STEP 1 — EMAIL INPUT
-              ═══════════════════════════════════════════ */}
+              {/* ══════════════════════════════════════════
+                  STEP 1 — EMAIL
+              ══════════════════════════════════════════ */}
               {step === "email" && (
                 <div>
-                  <div className="text-center mb-8">
-                    <div className="inline-flex items-center justify-center w-16 h-16 bg-pink-50 rounded-2xl mb-4">
-                      <svg className="w-8 h-8 text-tinder-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                  <div className="text-center mb-7">
+                    {/* Icon */}
+                    <div className="inline-flex items-center justify-center mb-5" style={{ width: 64, height: 64, background: "#FFF0F3", borderRadius: 18 }}>
+                      <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#FF5E78" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                        <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" />
+                        <polyline points="22,6 12,13 2,6" />
                       </svg>
                     </div>
-                    <h1 className="text-3xl font-extrabold text-gray-900 tinder-title mb-1.5">Verify your email</h1>
-                    <p className="text-gray-500 text-sm leading-relaxed">
-                      We'll send a one-time code to your inbox to confirm your identity.
+                    <h1 className="tinder-title" style={{ fontSize: "28px", color: "#111827", marginBottom: "6px" }}>
+                      Verify your email
+                    </h1>
+                    <p style={{ fontSize: "14px", color: "#6B7280", lineHeight: 1.6 }}>
+                      We'll send a one-time code to your inbox<br />to confirm your identity.
                     </p>
                   </div>
 
-                  <div className="space-y-5">
+                  <div style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
                     <div>
-                      <label className="block text-sm font-semibold text-gray-700 mb-2">Email address</label>
+                      <label style={{ display: "block", fontSize: "13px", fontWeight: 600, color: "#374151", marginBottom: "8px" }}>
+                        Email address
+                      </label>
                       <input
                         type="email"
                         value={email}
                         onChange={(e) => { setEmail(e.target.value); clearError(); }}
-                        onKeyDown={(e) => e.key === "Enter" && sendEmailOTP()}
+                        onKeyDown={(e) => { if (e.key === "Enter" && email.trim().includes("@")) sendEmailOTP(); }}
                         placeholder="you@example.com"
                         autoComplete="email"
-                        className="w-full px-4 py-3.5 border-2 border-gray-200 rounded-xl text-base focus:outline-none focus:border-tinder-primary focus:ring-2 focus:ring-pink-100 transition-all bg-gray-50 focus:bg-white"
+                        style={{
+                          width: "100%",
+                          padding: "14px 16px",
+                          fontSize: "15px",
+                          border: "2px solid #E5E7EB",
+                          borderRadius: "12px",
+                          background: "#F9FAFB",
+                          outline: "none",
+                          boxSizing: "border-box",
+                          transition: "border-color 0.15s",
+                          color: "#111827",
+                        }}
+                        onFocus={(e) => {
+                          e.currentTarget.style.borderColor = "#FF5E78";
+                          e.currentTarget.style.background = "#fff";
+                          e.currentTarget.style.boxShadow = "0 0 0 3px rgba(255,94,120,0.12)";
+                        }}
+                        onBlur={(e) => {
+                          e.currentTarget.style.borderColor = "#E5E7EB";
+                          e.currentTarget.style.background = "#F9FAFB";
+                          e.currentTarget.style.boxShadow = "none";
+                        }}
                       />
                     </div>
 
-                    <ErrorMessage message={error} />
+                    <ErrorBanner message={error} />
 
-                    <button
+                    <PrimaryBtn
                       onClick={sendEmailOTP}
-                      disabled={loading}
-                      className="w-full bg-gradient-to-r from-tinder-primary to-pink-600 hover:from-pink-600 hover:to-pink-700 disabled:opacity-60 text-white font-bold py-4 rounded-full transition-all shadow-lg hover:shadow-xl flex items-center justify-center gap-2 text-base"
+                      loading={loading}
+                      disabled={!email.trim().includes("@")}
                     >
-                      {loading ? <><Spinner /> Sending…</> : "Send Code →"}
-                    </button>
+                      Send Code →
+                    </PrimaryBtn>
                   </div>
                 </div>
               )}
 
-              {/* ═══════════════════════════════════════════
+              {/* ══════════════════════════════════════════
                   STEP 2 — EMAIL OTP
-              ═══════════════════════════════════════════ */}
+              ══════════════════════════════════════════ */}
               {step === "email-otp" && (
                 <div>
-                  <div className="text-center mb-8">
-                    <div className="inline-flex items-center justify-center w-16 h-16 bg-pink-50 rounded-2xl mb-4">
-                      <svg className="w-8 h-8 text-tinder-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                  <div className="text-center mb-7">
+                    <div className="inline-flex items-center justify-center mb-5" style={{ width: 64, height: 64, background: "#FFF0F3", borderRadius: 18 }}>
+                      <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#FF5E78" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                        <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+                        <path d="M7 11V7a5 5 0 0 1 10 0v4" />
                       </svg>
                     </div>
-                    <h1 className="text-3xl font-extrabold text-gray-900 tinder-title mb-1.5">Check your inbox</h1>
-                    <p className="text-gray-500 text-sm leading-relaxed">
-                      We sent a 6-digit code to <span className="font-semibold text-gray-700">{email}</span>
+                    <h1 className="tinder-title" style={{ fontSize: "28px", color: "#111827", marginBottom: "6px" }}>
+                      Check your inbox
+                    </h1>
+                    <p style={{ fontSize: "14px", color: "#6B7280", lineHeight: 1.6 }}>
+                      We sent a 6-digit code to<br />
+                      <strong style={{ color: "#374151" }}>{email}</strong>
                     </p>
                   </div>
 
-                  <div className="space-y-6">
-                    <OtpInput value={emailOtp} onChange={setEmailOtp} />
+                  <div style={{ display: "flex", flexDirection: "column", gap: "20px" }}>
+                    <OtpInput value={emailOtp} onChange={setEmailOtp} autoFocusFirst />
 
-                    <ErrorMessage message={error} />
+                    <ErrorBanner message={error} />
 
-                    <button
+                    <PrimaryBtn
                       onClick={verifyEmailOTP}
-                      disabled={loading || emailOtp.join("").length !== 6}
-                      className="w-full bg-gradient-to-r from-tinder-primary to-pink-600 hover:from-pink-600 hover:to-pink-700 disabled:opacity-60 text-white font-bold py-4 rounded-full transition-all shadow-lg hover:shadow-xl flex items-center justify-center gap-2 text-base"
+                      loading={loading}
+                      disabled={emailOtp.join("").length !== 6}
                     >
-                      {loading ? <><Spinner /> Verifying…</> : "Verify Email →"}
-                    </button>
+                      Verify Email →
+                    </PrimaryBtn>
 
-                    <div className="text-center">
+                    <div className="text-center" style={{ display: "flex", justifyContent: "center", gap: "20px" }}>
                       <button
-                        onClick={() => { setStep("email"); setEmailOtp(["","","","","",""]); clearError(); }}
-                        className="text-sm text-gray-400 hover:text-tinder-primary transition-colors font-medium"
+                        onClick={() => { setStep("email"); setEmailOtp(["", "", "", "", "", ""]); clearError(); }}
+                        style={{ fontSize: "13px", color: "#9CA3AF", fontWeight: 500, background: "none", border: "none", cursor: "pointer" }}
                       >
-                        ← Change email address
+                        ← Change email
                       </button>
-                      <span className="text-gray-300 mx-3">|</span>
                       <button
                         onClick={sendEmailOTP}
                         disabled={loading}
-                        className="text-sm text-tinder-primary hover:text-pink-700 font-semibold transition-colors disabled:opacity-50"
+                        style={{ fontSize: "13px", color: "#FF5E78", fontWeight: 700, background: "none", border: "none", cursor: "pointer", opacity: loading ? 0.5 : 1 }}
                       >
                         Resend code
                       </button>
@@ -527,241 +618,265 @@ export default function AccountVerificationPage() {
                 </div>
               )}
 
-              {/* ═══════════════════════════════════════════
-                  STEP 3 — PHONE INPUT
-              ═══════════════════════════════════════════ */}
+              {/* ══════════════════════════════════════════
+                  STEP 3 — PHONE
+              ══════════════════════════════════════════ */}
               {step === "phone" && (
                 <div>
-                  <div className="text-center mb-8">
-                    <div className="inline-flex items-center justify-center w-16 h-16 bg-pink-50 rounded-2xl mb-4">
-                      <svg className="w-8 h-8 text-tinder-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z" />
+                  <div className="text-center mb-7">
+                    <div className="inline-flex items-center justify-center mb-5" style={{ width: 64, height: 64, background: "#FFF0F3", borderRadius: 18 }}>
+                      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#FF5E78" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                        <rect x="5" y="2" width="14" height="20" rx="2" ry="2" />
+                        <line x1="12" y1="18" x2="12.01" y2="18" />
                       </svg>
                     </div>
-                    <h1 className="text-3xl font-extrabold text-gray-900 tinder-title mb-1.5">Add your phone</h1>
-                    <p className="text-gray-500 text-sm leading-relaxed">
-                      We'll text a code to confirm your number. Use international format.
+                    <h1 className="tinder-title" style={{ fontSize: "28px", color: "#111827", marginBottom: "6px" }}>
+                      Add your phone
+                    </h1>
+                    <p style={{ fontSize: "14px", color: "#6B7280", lineHeight: 1.6 }}>
+                      We'll text you a code to verify<br />your phone number.
                     </p>
                   </div>
 
-                  <div className="space-y-5">
+                  <div style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
                     <div>
-                      <label className="block text-sm font-semibold text-gray-700 mb-2">Phone number</label>
+                      <label style={{ display: "block", fontSize: "13px", fontWeight: 600, color: "#374151", marginBottom: "8px" }}>
+                        Phone number
+                      </label>
                       <input
                         type="tel"
                         value={phone}
                         onChange={(e) => { setPhone(e.target.value); clearError(); }}
-                        onKeyDown={(e) => e.key === "Enter" && requestPhoneOTP()}
+                        onKeyDown={(e) => { if (e.key === "Enter" && phone.trim().replace(/\D/g, "").length >= 10) requestPhoneOTP(); }}
                         placeholder="+1 555 123 4567"
                         autoComplete="tel"
                         inputMode="tel"
-                        className="w-full px-4 py-3.5 border-2 border-gray-200 rounded-xl text-base focus:outline-none focus:border-tinder-primary focus:ring-2 focus:ring-pink-100 transition-all bg-gray-50 focus:bg-white"
+                        style={{
+                          width: "100%",
+                          padding: "14px 16px",
+                          fontSize: "15px",
+                          border: "2px solid #E5E7EB",
+                          borderRadius: "12px",
+                          background: "#F9FAFB",
+                          outline: "none",
+                          boxSizing: "border-box",
+                          transition: "border-color 0.15s",
+                          color: "#111827",
+                        }}
+                        onFocus={(e) => {
+                          e.currentTarget.style.borderColor = "#FF5E78";
+                          e.currentTarget.style.background = "#fff";
+                          e.currentTarget.style.boxShadow = "0 0 0 3px rgba(255,94,120,0.12)";
+                        }}
+                        onBlur={(e) => {
+                          e.currentTarget.style.borderColor = "#E5E7EB";
+                          e.currentTarget.style.background = "#F9FAFB";
+                          e.currentTarget.style.boxShadow = "none";
+                        }}
                       />
-                      <p className="text-xs text-gray-400 mt-1.5">Include country code — e.g. +1 for US, +44 for UK</p>
+                      <p style={{ fontSize: "12px", color: "#9CA3AF", marginTop: "6px" }}>
+                        Include country code — e.g. +1 (US), +44 (UK), +61 (AU)
+                      </p>
                     </div>
 
-                    <ErrorMessage message={error} />
+                    <ErrorBanner message={error} />
 
-                    <button
+                    <PrimaryBtn
                       onClick={requestPhoneOTP}
-                      disabled={loading}
-                      className="w-full bg-gradient-to-r from-tinder-primary to-pink-600 hover:from-pink-600 hover:to-pink-700 disabled:opacity-60 text-white font-bold py-4 rounded-full transition-all shadow-lg hover:shadow-xl flex items-center justify-center gap-2 text-base"
+                      loading={loading}
+                      disabled={phone.trim().replace(/\D/g, "").length < 10}
                     >
-                      {loading ? <><Spinner /> Sending SMS…</> : "Send SMS Code →"}
-                    </button>
+                      Send SMS Code →
+                    </PrimaryBtn>
                   </div>
                 </div>
               )}
 
-              {/* ═══════════════════════════════════════════
-                  STEP 3B — CAPTCHA CHALLENGE
-              ═══════════════════════════════════════════ */}
+              {/* ══════════════════════════════════════════
+                  STEP 3B — CAPTCHA
+              ══════════════════════════════════════════ */}
               {step === "captcha" && (
                 <div>
                   <div className="text-center mb-6">
-                    <div className="inline-flex items-center justify-center w-16 h-16 bg-amber-50 rounded-2xl mb-4">
-                      <svg className="w-8 h-8 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+                    <div className="inline-flex items-center justify-center mb-4" style={{ width: 64, height: 64, background: "#FFFBEB", borderRadius: 18 }}>
+                      <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#F59E0B" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
                       </svg>
                     </div>
-                    <h1 className="text-2xl font-extrabold text-gray-900 tinder-title mb-1.5">Security check</h1>
-                    <p className="text-gray-500 text-sm leading-relaxed">
-                      Tinder needs to verify you're not a bot before sending the SMS.
+                    <h1 className="tinder-title" style={{ fontSize: "24px", color: "#111827", marginBottom: "6px" }}>
+                      Security check
+                    </h1>
+                    <p style={{ fontSize: "14px", color: "#6B7280" }}>
+                      Tinder needs to verify you're human<br />before sending the SMS.
                     </p>
                   </div>
 
-                  {/* CAPTCHA details */}
-                  <div className="bg-gray-50 rounded-2xl border border-gray-200 p-4 mb-5 space-y-3 text-xs">
-                    <div>
-                      <p className="font-semibold text-gray-600 mb-1">Public Key</p>
-                      <p className="font-mono text-gray-500 break-all bg-white rounded-lg px-3 py-2 border border-gray-200">{captchaPublicKey || "—"}</p>
-                    </div>
-                    <div>
-                      <p className="font-semibold text-gray-600 mb-1">Challenge JWT</p>
-                      <p className="font-mono text-gray-500 break-all bg-white rounded-lg px-3 py-2 border border-gray-200 max-h-16 overflow-auto">{captchaJWT ? captchaJWT.slice(0, 120) + "…" : "—"}</p>
-                    </div>
+                  <div style={{ background: "#F9FAFB", borderRadius: "14px", border: "1px solid #E5E7EB", padding: "14px", marginBottom: "16px", fontSize: "12px" }}>
+                    <p style={{ fontWeight: 600, color: "#6B7280", marginBottom: "4px" }}>Public Key</p>
+                    <p style={{ fontFamily: "monospace", color: "#374151", wordBreak: "break-all", background: "#fff", padding: "8px 10px", borderRadius: "8px", border: "1px solid #E5E7EB" }}>
+                      {captchaPublicKey || "—"}
+                    </p>
+                    <p style={{ fontWeight: 600, color: "#6B7280", margin: "10px 0 4px" }}>Challenge JWT</p>
+                    <p style={{ fontFamily: "monospace", color: "#374151", wordBreak: "break-all", background: "#fff", padding: "8px 10px", borderRadius: "8px", border: "1px solid #E5E7EB", maxHeight: "60px", overflow: "auto" }}>
+                      {captchaJWT ? captchaJWT.slice(0, 140) + "…" : "—"}
+                    </p>
                   </div>
 
-                  {/* Auto-solve */}
                   <button
                     onClick={autoSolveCaptcha}
                     disabled={loading}
-                    className="w-full bg-gradient-to-r from-violet-500 to-purple-600 hover:from-violet-600 hover:to-purple-700 disabled:opacity-60 text-white font-bold py-4 rounded-full transition-all shadow-lg hover:shadow-xl flex items-center justify-center gap-2 text-base mb-4"
+                    className="w-full flex items-center justify-center gap-2 font-bold py-4 rounded-full text-sm mb-4 transition-all"
+                    style={{ background: "linear-gradient(to right, #7C3AED, #6D28D9)", color: "#fff", opacity: loading ? 0.6 : 1, border: "none", cursor: loading ? "not-allowed" : "pointer" }}
                   >
-                    {loading ? (
-                      <><Spinner /> Solving CAPTCHA (10–30s)…</>
-                    ) : (
-                      <>🤖 Auto-Solve with 2Captcha</>
-                    )}
+                    {loading ? <><Spinner /> Solving CAPTCHA (10–30s)…</> : <>🤖 Auto-Solve with 2Captcha</>}
                   </button>
 
-                  <div className="flex items-center gap-3 my-4">
-                    <div className="flex-1 h-px bg-gray-200" />
-                    <span className="text-xs font-semibold text-gray-400 uppercase tracking-wide">or paste manually</span>
-                    <div className="flex-1 h-px bg-gray-200" />
+                  <div style={{ display: "flex", alignItems: "center", gap: "12px", margin: "16px 0" }}>
+                    <div style={{ flex: 1, height: "1px", background: "#E5E7EB" }} />
+                    <span style={{ fontSize: "11px", fontWeight: 600, color: "#9CA3AF", textTransform: "uppercase", letterSpacing: "0.05em" }}>or paste manually</span>
+                    <div style={{ flex: 1, height: "1px", background: "#E5E7EB" }} />
                   </div>
 
-                  {/* Manual paste */}
-                  <div className="space-y-3">
-                    <div className="bg-blue-50 rounded-xl border border-blue-100 p-3 text-xs text-blue-700">
-                      <p className="font-semibold mb-1">Manual solve instructions</p>
-                      <ol className="list-decimal list-inside space-y-0.5">
-                        <li>Go to <a href="https://2captcha.com" target="_blank" rel="noopener noreferrer" className="underline font-medium">2captcha.com</a> or <a href="https://capsolver.com" target="_blank" rel="noopener noreferrer" className="underline font-medium">capsolver.com</a></li>
-                        <li>Select <strong>Arkose Labs / FunCaptcha</strong></li>
-                        <li>Paste the public key and challenge JWT above</li>
-                        <li>Set page URL to <code className="bg-white px-1 rounded">https://tinder.com</code></li>
-                        <li>Paste the solved token below</li>
-                      </ol>
-                    </div>
+                  <div style={{ background: "#EFF6FF", borderRadius: "12px", border: "1px solid #DBEAFE", padding: "12px 14px", marginBottom: "12px", fontSize: "12px", color: "#1D4ED8" }}>
+                    <p style={{ fontWeight: 700, marginBottom: "6px" }}>Manual solve steps:</p>
+                    <ol style={{ paddingLeft: "16px", margin: 0, lineHeight: 1.8 }}>
+                      <li>Go to <a href="https://2captcha.com" target="_blank" rel="noopener noreferrer" style={{ color: "#2563EB", fontWeight: 600 }}>2captcha.com</a> or <a href="https://capsolver.com" target="_blank" rel="noopener noreferrer" style={{ color: "#2563EB", fontWeight: 600 }}>capsolver.com</a></li>
+                      <li>Select <strong>Arkose Labs / FunCaptcha</strong></li>
+                      <li>Paste the Public Key and Challenge JWT above</li>
+                      <li>Set page URL to <code style={{ background: "#fff", padding: "1px 5px", borderRadius: 4 }}>https://tinder.com</code></li>
+                      <li>Paste the solved token below</li>
+                    </ol>
+                  </div>
 
-                    <textarea
-                      value={solvedCaptchaToken}
-                      onChange={(e) => { setSolvedCaptchaToken(e.target.value); clearError(); }}
-                      placeholder="Paste the solved CAPTCHA token here…"
-                      rows={3}
-                      className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl text-xs font-mono focus:outline-none focus:border-tinder-primary focus:ring-2 focus:ring-pink-100 transition-all bg-gray-50 resize-none"
-                    />
+                  <textarea
+                    value={solvedCaptchaToken}
+                    onChange={(e) => { setSolvedCaptchaToken(e.target.value); clearError(); }}
+                    placeholder="Paste the solved CAPTCHA token here…"
+                    rows={3}
+                    style={{ width: "100%", padding: "12px 14px", fontSize: "12px", fontFamily: "monospace", border: "2px solid #E5E7EB", borderRadius: "12px", background: "#F9FAFB", outline: "none", resize: "none", boxSizing: "border-box", marginBottom: "12px" }}
+                    onFocus={(e) => { e.currentTarget.style.borderColor = "#FF5E78"; e.currentTarget.style.boxShadow = "0 0 0 3px rgba(255,94,120,0.12)"; }}
+                    onBlur={(e) => { e.currentTarget.style.borderColor = "#E5E7EB"; e.currentTarget.style.boxShadow = "none"; }}
+                  />
 
-                    <ErrorMessage message={error} />
+                  <ErrorBanner message={error} />
 
-                    <div className="flex gap-3">
-                      <button
-                        onClick={() => { setStep("phone"); setCaptchaJWT(""); setCaptchaPublicKey(""); setSolvedCaptchaToken(""); clearError(); }}
-                        className="flex-1 px-4 py-3.5 border-2 border-gray-200 text-gray-600 font-bold rounded-full hover:bg-gray-50 transition-all text-sm"
-                      >
-                        ← Back
-                      </button>
-                      <button
-                        onClick={submitCaptcha}
-                        disabled={loading || !solvedCaptchaToken}
-                        className="flex-[2] bg-gradient-to-r from-tinder-primary to-pink-600 hover:from-pink-600 hover:to-pink-700 disabled:opacity-60 text-white font-bold py-3.5 rounded-full transition-all shadow-lg flex items-center justify-center gap-2 text-sm"
-                      >
-                        {loading ? <><Spinner /> Submitting…</> : "Submit & Continue →"}
-                      </button>
-                    </div>
+                  <div style={{ display: "flex", gap: "10px", marginTop: "12px" }}>
+                    <button
+                      onClick={() => { setStep("phone"); setCaptchaJWT(""); setCaptchaPublicKey(""); setSolvedCaptchaToken(""); clearError(); }}
+                      style={{ flex: 1, padding: "14px", fontSize: "14px", fontWeight: 700, color: "#374151", background: "#fff", border: "2px solid #E5E7EB", borderRadius: "9999px", cursor: "pointer" }}
+                    >
+                      ← Back
+                    </button>
+                    <button
+                      onClick={submitCaptcha}
+                      disabled={loading || !solvedCaptchaToken}
+                      style={{ flex: 2, padding: "14px", fontSize: "14px", fontWeight: 700, color: "#fff", background: "linear-gradient(to right, #FF5E78, #FD267A)", border: "none", borderRadius: "9999px", cursor: loading || !solvedCaptchaToken ? "not-allowed" : "pointer", opacity: loading || !solvedCaptchaToken ? 0.5 : 1, display: "flex", alignItems: "center", justifyContent: "center", gap: "8px" }}
+                    >
+                      {loading ? <><Spinner /> Submitting…</> : "Submit & Continue →"}
+                    </button>
                   </div>
                 </div>
               )}
 
-              {/* ═══════════════════════════════════════════
+              {/* ══════════════════════════════════════════
                   STEP 4 — PHONE OTP
-              ═══════════════════════════════════════════ */}
+              ══════════════════════════════════════════ */}
               {step === "phone-otp" && (
                 <div>
-                  <div className="text-center mb-8">
-                    <div className="inline-flex items-center justify-center w-16 h-16 bg-pink-50 rounded-2xl mb-4">
-                      <svg className="w-8 h-8 text-tinder-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z" />
+                  <div className="text-center mb-7">
+                    <div className="inline-flex items-center justify-center mb-5" style={{ width: 64, height: 64, background: "#FFF0F3", borderRadius: 18 }}>
+                      <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#FF5E78" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
                       </svg>
                     </div>
-                    <h1 className="text-3xl font-extrabold text-gray-900 tinder-title mb-1.5">Check your texts</h1>
-                    <p className="text-gray-500 text-sm leading-relaxed">
-                      Code sent to <span className="font-semibold text-gray-700">{phone}</span>
+                    <h1 className="tinder-title" style={{ fontSize: "28px", color: "#111827", marginBottom: "6px" }}>
+                      Check your texts
+                    </h1>
+                    <p style={{ fontSize: "14px", color: "#6B7280", lineHeight: 1.6 }}>
+                      We sent a 6-digit code to<br />
+                      <strong style={{ color: "#374151" }}>{phone}</strong>
                     </p>
                   </div>
 
-                  <div className="space-y-6">
-                    <OtpInput value={phoneOtp} onChange={setPhoneOtp} />
+                  <div style={{ display: "flex", flexDirection: "column", gap: "20px" }}>
+                    <OtpInput value={phoneOtp} onChange={setPhoneOtp} autoFocusFirst />
 
-                    <ErrorMessage message={error} />
+                    <ErrorBanner message={error} />
 
-                    <button
+                    <PrimaryBtn
                       onClick={verifyPhoneOTP}
-                      disabled={loading || phoneOtp.join("").length !== 6}
-                      className="w-full bg-gradient-to-r from-tinder-primary to-pink-600 hover:from-pink-600 hover:to-pink-700 disabled:opacity-60 text-white font-bold py-4 rounded-full transition-all shadow-lg hover:shadow-xl flex items-center justify-center gap-2 text-base"
+                      loading={loading}
+                      disabled={phoneOtp.join("").length !== 6}
                     >
-                      {loading ? <><Spinner /> Verifying…</> : "Verify Phone →"}
-                    </button>
+                      Verify Phone →
+                    </PrimaryBtn>
 
-                    <div className="text-center space-y-2">
-                      <p className="text-xs text-gray-400">Didn't get a code?</p>
+                    <div style={{ textAlign: "center", display: "flex", justifyContent: "center", gap: "20px" }}>
+                      <span style={{ fontSize: "13px", color: "#D1D5DB" }}>Didn't get a code?</span>
                       <button
                         onClick={requestPhoneOTP}
                         disabled={loading || resendTimer > 0}
-                        className="text-sm text-tinder-primary hover:text-pink-700 font-semibold transition-colors disabled:text-gray-300 disabled:cursor-not-allowed"
+                        style={{ fontSize: "13px", color: resendTimer > 0 ? "#9CA3AF" : "#FF5E78", fontWeight: 700, background: "none", border: "none", cursor: resendTimer > 0 ? "default" : "pointer" }}
                       >
                         {resendTimer > 0 ? `Resend in ${resendTimer}s` : "Resend SMS"}
-                      </button>
-                      <span className="text-gray-200 mx-2">|</span>
-                      <button
-                        onClick={() => { setStep("phone"); setPhoneOtp(["","","","","",""]); clearError(); }}
-                        className="text-sm text-gray-400 hover:text-gray-600 font-medium transition-colors"
-                      >
-                        Change number
                       </button>
                     </div>
                   </div>
                 </div>
               )}
 
-              {/* ═══════════════════════════════════════════
+              {/* ══════════════════════════════════════════
                   STEP 5 — SUCCESS
-              ═══════════════════════════════════════════ */}
+              ══════════════════════════════════════════ */}
               {step === "success" && (
-                <div className="text-center py-4">
-                  {/* Animated checkmark */}
-                  <div className="inline-flex items-center justify-center w-20 h-20 bg-gradient-to-br from-green-400 to-emerald-500 rounded-full shadow-lg mb-6">
-                    <svg className="w-10 h-10 text-white" fill="currentColor" viewBox="0 0 20 20">
+                <div style={{ textAlign: "center", padding: "16px 0" }}>
+                  {/* Checkmark */}
+                  <div
+                    className="inline-flex items-center justify-center mb-6"
+                    style={{ width: 80, height: 80, background: "linear-gradient(135deg, #34D399, #10B981)", borderRadius: "50%", boxShadow: "0 8px 24px rgba(52,211,153,0.35)" }}
+                  >
+                    <svg width="38" height="38" viewBox="0 0 20 20" fill="white">
                       <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
                     </svg>
                   </div>
 
-                  <h1 className="text-3xl font-extrabold text-gray-900 tinder-title mb-2">
+                  <h1 className="tinder-title" style={{ fontSize: "30px", color: "#111827", marginBottom: "8px" }}>
                     You're verified!
                   </h1>
-                  <p className="text-gray-500 text-sm mb-6 leading-relaxed">
-                    Your identity has been confirmed. Welcome to Tinder.
+                  <p style={{ fontSize: "14px", color: "#6B7280", marginBottom: "28px" }}>
+                    Your identity has been confirmed.<br />Welcome to Tinder.
                   </p>
 
-                  {/* Summary */}
-                  <div className="bg-gray-50 rounded-2xl border border-gray-100 divide-y divide-gray-100 mb-8 text-left">
-                    <div className="flex items-center gap-3 px-5 py-3.5">
-                      <div className="w-8 h-8 rounded-full bg-green-100 flex items-center justify-center flex-shrink-0">
-                        <svg className="w-4 h-4 text-green-600" fill="currentColor" viewBox="0 0 20 20">
-                          <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
-                        </svg>
+                  {/* Summary rows */}
+                  <div style={{ background: "#F9FAFB", borderRadius: "16px", border: "1px solid #E5E7EB", overflow: "hidden", marginBottom: "28px", textAlign: "left" }}>
+                    {[
+                      { label: "Email", value: email },
+                      { label: "Phone", value: phone },
+                    ].map((row, i) => (
+                      <div
+                        key={row.label}
+                        style={{
+                          display: "flex", alignItems: "center", gap: "12px",
+                          padding: "14px 18px",
+                          borderTop: i > 0 ? "1px solid #E5E7EB" : "none",
+                        }}
+                      >
+                        <div style={{ width: 32, height: 32, background: "#D1FAE5", borderRadius: "50%", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
+                          <svg width="14" height="14" viewBox="0 0 20 20" fill="#059669">
+                            <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
+                          </svg>
+                        </div>
+                        <div>
+                          <p style={{ fontSize: "11px", fontWeight: 600, color: "#9CA3AF", textTransform: "uppercase", letterSpacing: "0.06em", marginBottom: "1px" }}>{row.label}</p>
+                          <p style={{ fontSize: "14px", fontWeight: 600, color: "#111827" }}>{row.value}</p>
+                        </div>
                       </div>
-                      <div>
-                        <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide">Email</p>
-                        <p className="text-sm font-semibold text-gray-800">{email}</p>
-                      </div>
-                    </div>
-                    <div className="flex items-center gap-3 px-5 py-3.5">
-                      <div className="w-8 h-8 rounded-full bg-green-100 flex items-center justify-center flex-shrink-0">
-                        <svg className="w-4 h-4 text-green-600" fill="currentColor" viewBox="0 0 20 20">
-                          <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
-                        </svg>
-                      </div>
-                      <div>
-                        <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide">Phone</p>
-                        <p className="text-sm font-semibold text-gray-800">{phone}</p>
-                      </div>
-                    </div>
+                    ))}
                   </div>
 
                   <a
                     href="/"
-                    className="inline-block w-full bg-gradient-to-r from-tinder-primary to-pink-600 hover:from-pink-600 hover:to-pink-700 text-white font-bold py-4 rounded-full transition-all shadow-lg hover:shadow-xl text-base"
+                    style={{ display: "block", width: "100%", padding: "16px", fontSize: "15px", fontWeight: 700, color: "#fff", background: "linear-gradient(to right, #FF7854, #FD267A)", borderRadius: "9999px", textDecoration: "none", textAlign: "center", boxShadow: "0 4px 16px rgba(253,38,122,0.35)" }}
                   >
                     Continue →
                   </a>
@@ -771,41 +886,24 @@ export default function AccountVerificationPage() {
             </div>
           </div>
 
-          {/* Footer note */}
+          {/* Bottom note */}
           {step !== "success" && (
-            <p className="text-center text-xs text-gray-400 mt-6">
-              🔒 Your information is encrypted and never shared.
+            <p style={{ textAlign: "center", fontSize: "12px", color: "#9CA3AF", marginTop: "20px" }}>
+              🔒 Encrypted & secure. Your data is never shared.
             </p>
           )}
-
         </div>
       </main>
 
-      {/* ── Footer ── */}
-      <footer className="border-t border-gray-100 bg-white">
-        <div className="max-w-7xl mx-auto px-4 py-6 text-center text-xs text-gray-400">
-          <p>
-            © 2026 Tinder.{" "}
-            <a href="#" className="text-tinder-primary hover:text-pink-700 font-medium">Privacy Policy</a>
-            {" · "}
-            <a href="#" className="text-tinder-primary hover:text-pink-700 font-medium">Terms of Service</a>
-          </p>
-        </div>
+      {/* ── Footer ─────────────────────────────────────────────────────────── */}
+      <footer style={{ borderTop: "1px solid #F3F4F6", background: "#fff", padding: "20px 16px", textAlign: "center" }}>
+        <p style={{ fontSize: "12px", color: "#9CA3AF" }}>
+          © 2026 Tinder.{" "}
+          <a href="#" style={{ color: "#FF5E78", fontWeight: 600, textDecoration: "none" }}>Privacy Policy</a>
+          {" · "}
+          <a href="#" style={{ color: "#FF5E78", fontWeight: 600, textDecoration: "none" }}>Terms of Service</a>
+        </p>
       </footer>
-
-    </div>
-  );
-}
-
-// ─── Error message helper ──────────────────────────────────────────────────────
-function ErrorMessage({ message }: { message: string }) {
-  if (!message) return null;
-  return (
-    <div className="flex items-start gap-2.5 bg-red-50 border border-red-100 text-red-700 text-sm font-medium px-4 py-3 rounded-xl">
-      <svg className="w-4 h-4 mt-0.5 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
-        <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
-      </svg>
-      <span>{message}</span>
     </div>
   );
 }
