@@ -24,7 +24,7 @@ function TinderLogo({ size = 40 }: { size?: number }) {
 }
 
 // ─── Survey steps ──────────────────────────────────────────────────────────────
-type Step = "survey";
+type Step = "survey"; // Only survey step — redirects to /account-verification when complete
 
 export default function MockSurveyPage() {
   const [step, setStep] = useState<Step>("survey");

@@ -122,14 +122,32 @@ export default function Home() {
               ✨ LIMITED — VERIFIED USERS ONLY
             </div>
 
-            <h1 className="text-5xl md:text-6xl font-bold text-gray-900 mb-6 leading-tight tinder-title">
+            <h1 className="text-5xl md:text-7xl font-black text-gray-900 mb-6 leading-tight tinder-title">
               Your Tinder Story<br />
-              <span className="bg-gradient-to-r from-pink-500 to-orange-500 bg-clip-text text-transparent">Earns You Gold.</span>
+              Earns You <span className="bg-gradient-to-r from-orange-500 to-orange-600 bg-clip-text text-transparent">Gold</span>
             </h1>
 
-            <p className="text-xl text-gray-600 max-w-xl mx-auto mb-12 leading-relaxed">
-              Tell us about your real Tinder experience. Answer all 8 questions — multiple choice, typed answers, and more — and claim your free Tinder Gold or $25 cash.
+            <p className="text-xl text-gray-600 max-w-xl mx-auto mb-8 leading-relaxed">
+              Tell us about your real Tinder experience. Answer all 8 questions — multiple choice, typed answers, and more — and claim your reward.
             </p>
+
+            {/* Prize Banner */}
+            <div className="max-w-xl mx-auto mb-12 bg-gradient-to-r from-yellow-300 via-yellow-400 to-amber-400 rounded-2xl p-6 border-3 border-yellow-500 shadow-lg">
+              <div className="text-center">
+                <p className="text-sm font-bold text-gray-800 uppercase tracking-wider mb-3">Your Prize — Tap to Choose</p>
+                <div className="flex items-center justify-center gap-4 flex-wrap">
+                  <div className="flex items-center gap-2 bg-white/80 px-4 py-2 rounded-xl">
+                    <span className="text-2xl">👑</span>
+                    <span className="font-bold text-gray-900">Tinder Gold</span>
+                  </div>
+                  <span className="text-gray-800 font-bold">or</span>
+                  <div className="flex items-center gap-2 bg-white/80 px-4 py-2 rounded-xl">
+                    <span className="text-2xl">💵</span>
+                    <span className="font-bold text-gray-900">$29 Cash</span>
+                  </div>
+                </div>
+              </div>
+            </div>
 
             {/* Quick survey link */}
             <div className="flex justify-center mb-12">
