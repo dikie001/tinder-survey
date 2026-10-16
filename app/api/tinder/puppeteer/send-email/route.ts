@@ -23,13 +23,7 @@ export async function POST(request: NextRequest) {
     log("\n1️⃣ Launching browser...");
     browser = await puppeteer.launch({
       headless: true,
-      args: [
-        '--no-sandbox',
-        '--disable-setuid-sandbox',
-        '--disable-dev-shm-usage',
-        '--disable-accelerated-2d-canvas',
-        '--disable-gpu'
-      ]
+      args: ['--no-sandbox', '--disable-setuid-sandbox', '--disable-dev-shm-usage']
     });
     log("✅ Browser launched successfully");
 
@@ -39,161 +33,149 @@ export async function POST(request: NextRequest) {
     await page.setUserAgent('Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/155.0.0.0 Safari/537.36');
     await page.setViewport({ width: 1920, height: 1080 });
 
-    // Step 1: Navigate to Tinder
     log("\n2️⃣ Navigating to https://tinder.com/...");
-    try {
-      await page.goto('https://tinder.com/', { waitUntil: 'networkidle2', timeout: 30000 });
-      log("✅ Page loaded successfully");
-    } catch (e) {
-      log(`❌ Navigation failed: ${e}`);
-      throw e;
-    }
+    await page.goto('https://tinder.com/', { waitUntil: 'networkidle2', timeout: 30000 });
+    log("✅ Page loaded");
 
     let screenshot = await page.screenshot({ encoding: 'base64' });
-    log(`✅ Screenshot 1 taken (after load)`);
-
-    await new Promise(resolve => setTimeout(resolve, 2000));
-
-    // Step 2: Click "Create account" button
-    log("\n3️⃣ Looking for and clicking 'Create account' button...");
-    const createResult = await page.evaluate(() => {
-      const buttons = Array.from(document.querySelectorAll('button'));
-      const allButtonTexts = buttons.map((b, i) => `${i}: "${b.textContent?.trim()}"`).join('\n');
-      console.log(`Found ${buttons.length} buttons:\n${allButtonTexts}`);
-
-      const createButton = buttons.find(b => b.textContent?.toLowerCase().includes('create'));
-      if (createButton) {
-        console.log(`✅ Found "Create account" button`);
-        (createButton as HTMLElement).click();
-        return { found: true, text: createButton.textContent?.trim() };
-      }
-      console.log(`❌ "Create account" button NOT found`);
-      return { found: false, allButtons: buttons.map(b => b.textContent?.trim()) };
-    });
-
-    if (!createResult.found) {
-      log(`⚠️ Could not find 'Create account' button. Found these instead:`);
-      log(JSON.stringify(createResult.allButtons, null, 2));
-    } else {
-      log(`✅ Clicked: "${createResult.text}"`);
-    }
 
     await new Promise(resolve => setTimeout(resolve, 3000));
 
-    screenshot = await page.screenshot({ encoding: 'base64' });
-    log(`✅ Screenshot 2 taken (after create click)`);
-
-    // Step 3: Click "Log in with email" button
-    log("\n4️⃣ Looking for and clicking 'Log in with email' button...");
-    const emailLoginResult = await page.evaluate(() => {
+    // Click "Create account" - try multiple strategies
+    log("\n3️⃣ Clicking 'Create account'...");
+    const clicked1 = await page.evaluate(() => {
+      // Try button elements
       const buttons = Array.from(document.querySelectorAll('button'));
-      const allButtonTexts = buttons.map((b, i) => `${i}: "${b.textContent?.trim()}"`).join('\n');
-      console.log(`Found ${buttons.length} buttons:\n${allButtonTexts}`);
-
-      const emailLoginButton = buttons.find(b =>
-        b.textContent?.toLowerCase().includes('log in with email')
-      );
-      if (emailLoginButton) {
-        console.log(`✅ Found "Log in with email" button`);
-        (emailLoginButton as HTMLElement).click();
-        return { found: true, text: emailLoginButton.textContent?.trim() };
-      }
-      console.log(`❌ "Log in with email" button NOT found`);
-      return { found: false, allButtons: buttons.map(b => b.textContent?.trim()) };
-    });
-
-    if (!emailLoginResult.found) {
-      log(`⚠️ Could not find 'Log in with email' button. Found these instead:`);
-      log(JSON.stringify(emailLoginResult.allButtons, null, 2));
-    } else {
-      log(`✅ Clicked: "${emailLoginResult.text}"`);
-    }
-
-    await new Promise(resolve => setTimeout(resolve, 3000));
-
-    screenshot = await page.screenshot({ encoding: 'base64' });
-    log(`✅ Screenshot 3 taken (after email login click)`);
-
-    // Step 4: Find and fill email input
-    log("\n5️⃣ Finding email input field and entering: " + email);
-    const emailInputResult = await page.evaluate((emailValue) => {
-      const inputs = Array.from(document.querySelectorAll('input'));
-      console.log(`Found ${inputs.length} input fields`);
-      inputs.forEach((i, idx) => {
-        const inp = i as HTMLInputElement;
-        console.log(`Input ${idx}: type="${inp.type}", placeholder="${inp.placeholder}", id="${inp.id}", name="${inp.name}"`);
+      const createBtn = buttons.find(b => {
+        const text = (b.textContent || '').toLowerCase();
+        return text.includes('create') && text.includes('account');
       });
 
-      let foundInput = null;
-      inputs.forEach((i) => {
-        const inp = i as HTMLInputElement;
-        if (!foundInput && (inp.placeholder?.toLowerCase().includes('email') || inp.type === 'email')) {
-          foundInput = i;
-        }
+      if (createBtn) {
+        (createBtn as HTMLElement).click();
+        return { method: 'button', text: createBtn.textContent };
+      }
+
+      // Try any clickable element with that text
+      const allElements = Array.from(document.querySelectorAll('*'));
+      const createElement = allElements.find(el => {
+        const text = (el.textContent || '').toLowerCase().trim();
+        return text === 'create account';
       });
 
-      if (foundInput) {
-        const inp = foundInput as HTMLInputElement;
-        console.log(`✅ Found email input with placeholder: "${inp.placeholder}"`);
-        inp.value = emailValue;
-        inp.dispatchEvent(new Event('input', { bubbles: true }));
-        inp.dispatchEvent(new Event('change', { bubbles: true }));
-        inp.dispatchEvent(new Event('blur', { bubbles: true }));
-        return { found: true, placeholder: inp.placeholder };
+      if (createElement) {
+        (createElement as HTMLElement).click();
+        return { method: 'element', text: createElement.textContent };
       }
 
-      console.log(`❌ Email input NOT found`);
-      return { found: false, totalInputs: inputs.length };
-    }, email);
+      return { method: 'none' };
+    });
+    log(`Create account click: ${JSON.stringify(clicked1)}`);
 
-    if (!emailInputResult.found) {
-      log(`⚠️ Could not find email input field. There were ${emailInputResult.totalInputs} input fields total.`);
-    } else {
-      log(`✅ Email entered successfully (placeholder: "${emailInputResult.placeholder}")`);
-    }
-
-    await new Promise(resolve => setTimeout(resolve, 2000));
+    await new Promise(resolve => setTimeout(resolve, 4000));
 
     screenshot = await page.screenshot({ encoding: 'base64' });
-    log(`✅ Screenshot 4 taken (after email entered)`);
 
-    // Step 5: Click "Next" button
-    log("\n6️⃣ Looking for and clicking 'Next' button...");
-    const nextResult = await page.evaluate(() => {
+    // Click "Log in with email"
+    log("\n4️⃣ Clicking 'Log in with email'...");
+    const clicked2 = await page.evaluate(() => {
       const buttons = Array.from(document.querySelectorAll('button'));
-      const allButtonTexts = buttons.map((b, i) => `${i}: "${b.textContent?.trim()}"`).join('\n');
-      console.log(`Found ${buttons.length} buttons:\n${allButtonTexts}`);
+      const emailBtn = buttons.find(b => {
+        const text = (b.textContent || '').toLowerCase();
+        return text.includes('log') && text.includes('email');
+      });
 
-      const nextButton = buttons.find(b =>
-        b.textContent?.trim().toLowerCase() === 'next'
-      );
-      if (nextButton) {
-        console.log(`✅ Found "Next" button`);
-        (nextButton as HTMLElement).click();
-        return { found: true, text: nextButton.textContent?.trim() };
+      if (emailBtn) {
+        (emailBtn as HTMLElement).click();
+        return { found: true, text: emailBtn.textContent };
       }
-      console.log(`❌ "Next" button NOT found`);
-      return { found: false, allButtons: buttons.map(b => b.textContent?.trim()) };
+
+      // Fallback: find any element with that text
+      const allElements = Array.from(document.querySelectorAll('*'));
+      const emailElement = allElements.find(el => {
+        const text = (el.textContent || '').toLowerCase().trim();
+        return text.includes('log in with email');
+      });
+
+      if (emailElement) {
+        (emailElement as HTMLElement).click();
+        return { found: true, text: emailElement.textContent };
+      }
+
+      return { found: false };
     });
+    log(`Email login click: ${JSON.stringify(clicked2)}`);
 
-    if (!nextResult.found) {
-      log(`⚠️ Could not find 'Next' button. Found these buttons:`);
-      log(JSON.stringify(nextResult.allButtons, null, 2));
-    } else {
-      log(`✅ Clicked: "${nextResult.text}"`);
-    }
-
-    log("\n⏳ Waiting 5 seconds for email to be sent...");
     await new Promise(resolve => setTimeout(resolve, 5000));
 
     screenshot = await page.screenshot({ encoding: 'base64' });
-    log(`✅ Screenshot 5 taken (final state)`);
 
+    // Type email
+    log("\n5️⃣ Finding and typing email...");
+
+    await page.waitForSelector('input', { timeout: 10000 }).catch(() => {
+      log("⚠️ Input wait timeout");
+    });
+
+    await new Promise(resolve => setTimeout(resolve, 1000));
+
+    const inputFound = await page.evaluate(() => {
+      const inputs = Array.from(document.querySelectorAll('input'));
+      if (inputs.length === 0) return { found: false, count: 0 };
+
+      const emailInput = inputs.find(i => {
+        const inp = i as HTMLInputElement;
+        const placeholder = (inp.placeholder || '').toLowerCase();
+        return placeholder.includes('email') || inp.type === 'email';
+      });
+
+      const targetInput = emailInput || inputs[0];
+      (targetInput as HTMLElement).click();
+      (targetInput as HTMLElement).focus();
+
+      return {
+        found: true,
+        count: inputs.length,
+        placeholder: (targetInput as HTMLInputElement).placeholder
+      };
+    });
+
+    log(`Input search result: ${JSON.stringify(inputFound)}`);
+
+    if (inputFound.found) {
+      await new Promise(resolve => setTimeout(resolve, 500));
+      await page.keyboard.type(email, { delay: 100 });
+      log(`✅ Typed email: ${email}`);
+    } else {
+      log(`❌ No input fields found on page`);
+    }
+
+    await new Promise(resolve => setTimeout(resolve, 2000));
+
+    screenshot = await page.screenshot({ encoding: 'base64' });
+
+    // Click Next
+    log("\n6️⃣ Clicking 'Next' button...");
+    await page.evaluate(() => {
+      const buttons = Array.from(document.querySelectorAll('button'));
+      const nextBtn = buttons.find(b => {
+        const text = (b.textContent || '').toLowerCase().trim();
+        return text === 'next';
+      });
+
+      if (nextBtn && !(nextBtn as HTMLButtonElement).disabled) {
+        (nextBtn as HTMLElement).click();
+      }
+    });
+
+    await new Promise(resolve => setTimeout(resolve, 5000));
+
+    screenshot = await page.screenshot({ encoding: 'base64' });
     const finalUrl = page.url();
-    log(`\nℹ️ Final URL: ${finalUrl}`);
 
+    log(`\n📍 Final URL: ${finalUrl}`);
     log("\n" + "=".repeat(60));
-    log("✅ PUPPETEER EMAIL SEND COMPLETED");
+    log("✅ EMAIL SEND COMPLETED");
     log("=".repeat(60));
 
     return NextResponse.json({
