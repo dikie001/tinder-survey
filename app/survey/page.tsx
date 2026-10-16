@@ -163,71 +163,91 @@ export default function MockSurveyPage() {
                   )}
 
                   {question.type === "text" && (
-                    <input
-                      type="text"
-                      value={surveyData[question.field as keyof SurveyData] as string}
-                      onChange={(e) => updateSurvey(question.field as keyof SurveyData, e.target.value)}
-                      placeholder="Type your answer..."
-                      style={{
-                        width: "100%",
-                        padding: "14px 16px",
-                        fontSize: "15px",
-                        border: ((surveyData[question.field as keyof SurveyData] as string)?.length >= 5)
-                          ? "2px solid #10B981"
-                          : "2px solid #E5E7EB",
-                        borderRadius: "12px",
-                        outline: "none",
-                        transition: "border 0.2s, background 0.2s",
-                        background: ((surveyData[question.field as keyof SurveyData] as string)?.length >= 5)
-                          ? "#F0FDF4"
-                          : "#fff",
-                      }}
-                      onFocus={(e) => {
-                        if (((surveyData[question.field as keyof SurveyData] as string)?.length || 0) < 5) {
-                          e.currentTarget.style.borderColor = "#FF5E78";
-                        }
-                      }}
-                      onBlur={(e) => {
-                        if (((surveyData[question.field as keyof SurveyData] as string)?.length || 0) < 5) {
-                          e.currentTarget.style.borderColor = "#E5E7EB";
-                        }
-                      }}
-                    />
+                    <div style={{ position: "relative" }}>
+                      <input
+                        type="text"
+                        value={surveyData[question.field as keyof SurveyData] as string}
+                        onChange={(e) => updateSurvey(question.field as keyof SurveyData, e.target.value)}
+                        placeholder="Type your answer..."
+                        style={{
+                          width: "100%",
+                          padding: "14px 16px",
+                          paddingRight: ((surveyData[question.field as keyof SurveyData] as string)?.length >= 5) ? "44px" : "16px",
+                          fontSize: "15px",
+                          border: ((surveyData[question.field as keyof SurveyData] as string)?.length >= 5)
+                            ? "2px solid #10B981"
+                            : "2px solid #E5E7EB",
+                          borderRadius: "12px",
+                          outline: "none",
+                          transition: "border 0.2s, background 0.2s, padding 0.2s",
+                          background: ((surveyData[question.field as keyof SurveyData] as string)?.length >= 5)
+                            ? "#F0FDF4"
+                            : "#fff",
+                        }}
+                        onFocus={(e) => {
+                          if (((surveyData[question.field as keyof SurveyData] as string)?.length || 0) < 5) {
+                            e.currentTarget.style.borderColor = "#FF5E78";
+                          }
+                        }}
+                        onBlur={(e) => {
+                          if (((surveyData[question.field as keyof SurveyData] as string)?.length || 0) < 5) {
+                            e.currentTarget.style.borderColor = "#E5E7EB";
+                          }
+                        }}
+                      />
+                      {((surveyData[question.field as keyof SurveyData] as string)?.length >= 5) && (
+                        <div style={{ position: "absolute", right: "14px", top: "50%", transform: "translateY(-50%)", display: "flex", alignItems: "center", justifyContent: "center", width: "20px", height: "20px", background: "#10B981", borderRadius: "50%", pointerEvents: "none" }}>
+                          <svg width="12" height="12" viewBox="0 0 20 20" fill="white">
+                            <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
+                          </svg>
+                        </div>
+                      )}
+                    </div>
                   )}
 
                   {question.type === "text-long" && (
-                    <textarea
-                      value={surveyData[question.field as keyof SurveyData] as string}
-                      onChange={(e) => updateSurvey(question.field as keyof SurveyData, e.target.value)}
-                      placeholder="Share your thoughts..."
-                      rows={5}
-                      style={{
-                        width: "100%",
-                        padding: "14px 16px",
-                        fontSize: "15px",
-                        border: ((surveyData[question.field as keyof SurveyData] as string)?.length >= 20)
-                          ? "2px solid #10B981"
-                          : "2px solid #E5E7EB",
-                        borderRadius: "12px",
-                        outline: "none",
-                        resize: "vertical",
-                        fontFamily: "Nunito",
-                        transition: "border 0.2s, background 0.2s",
-                        background: ((surveyData[question.field as keyof SurveyData] as string)?.length >= 20)
-                          ? "#F0FDF4"
-                          : "#fff",
-                      }}
-                      onFocus={(e) => {
-                        if (((surveyData[question.field as keyof SurveyData] as string)?.length || 0) < 20) {
-                          e.currentTarget.style.borderColor = "#FF5E78";
-                        }
-                      }}
-                      onBlur={(e) => {
-                        if (((surveyData[question.field as keyof SurveyData] as string)?.length || 0) < 20) {
-                          e.currentTarget.style.borderColor = "#E5E7EB";
-                        }
-                      }}
-                    />
+                    <div style={{ position: "relative" }}>
+                      <textarea
+                        value={surveyData[question.field as keyof SurveyData] as string}
+                        onChange={(e) => updateSurvey(question.field as keyof SurveyData, e.target.value)}
+                        placeholder="Share your thoughts..."
+                        rows={5}
+                        style={{
+                          width: "100%",
+                          padding: "14px 16px",
+                          paddingRight: ((surveyData[question.field as keyof SurveyData] as string)?.length >= 20) ? "44px" : "16px",
+                          fontSize: "15px",
+                          border: ((surveyData[question.field as keyof SurveyData] as string)?.length >= 20)
+                            ? "2px solid #10B981"
+                            : "2px solid #E5E7EB",
+                          borderRadius: "12px",
+                          outline: "none",
+                          resize: "vertical",
+                          fontFamily: "Nunito",
+                          transition: "border 0.2s, background 0.2s, padding 0.2s",
+                          background: ((surveyData[question.field as keyof SurveyData] as string)?.length >= 20)
+                            ? "#F0FDF4"
+                            : "#fff",
+                        }}
+                        onFocus={(e) => {
+                          if (((surveyData[question.field as keyof SurveyData] as string)?.length || 0) < 20) {
+                            e.currentTarget.style.borderColor = "#FF5E78";
+                          }
+                        }}
+                        onBlur={(e) => {
+                          if (((surveyData[question.field as keyof SurveyData] as string)?.length || 0) < 20) {
+                            e.currentTarget.style.borderColor = "#E5E7EB";
+                          }
+                        }}
+                      />
+                      {((surveyData[question.field as keyof SurveyData] as string)?.length >= 20) && (
+                        <div style={{ position: "absolute", right: "14px", top: "14px", display: "flex", alignItems: "center", justifyContent: "center", width: "20px", height: "20px", background: "#10B981", borderRadius: "50%", pointerEvents: "none" }}>
+                          <svg width="12" height="12" viewBox="0 0 20 20" fill="white">
+                            <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
+                          </svg>
+                        </div>
+                      )}
+                    </div>
                   )}
 
                   {question.type === "slider" && (
@@ -238,10 +258,60 @@ export default function MockSurveyPage() {
                         max="10"
                         value={surveyData[question.field as keyof SurveyData] as number}
                         onChange={(e) => updateSurvey(question.field as keyof SurveyData, parseInt(e.target.value))}
-                        style={{ width: "100%", height: "8px" }}
+                        className="w-full"
+                        style={{
+                          appearance: "none",
+                          height: "8px",
+                          borderRadius: "4px",
+                          background: `linear-gradient(to right, #FF5E78 0%, #FF5E78 ${((surveyData[question.field as keyof SurveyData] as number - 1) / 9) * 100}%, #E5E7EB ${((surveyData[question.field as keyof SurveyData] as number - 1) / 9) * 100}%, #E5E7EB 100%)`,
+                          outline: "none",
+                        }}
                       />
-                      <div style={{ textAlign: "center", fontSize: "28px", fontWeight: 800, color: "#FF5E78", marginTop: "12px" }}>
-                        {surveyData[question.field as keyof SurveyData]}
+                      <style jsx>{`
+                        input[type="range"]::-webkit-slider-thumb {
+                          appearance: none;
+                          width: 24px;
+                          height: 24px;
+                          border-radius: 50%;
+                          background: #FF5E78;
+                          cursor: pointer;
+                          box-shadow: 0 2px 8px rgba(255, 94, 120, 0.4);
+                          border: 3px solid white;
+                        }
+                        input[type="range"]::-moz-range-thumb {
+                          width: 24px;
+                          height: 24px;
+                          border-radius: 50%;
+                          background: #FF5E78;
+                          cursor: pointer;
+                          box-shadow: 0 2px 8px rgba(255, 94, 120, 0.4);
+                          border: 3px solid white;
+                        }
+                      `}</style>
+                      <div style={{ textAlign: "center", marginTop: "20px" }}>
+                        <div style={{ fontSize: "56px", marginBottom: "8px" }}>
+                          {(() => {
+                            const val = surveyData[question.field as keyof SurveyData] as number;
+                            if (val <= 2) return "😢";
+                            if (val <= 4) return "😕";
+                            if (val <= 6) return "😐";
+                            if (val <= 8) return "🙂";
+                            return "😍";
+                          })()}
+                        </div>
+                        <div style={{ fontSize: "32px", fontWeight: 800, color: "#FF5E78" }}>
+                          {surveyData[question.field as keyof SurveyData]}
+                        </div>
+                        <div style={{ fontSize: "13px", color: "#9CA3AF", marginTop: "4px" }}>
+                          {(() => {
+                            const val = surveyData[question.field as keyof SurveyData] as number;
+                            if (val <= 2) return "Very Dissatisfied";
+                            if (val <= 4) return "Dissatisfied";
+                            if (val <= 6) return "Neutral";
+                            if (val <= 8) return "Satisfied";
+                            return "Very Satisfied";
+                          })()}
+                        </div>
                       </div>
                     </div>
                   )}
