@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 
 const languages = [
   { code: "en", name: "English", flag: "🇺🇸" },
@@ -27,9 +27,11 @@ export default function LanguageSelector() {
     setSelectedLanguage(lang);
     setIsOpen(false);
     // Update URL locale parameter
-    const url = new URL(window.location.href);
-    url.searchParams.set('locale', lang.code);
-    window.history.pushState({}, '', url);
+    if (typeof window !== 'undefined') {
+      const url = new URL(window.location.href);
+      url.searchParams.set('locale', lang.code);
+      window.history.pushState({}, '', url);
+    }
 
     // In a real Tinder implementation, this would:
     // 1. Update API calls with locale parameter
@@ -42,16 +44,18 @@ export default function LanguageSelector() {
   };
 
   // Check for locale in URL
-  useState(() => {
-    const urlParams = new URLSearchParams(window.location.search);
-    const locale = urlParams.get('locale');
-    if (locale) {
-      const lang = languages.find(l => l.code === locale);
-      if (lang) {
-        setSelectedLanguage(lang);
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const urlParams = new URLSearchParams(window.location.search);
+      const locale = urlParams.get('locale');
+      if (locale) {
+        const lang = languages.find(l => l.code === locale);
+        if (lang) {
+          setSelectedLanguage(lang);
+        }
       }
     }
-  });
+  }, []);
 
   return (
     <div className="relative inline-block">

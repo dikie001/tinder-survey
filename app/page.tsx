@@ -1,7 +1,5 @@
 "use client";
 
-export const dynamic = "force-dynamic";
-
 import { useState } from "react";
 import Header from "./components/Header";
 import Survey from "./components/Survey";
