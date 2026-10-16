@@ -208,7 +208,13 @@ export async function POST(request: NextRequest) {
       // Extract refresh token if found
       refresh_token: parsedResponse?.refresh_token || null,
       all_tokens: parsedResponse?.tokens || [],
-      success: response.status === 200
+      success: response.status === 200,
+      // Return session IDs so they can be reused in verification
+      session_ids: {
+        appSessionId,
+        persistentDeviceId,
+        funnelSessionId
+      }
     };
 
     console.log("=== END LOGIN ===\n");

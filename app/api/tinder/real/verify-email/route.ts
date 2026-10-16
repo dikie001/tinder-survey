@@ -102,16 +102,54 @@ function parseProtobuf(bytes: Uint8Array): any {
 
 export async function POST(request: NextRequest) {
   try {
-    const { otp, email, refreshToken } = await request.json();
+    const { otp, email, refreshToken, appSessionId: clientAppSessionId, persistentDeviceId: clientDeviceId, funnelSessionId: clientFunnelSessionId } = await request.json();
 
     console.log("\n=== TINDER EMAIL OTP VERIFICATION ===");
     console.log("Email:", email);
     console.log("OTP:", otp);
-    console.log("Refresh Token:", refreshToken);
+    console.log("Refresh Token:", refreshToken?.substring(0, 20) + "...");
 
-    const appSessionId = generateUUID();
-    const persistentDeviceId = generateUUID();
-    const funnelSessionId = generateSessionId();
+    // Validate OTP format
+    if (!otp || otp.length !== 6 || !/^\d+$/.test(otp)) {
+      return new Response(JSON.stringify({
+        error: "Invalid OTP format. Must be exactly 6 digits.",
+        received: otp,
+        success: false
+      }), {
+        status: 400,
+        headers: { "Content-Type": "application/json" }
+      });
+    }
+
+    // Validate email format
+    if (!email || !email.includes("@")) {
+      return new Response(JSON.stringify({
+        error: "Invalid email format",
+        success: false
+      }), {
+        status: 400,
+        headers: { "Content-Type": "application/json" }
+      });
+    }
+
+    // Validate refresh token exists
+    if (!refreshToken) {
+      return new Response(JSON.stringify({
+        error: "Refresh token is required. Make sure to run the email login step first.",
+        success: false
+      }), {
+        status: 400,
+        headers: { "Content-Type": "application/json" }
+      });
+    }
+
+    // Use provided session IDs or generate new ones
+    const appSessionId = clientAppSessionId || generateUUID();
+    const persistentDeviceId = clientDeviceId || generateUUID();
+    const funnelSessionId = clientFunnelSessionId || generateSessionId();
+
+    console.log("Using app-session-id:", appSessionId);
+    console.log("Using persistent-device-id:", persistentDeviceId);
 
     // Generate x-client-trace (random 64-char hex)
     const clientTrace = Array.from({ length: 64 }, () =>
