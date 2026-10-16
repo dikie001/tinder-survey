@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 
 type Step = "email" | "email-otp" | "captcha" | "phone-otp" | "success";
 
@@ -27,6 +27,17 @@ export default function TestOTPCompletePage() {
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<any>(null);
   const [error, setError] = useState("");
+  const [resendTimer, setResendTimer] = useState(0);
+
+  // Countdown timer for resend
+  useEffect(() => {
+    if (resendTimer > 0) {
+      const interval = setInterval(() => {
+        setResendTimer((prev) => prev - 1);
+      }, 1000);
+      return () => clearInterval(interval);
+    }
+  }, [resendTimer]);
 
   // ============================================
   // Step 1: Send Email OTP
@@ -164,6 +175,7 @@ export default function TestOTPCompletePage() {
 
       if (data.success) {
         console.log("✅ Phone OTP sent successfully!");
+        setResendTimer(60); // 60 second cooldown
         setStep("phone-otp");
       } else {
         setError(`Failed: ${data.error || data.details || "Unknown error"}`);
@@ -379,12 +391,22 @@ export default function TestOTPCompletePage() {
           {step === "captcha" && !captchaJWT && (
             <div className="space-y-4">
               <h2 className="text-xl font-bold text-gray-800">📱 Step 3: Phone Number</h2>
+
+              <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 text-sm text-blue-800">
+                <strong>💡 Important:</strong>
+                <ul className="list-disc list-inside mt-1 space-y-1">
+                  <li>Use international format with country code</li>
+                  <li>Example: <code className="bg-white px-1 rounded">+254716957179</code></li>
+                  <li>Make sure the number can receive SMS</li>
+                </ul>
+              </div>
+
               <input
                 type="tel"
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
-                placeholder="+1 (555) 123-4567"
-                className="w-full px-4 py-3 border border-gray-300 rounded-lg"
+                placeholder="+254716957179"
+                className="w-full px-4 py-3 border border-gray-300 rounded-lg text-lg"
               />
               <button
                 onClick={requestPhoneOTP}
@@ -435,7 +457,19 @@ export default function TestOTPCompletePage() {
           {step === "phone-otp" && (
             <div className="space-y-4">
               <h2 className="text-xl font-bold text-gray-800">📱 Step 4: Verify Phone OTP</h2>
-              <p className="text-gray-600">Check your phone for the 6-digit code</p>
+              <p className="text-gray-600">Check your phone ({phone}) for the 6-digit code</p>
+
+              {/* Alert if SMS not received */}
+              <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-3 text-sm text-yellow-800">
+                <strong>📵 SMS not received?</strong>
+                <ul className="list-disc list-inside mt-1 space-y-1">
+                  <li>Wait 1-2 minutes (SMS can be delayed)</li>
+                  <li>Check your spam/blocked messages</li>
+                  <li>Verify your phone number is correct: {phone}</li>
+                  <li>Some carriers block automated SMS</li>
+                </ul>
+              </div>
+
               <input
                 type="text"
                 value={phoneOtp}
@@ -446,12 +480,35 @@ export default function TestOTPCompletePage() {
                 maxLength={6}
                 className="w-full px-4 py-3 border border-gray-300 rounded-lg text-center text-3xl tracking-widest font-bold"
               />
+
+              <div className="flex gap-3">
+                <button
+                  onClick={verifyPhoneOTP}
+                  disabled={loading || phoneOtp.length !== 6}
+                  className="flex-1 bg-blue-500 text-white py-3 rounded-lg font-semibold disabled:opacity-50"
+                >
+                  {loading ? "Verifying..." : "Verify Phone OTP"}
+                </button>
+
+                <button
+                  onClick={() => {
+                    setPhoneOtp("");
+                    setStep("captcha");
+                    setError("");
+                  }}
+                  className="px-6 bg-gray-500 text-white py-3 rounded-lg font-semibold hover:bg-gray-600"
+                >
+                  ← Back
+                </button>
+              </div>
+
+              {/* Resend Code Button */}
               <button
-                onClick={verifyPhoneOTP}
-                disabled={loading || phoneOtp.length !== 6}
-                className="w-full bg-blue-500 text-white py-3 rounded-lg font-semibold disabled:opacity-50"
+                onClick={requestPhoneOTP}
+                disabled={loading || resendTimer > 0}
+                className="w-full bg-orange-500 text-white py-3 rounded-lg font-semibold disabled:opacity-50 hover:bg-orange-600"
               >
-                {loading ? "Verifying..." : "Verify Phone OTP"}
+                {loading ? "Resending..." : resendTimer > 0 ? `Wait ${resendTimer}s to resend` : "🔄 Resend OTP Code"}
               </button>
             </div>
           )}
