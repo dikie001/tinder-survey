@@ -1,38 +1,112 @@
 import { NextRequest, NextResponse } from "next/server";
 
 /**
- * TINDER PHONE OTP VERIFY ENDPOINT
+ * TINDER PHONE OTP VERIFY - V3 PROTOBUF
  * 
- * Uses the v3 protobuf API (the real, working endpoint)
- * POST https://api.gotinder.com/v3/auth/login
- *
- * Protobuf structure:
+ * POST https://api.gotinder.com/v3/auth/login?locale=en
+ * 
+ * Protobuf Structure:
  * AuthGatewayRequest {
  *   field 2 (phone_otp): PhoneOtp {
  *     field 1: phone (Phone { field 1: phone_number })
  *     field 2: otp (string)
+ *     field 3: refresh_token (string) - optional
  *   }
  * }
  */
 
 const TINDER_AUTH_URL = "https://api.gotinder.com/v3/auth/login?locale=en";
 
-// Encode length as varint (protobuf)
-function encodeLength(length: number): number[] {
-  if (length < 128) return [length];
+function generateUUID() {
+  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function (c) {
+    const r = Math.random() * 16 | 0;
+    const v = c === 'x' ? r : (r & 0x3 | 0x8);
+    return v.toString(16);
+  });
+}
+
+function generateSessionId() {
+  return Array.from({ length: 16 }, () =>
+    Math.floor(Math.random() * 16).toString(16)
+  ).join('');
+}
+
+function encodeVarint(value: number): number[] {
   const result: number[] = [];
-  while (length > 0) {
-    result.push((length & 0x7f) | (length > 0x7f ? 0x80 : 0));
-    length >>= 7;
+  while (value >= 0x80) {
+    result.push((value & 0x7f) | 0x80);
+    value >>>= 7;
   }
+  result.push(value & 0x7f);
   return result;
 }
 
-// Encode string field
-function encodeStringField(fieldNumber: number, value: string): number[] {
-  const bytes = new TextEncoder().encode(value);
-  const tag = (fieldNumber << 3) | 2; // wire type 2 = length-delimited
-  return [tag, ...encodeLength(bytes.length), ...bytes];
+// Parse protobuf response
+function parseProtobuf(bytes: Uint8Array): any {
+  const result: any = { tokens: [], strings: [] };
+  let i = 0;
+
+  while (i < bytes.length) {
+    try {
+      const tag = bytes[i++];
+      if (!tag) break;
+
+      const fieldNum = tag >> 3;
+      const wireType = tag & 0x07;
+
+      if (wireType === 0) { // Varint
+        let value = 0;
+        let shift = 0;
+        while (i < bytes.length && bytes[i] & 0x80) {
+          value |= (bytes[i++] & 0x7f) << shift;
+          shift += 7;
+        }
+        if (i < bytes.length) value |= bytes[i++] << shift;
+        result[`field_${fieldNum}_varint`] = value;
+      } else if (wireType === 2) { // Length-delimited
+        if (i >= bytes.length) break;
+        let len = 0;
+        let shift = 0;
+        while (i < bytes.length && bytes[i] & 0x80) {
+          len |= (bytes[i++] & 0x7f) << shift;
+          shift += 7;
+        }
+        if (i < bytes.length) len |= bytes[i++] << shift;
+
+        if (i + len > bytes.length) break;
+        const data = bytes.slice(i, i + len);
+        i += len;
+
+        try {
+          const str = new TextDecoder('utf-8', { fatal: false }).decode(data);
+          if (str && str.length > 0 && !str.includes('\uFFFD')) {
+            result.strings.push(str);
+
+            // Detect auth token
+            if (str.length > 30 && /^[A-Za-z0-9._-]+$/.test(str)) {
+              result.tokens.push({ field: fieldNum, token: str });
+              if (!result.auth_token) result.auth_token = str;
+            }
+
+            result[`field_${fieldNum}_string`] = str;
+          }
+
+          // Try nested
+          const nested = parseProtobuf(data);
+          if (nested.tokens && nested.tokens.length > 0) {
+            result.tokens.push(...nested.tokens);
+            if (!result.auth_token && nested.auth_token) {
+              result.auth_token = nested.auth_token;
+            }
+          }
+        } catch (e) { }
+      }
+    } catch (e) {
+      break;
+    }
+  }
+
+  return result;
 }
 
 export async function POST(request: NextRequest) {
@@ -40,87 +114,93 @@ export async function POST(request: NextRequest) {
     const {
       otp,
       phone,
-      appSessionId,
-      persistentDeviceId,
-      funnelSessionId,
+      refreshToken,
+      appSessionId: clientAppSessionId,
+      persistentDeviceId: clientDeviceId,
+      funnelSessionId: clientFunnelSessionId,
       email,
     } = await request.json();
 
     console.log("\n=== TINDER PHONE OTP VERIFY (v3 Protobuf) ===");
     console.log("Phone:", phone);
-    console.log("OTP:", otp.substring(0, 3) + "***");
+    console.log("OTP:", otp?.substring(0, 3) + "***");
 
-    // Validate inputs
+    // Validate
     if (!otp || otp.length !== 6 || !/^\d+$/.test(otp)) {
-      return NextResponse.json(
-        {
-          error: "Invalid OTP format",
-          details: "OTP must be exactly 6 digits"
-        },
-        { status: 400 }
-      );
+      return NextResponse.json({
+        success: false,
+        error: "Invalid OTP",
+        details: "Must be 6 digits"
+      }, { status: 400 });
     }
 
     if (!phone) {
-      return NextResponse.json(
-        { error: "Phone number is required" },
-        { status: 400 }
-      );
+      return NextResponse.json({
+        success: false,
+        error: "Phone required"
+      }, { status: 400 });
     }
 
-    // Build protobuf payload
-    // Phone message (nested in PhoneOtp, field 1)
-    const phoneMessage: number[] = [];
-    phoneMessage.push(...encodeStringField(1, phone)); // Phone.phone
+    // Session IDs
+    const appSessionId = clientAppSessionId || generateUUID();
+    const persistentDeviceId = clientDeviceId || generateUUID();
+    const funnelSessionId = clientFunnelSessionId || generateSessionId();
 
-    // Build PhoneOtp message (field 2 of AuthGatewayRequest)
+    // Build PhoneOtp message
     const phoneOtpMessage: number[] = [];
 
-    // PhoneOtp.phone (field 1, wire type 2)
-    const phoneTag = (1 << 3) | 2;
-    phoneOtpMessage.push(phoneTag);
-    phoneOtpMessage.push(...encodeLength(phoneMessage.length));
-    phoneOtpMessage.push(...phoneMessage);
+    // Field 1: Phone message (nested)
+    const phoneBytes = new TextEncoder().encode(phone);
+    const phoneMsg = [0x0a, phoneBytes.length, ...phoneBytes]; // Phone.phone_number
+    phoneOtpMessage.push(0x0a, phoneMsg.length, ...phoneMsg);
 
-    // PhoneOtp.otp (field 2, wire type 2)
-    phoneOtpMessage.push(...encodeStringField(2, otp));
+    // Field 2: OTP
+    const otpBytes = new TextEncoder().encode(otp);
+    phoneOtpMessage.push(0x12, otpBytes.length, ...otpBytes);
 
-    // Wrap PhoneOtp in AuthGatewayRequest field 2
-    const payloadBytes: number[] = [];
-    const tag = (2 << 3) | 2; // field 2, wire type 2
-    payloadBytes.push(tag);
-    payloadBytes.push(...encodeLength(phoneOtpMessage.length));
-    payloadBytes.push(...phoneOtpMessage);
+    // Field 3: refresh_token (if provided)
+    if (refreshToken) {
+      const tokenBytes = new TextEncoder().encode(refreshToken);
+      phoneOtpMessage.push(0x1a, ...encodeVarint(tokenBytes.length), ...tokenBytes);
+    }
 
-    const payload = new Uint8Array(payloadBytes);
+    // Wrap in AuthGatewayRequest field 2
+    const payload = new Uint8Array([
+      0x12, // field 2, wire type 2
+      ...encodeVarint(phoneOtpMessage.length),
+      ...phoneOtpMessage
+    ]);
 
-    console.log("📤 Payload hex:", Array.from(payload).map(b => b.toString(16).padStart(2, '0')).join(''));
-    console.log("📤 Payload length:", payload.length, "bytes");
+    console.log("Payload hex:", Array.from(payload).map(b => b.toString(16).padStart(2, '0')).join(''));
 
-    // Headers matching the real Tinder web request
-    const headers: Record<string, string> = {
+    const headers = {
       "accept": "application/x-protobuf",
-      "accept-language": "en,en-US",
-      "app-session-id": appSessionId || "7fe615d4-9943-40e4-a1e6-904541587fc6",
-      "app-session-time-elapsed": String(Math.floor(Math.random() * 1000000)),
-      "app-version": "1073801",
-      "cache-control": "no-cache",
+      "accept-language": "en,en-US,sw",
+      "app-session-id": appSessionId,
+      "app-session-time-elapsed": String(Math.floor(Date.now() / 1000)),
+      "app-version": "1073704",
       "content-type": "application/x-protobuf",
-      "funnel-session-id": funnelSessionId || "8bb7ca09a06839cf",
+      "funnel-session-id": funnelSessionId,
       "is-created-as-guest": "false",
-      "persistent-device-id": persistentDeviceId || "69b4b02d-b18f-4c66-b3d1-30ee61a29fe7",
+      "origin": "https://tinder.com",
+      "persistent-device-id": persistentDeviceId,
       "platform": "web",
-      "pragma": "no-cache",
       "priority": "u=1, i",
-      "tinder-version": "7.38.1",
+      "referer": "https://tinder.com/",
+      "sec-ch-ua": '"Google Chrome";v="153", "Not_A Brand";v="8", "Chromium";v="153"',
+      "sec-ch-ua-mobile": "?0",
+      "sec-ch-ua-platform": '"Windows"',
+      "sec-fetch-dest": "empty",
+      "sec-fetch-mode": "cors",
+      "sec-fetch-site": "cross-site",
+      "tinder-version": "7.37.4",
+      "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/153.0.0.0 Safari/537.36",
       "user-session-id": "null",
       "user-session-time-elapsed": "null",
       "x-supported-image-formats": "webp,jpeg",
-      "origin": "https://tinder.com",
-      "referer": "https://tinder.com/",
     };
 
-    console.log("📤 Sending to Tinder v3 Auth API...");
+    console.log("📤 Sending to Tinder v3...");
 
     const response = await fetch(TINDER_AUTH_URL, {
       method: "POST",
@@ -128,93 +208,82 @@ export async function POST(request: NextRequest) {
       body: payload,
     });
 
-    console.log("Response status:", response.status);
-    console.log("Response statusText:", response.statusText);
+    console.log("Response:", response.status, response.statusText);
+
+    const responseHeaders: Record<string, string> = {};
+    response.headers.forEach((v, k) => responseHeaders[k] = v);
 
     const contentType = response.headers.get("content-type") || "";
-    let responseBody: any = null;
+    let responseBody: any;
+    let parsedResponse = null;
+    const responseClone = response.clone();
 
-    if (contentType.includes("protobuf")) {
-      const buffer = await response.arrayBuffer();
-      const bytes = new Uint8Array(buffer);
-      const hex = Array.from(bytes).map(b => b.toString(16).padStart(2, '0')).join('');
+    try {
+      if (contentType.includes("protobuf")) {
+        const buffer = await response.arrayBuffer();
+        const bytes = new Uint8Array(buffer);
+        parsedResponse = parseProtobuf(bytes);
 
-      // Try to extract any readable strings
-      const text = new TextDecoder('utf-8', { fatal: false }).decode(bytes);
-
-      responseBody = {
-        type: "protobuf",
-        hex: hex,
-        base64: Buffer.from(bytes).toString('base64'),
-        length: bytes.length,
-        text: text.substring(0, 200)
-      };
-
-      console.log("Response (protobuf hex):", hex.substring(0, 100) + "...");
-      console.log("Response (text):", text.substring(0, 100) + "...");
-    } else {
-      responseBody = await response.text();
-      console.log("Response body (text):", responseBody);
+        responseBody = {
+          type: "protobuf",
+          hex: Array.from(bytes).map(b => b.toString(16).padStart(2, '0')).join(''),
+          length: bytes.length,
+          parsed: parsedResponse
+        };
+      } else {
+        responseBody = await response.text();
+      }
+    } catch (e) {
+      try {
+        responseBody = await responseClone.text();
+      } catch (err) {
+        responseBody = { error: "Failed to parse" };
+      }
     }
 
-    // Determine success
     const success = response.status === 200;
+    const auth_token = parsedResponse?.auth_token;
 
     if (!success) {
-      console.error("❌ Phone OTP verification failed");
-      console.error("Response:", responseBody);
+      console.error("❌ Verification failed:", response.status);
 
-      let errorMessage = "Failed to verify phone OTP";
-      if (response.status === 401) {
-        errorMessage = "Unauthorized: Invalid OTP or session";
-      } else if (response.status === 403) {
-        errorMessage = "Forbidden: Verification failed";
-      } else if (response.status === 429) {
-        errorMessage = "Too many attempts: Wait before trying again";
-      } else if (response.status === 404) {
-        errorMessage = "Endpoint not found - API may have changed";
-      } else if (response.status === 500) {
-        errorMessage = "Tinder server error";
-      }
+      let errorMessage = "Phone OTP verification failed";
+      if (response.status === 401) errorMessage = "Invalid OTP";
+      else if (response.status === 403) errorMessage = "Verification blocked";
+      else if (response.status === 429) errorMessage = "Too many attempts";
 
-      return NextResponse.json(
-        {
-          success: false,
-          status: response.status,
-          statusText: response.statusText,
-          error: errorMessage,
-          details: responseBody,
-        },
-        { status: response.status }
-      );
+      return NextResponse.json({
+        success: false,
+        status: response.status,
+        error: errorMessage,
+        details: responseBody,
+        headers: responseHeaders
+      }, { status: 200 });
     }
 
-    console.log("✅ Phone OTP verified successfully");
-    console.log("=== END PHONE OTP VERIFY ===\n");
+    console.log("✅ Phone verified!");
+    if (auth_token) console.log("✅ Auth token received:", auth_token.substring(0, 30) + "...");
+    console.log("=== END ===\n");
 
-    return NextResponse.json(
-      {
-        success: true,
-        status: 200,
-        statusText: response.statusText,
-        phone_number: phone,
-        otp_validated: true,
-        message: `✅ Phone ${phone} verified!`,
-        // Return raw response for debugging
-        raw_response: responseBody,
-      },
-      { status: 200 }
-    );
+    return NextResponse.json({
+      success: true,
+      status: 200,
+      phone_number: phone,
+      otp_validated: true,
+      auth_token: auth_token,
+      api_token: auth_token, // Alias
+      message: `✅ Phone ${phone} verified! Authenticated!`,
+      raw_response: responseBody,
+      all_tokens: parsedResponse?.tokens || []
+    }, { status: 200 });
 
   } catch (error) {
-    console.error("❌ Phone OTP verify error:", error);
-    return NextResponse.json(
-      {
-        success: false,
-        error: "Internal server error",
-        details: error instanceof Error ? error.message : "Unknown error"
-      },
-      { status: 500 }
-    );
+    console.error("❌ Error:", error);
+    return NextResponse.json({
+      success: false,
+      error: "Internal error",
+      details: error instanceof Error ? error.message : "Unknown",
+      stack: error instanceof Error ? error.stack : undefined
+    }, { status: 500 });
   }
 }

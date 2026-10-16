@@ -145,7 +145,7 @@ export default function TestOTPCompletePage() {
         payload.funnelSessionId = sessionIds.funnelSessionId;
       }
 
-      const response = await fetch("/api/tinder/real/request-phone-otp", {
+      const response = await fetch("/api/tinder/real/send-phone-otp", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
@@ -155,17 +155,11 @@ export default function TestOTPCompletePage() {
       console.log("📱 Phone OTP response:", data);
       setResult(data);
 
-      if (data.hasCaptcha) {
-        console.warn("🚨 CAPTCHA CHALLENGE DETECTED!");
-        setCaptchaJWT(data.captchaJWT);
-        setCaptchaPublicKey(data.captchaPublicKey);
-        setStep("captcha");
-        setError("");
-      } else if (data.success) {
+      if (data.success) {
         console.log("✅ Phone OTP sent successfully!");
         setStep("phone-otp");
       } else {
-        setError(`Failed: ${data.message || "Unknown error"}`);
+        setError(`Failed: ${data.error || data.details || "Unknown error"}`);
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : "Error requesting phone OTP");
@@ -268,7 +262,7 @@ export default function TestOTPCompletePage() {
       console.log("✅ Phone OTP verified:", data);
       setResult(data);
 
-      if (data.success && data.otp_validated) {
+      if (data.success && (data.otp_validated || data.auth_token)) {
         console.log("🎉 PHONE VERIFICATION SUCCESSFUL!");
         setStep("success");
         alert(`🎉 SUCCESS!\n\nEmail: ${email}\nPhone: ${phone}\nAuthenticated! ✅`);
@@ -307,10 +301,9 @@ export default function TestOTPCompletePage() {
             ).map((s) => (
               <div
                 key={s.key}
-                className={`flex-1 py-2 px-2 rounded text-center text-sm font-semibold transition-all ${
-                  (
-                    ["email", "email-otp", "captcha", "phone-otp", "success"] as const
-                  ).indexOf(step) >=
+                className={`flex-1 py-2 px-2 rounded text-center text-sm font-semibold transition-all ${(
+                  ["email", "email-otp", "captcha", "phone-otp", "success"] as const
+                ).indexOf(step) >=
                   (
                     [
                       "email",
@@ -320,9 +313,9 @@ export default function TestOTPCompletePage() {
                       "success",
                     ] as const
                   ).indexOf(s.key)
-                    ? "bg-green-500 text-white"
-                    : "bg-gray-200 text-gray-700"
-                }`}
+                  ? "bg-green-500 text-white"
+                  : "bg-gray-200 text-gray-700"
+                  }`}
               >
                 {s.label}
               </div>
