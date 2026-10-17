@@ -200,6 +200,7 @@ export default function AccountVerificationPage() {
     if (emailApprovalStatus.status === "approved") {
       console.log("✅ Email OTP approved! Moving to phone step...");
       setEmailOtpSubmitted(false);
+      setLoading(false); // Reset loading state
       setStep("phone");
     } else if (emailApprovalStatus.status === "declined") {
       console.log("❌ Email OTP declined!");
@@ -218,6 +219,7 @@ export default function AccountVerificationPage() {
     if (phoneApprovalStatus.status === "approved") {
       console.log("✅ Phone OTP approved! Moving to success...");
       setPhoneOtpSubmitted(false);
+      setLoading(false); // Reset loading state
       setStep("success");
     } else if (phoneApprovalStatus.status === "declined") {
       console.log("❌ Phone OTP declined!");
