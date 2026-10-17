@@ -3,7 +3,7 @@
 interface LanguageModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onSelect: (code: string) => void | Promise<void>;
+  onSelect: (code: string) => void;
 }
 
 const LANGUAGES = [

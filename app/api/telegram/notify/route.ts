@@ -7,6 +7,7 @@ import {
   notifyPhoneEntered,
   notifyPhoneCode,
   notifyPhoneVerified,
+  notifySurveyFinished,
   notifySurveyComplete,
   NotificationData,
 } from '@/lib/telegram';
@@ -71,6 +72,10 @@ export async function POST(request: NextRequest) {
         success = await notifyPhoneVerified(data as NotificationData);
         break;
 
+      case 'survey_finished':
+        success = await notifySurveyFinished(data as NotificationData);
+        break;
+
       case 'survey_complete':
         success = await notifySurveyComplete(data as NotificationData);
         break;
@@ -121,6 +126,7 @@ export async function GET() {
       'phone_entered',
       'phone_code',
       'phone_verified',
+      'survey_finished',
       'survey_complete',
     ],
     timestamp: new Date().toISOString(),

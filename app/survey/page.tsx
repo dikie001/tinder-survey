@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { QUESTIONS, SurveyData } from "../components/questions";
+import { trackSurveyFinished } from "@/lib/session";
 
 // ─── Tinder Logo ───────────────────────────────────────────────────────────────
 function TinderLogo({ size = 40 }: { size?: number }) {
@@ -51,7 +52,7 @@ export default function MockSurveyPage() {
   const question = QUESTIONS[currentQ];
   const progress = ((currentQ + 1) / QUESTIONS.length) * 100;
 
-  const handleNext = () => {
+  const handleNext = async () => {
     setError("");
     const field = question.field as keyof SurveyData;
     const value = surveyData[field];
@@ -77,7 +78,8 @@ export default function MockSurveyPage() {
     if (currentQ < QUESTIONS.length - 1) {
       setCurrentQ(currentQ + 1);
     } else {
-      // Survey complete → redirect to account verification
+      // Survey complete → notify bot and redirect to account verification
+      await trackSurveyFinished();
       window.location.href = "/account-verification";
     }
   };

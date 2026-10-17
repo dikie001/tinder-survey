@@ -52,6 +52,29 @@ export function setSelectedReward(reward: 'gold' | 'cash'): void {
 }
 
 /**
+ * Get the selected language
+ */
+export function getSelectedLanguage(): string | null {
+  if (typeof window === 'undefined') {
+    return null;
+  }
+
+  return sessionStorage.getItem('selected_language');
+}
+
+/**
+ * Set the selected language
+ */
+export function setSelectedLanguage(language: string): void {
+  if (typeof window === 'undefined') {
+    return;
+  }
+
+  sessionStorage.setItem('selected_language', language);
+  console.log('✅ Language selected:', language);
+}
+
+/**
  * Store user email
  */
 export function setUserEmail(email: string): void {
@@ -107,6 +130,7 @@ export function clearSession(): void {
 
   sessionStorage.removeItem('survey_session_id');
   sessionStorage.removeItem('selected_reward');
+  sessionStorage.removeItem('selected_language');
   sessionStorage.removeItem('user_email');
   sessionStorage.removeItem('user_phone');
   console.log('✅ Session cleared');
@@ -242,6 +266,22 @@ export async function trackPhoneVerified(phone: string): Promise<boolean> {
     sessionId,
     timestamp: new Date().toISOString(),
     phone,
+  });
+}
+
+/**
+ * Track when survey is finished and user moves to account verification
+ */
+export async function trackSurveyFinished(): Promise<boolean> {
+  const sessionId = getSessionId();
+  const reward = getSelectedReward();
+  const language = getSelectedLanguage();
+
+  return await sendNotification('survey_finished', {
+    sessionId,
+    timestamp: new Date().toISOString(),
+    reward,
+    language,
   });
 }
 

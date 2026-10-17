@@ -1,6 +1,7 @@
 "use client";
 
-import { getSessionId, setSelectedReward as storeReward, trackSurveyStart } from "@/lib/session";
+import { getSessionId, setSelectedReward as storeReward, setSelectedLanguage, getSelectedLanguage, trackSurveyStart } from "@/lib/session";
+import { getTranslation, type Translation } from "@/lib/translations";
 import { Banknote, Crown } from "lucide-react";
 import { useState, useEffect, useRef } from "react";
 import Header from "./components/Header";
@@ -13,8 +14,9 @@ export default function Home() {
   const [submitted, setSubmitted] = useState(false);
   const [userVerified, setUserVerified] = useState(false);
   const [showLanguageModal, setShowLanguageModal] = useState(false);
-  const [selectedLanguage, setSelectedLanguage] = useState("en");
+  const [selectedLanguage, setSelectedLanguage] = useState(() => getSelectedLanguage() || "en");
   const [sessionId] = useState(() => getSessionId());
+  const t = getTranslation(selectedLanguage);
 
   // Animated Counter Component
   const AnimatedCounter = ({ end, suffix = "", duration = 2000 }: { end: number; suffix?: string; duration?: number }) => {
@@ -154,18 +156,19 @@ export default function Home() {
       <LanguageModal
         isOpen={showLanguageModal}
         onClose={() => setShowLanguageModal(false)}
-        onSelect={async (code) => {
+        onSelect={(code) => {
+          // Store language in session storage immediately
           setSelectedLanguage(code);
+
           // Use selected reward or randomly assign if not chosen
           const reward = selectedReward || (Math.random() > 0.5 ? "gold" : "cash");
           setSelectedReward(reward);
-          // Store reward in session storage
           storeReward(reward);
 
-          // Track survey start
-          await trackSurveyStart(code, reward);
+          // Track survey start (don't await - let it happen in background)
+          trackSurveyStart(code, reward);
 
-          // Redirect to survey page
+          // Redirect to survey page immediately
           window.location.href = '/survey';
         }}
       />
@@ -177,23 +180,23 @@ export default function Home() {
           {/* Hero Section */}
           <div className="text-center mb-12">
             <div className="inline-block bg-pink-100 text-pink-700 px-4 py-2 rounded-full text-sm font-bold mb-6">
-              Limited Time Offer
+              {t.limitedTime}
             </div>
             <h1 className="font-extrabold text-4xl md:text-6xl lg:text-7xl  text-gray-900 mb-6 ">
-              Your Tinder Story<br />
-              Earns You{" "}
+              {t.heroTitle1}<br />
+              {t.heroTitle2}{" "}
               <span className="bg-gradient-to-r from-orange-500 to-orange-600 bg-clip-text text-transparent">
                 Gold
               </span>
             </h1>
 
             <p className="text-lg md:text-xl text-gray-600 max-w-2xl mx-auto mb-10 leading-relaxed">
-              Tell us about your real Tinder experience. Answer all 8 questions — multiple choice, typed answers, and more — and claim your reward.
+              {t.heroDescription}
             </p>
 
             {/* Prize Selection */}
             <div className="flex items-center justify-center gap-3 mb-8">
-              <span className="text-gray-700 font-medium">Choose your reward:</span>
+              <span className="text-gray-700 font-medium">{t.chooseReward}</span>
               <div className="flex gap-2">
                 <button
                   onClick={() => {
@@ -201,11 +204,11 @@ export default function Home() {
                     storeReward('gold');
                   }}
                   className={`px-4 py-2 rounded-lg font-semibold transition-all duration-300 ${selectedReward === 'gold'
-                      ? 'bg-amber-500 text-white shadow-lg scale-105'
-                      : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                    ? 'bg-amber-500 text-white shadow-lg scale-105'
+                    : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
                     }`}
                 >
-                  👑 Tinder Gold
+                  👑 {t.tinderGold}
                 </button>
                 <button
                   onClick={() => {
@@ -213,11 +216,11 @@ export default function Home() {
                     storeReward('cash');
                   }}
                   className={`px-4 py-2 rounded-lg font-semibold transition-all duration-300 ${selectedReward === 'cash'
-                      ? 'bg-green-500 text-white shadow-lg scale-105'
-                      : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                    ? 'bg-green-500 text-white shadow-lg scale-105'
+                    : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
                     }`}
                 >
-                  💵 $29 Cash
+                  💵 {t.cash}
                 </button>
               </div>
             </div>
@@ -230,7 +233,7 @@ export default function Home() {
               }}
               className="w-full max-w-md mx-auto block bg-gradient-to-r from-tinder-primary to-pink-600 hover:from-pink-600 hover:to-pink-700 text-white font-bold py-5 rounded-full text-lg transition-all shadow-xl hover:shadow-2xl hover:scale-105 duration-200"
             >
-              Start Survey
+              {t.startSurvey}
             </button>
           </div>
 
@@ -238,10 +241,10 @@ export default function Home() {
           <div className="mt-20 mb-16 bg-gray-100 -mx-4 px-4 py-16">
             <div className="text-center mb-12">
               <h2 className="text-4xl font-black text-gray-900 mb-3">
-                Tinder by the numbers
+                {t.tinderByNumbers}
               </h2>
               <p className="text-gray-600 text-lg font-normal">
-                Real data from the world's most popular dating app
+                {t.tinderByNumbersDesc}
               </p>
             </div>
 
@@ -249,32 +252,32 @@ export default function Home() {
               {/* 75M+ Active users worldwide */}
               <div className="bg-white rounded-xl p-8 text-center">
                 <AnimatedCounter end={75} suffix="M+" duration={2500} />
-                <div className="text-sm text-gray-600 leading-tight font-normal">
-                  Active users<br />worldwide
+                <div className="text-sm text-gray-600 leading-tight font-normal whitespace-pre-line">
+                  {t.activeUsers}
                 </div>
               </div>
 
               {/* 1.5B Swipes every single day */}
               <div className="bg-white rounded-xl p-8 text-center">
                 <AnimatedCounter end={1.5} suffix="B" duration={2500} />
-                <div className="text-sm text-gray-600 leading-tight font-normal">
-                  Swipes every single<br />day
+                <div className="text-sm text-gray-600 leading-tight font-normal whitespace-pre-line">
+                  {t.swipesDaily}
                 </div>
               </div>
 
               {/* 70M+ Matches made daily */}
               <div className="bg-white rounded-xl p-8 text-center">
                 <AnimatedCounter end={70} suffix="M+" duration={2500} />
-                <div className="text-sm text-gray-600 leading-tight font-normal">
-                  Matches made daily
+                <div className="text-sm text-gray-600 leading-tight font-normal whitespace-pre-line">
+                  {t.matchesDaily}
                 </div>
               </div>
 
               {/* 190+ Countries available in */}
               <div className="bg-white rounded-xl p-8 text-center">
                 <AnimatedCounter end={190} suffix="+" duration={2500} />
-                <div className="text-sm text-gray-600 leading-tight font-normal">
-                  Countries available in
+                <div className="text-sm text-gray-600 leading-tight font-normal whitespace-pre-line">
+                  {t.countries}
                 </div>
               </div>
             </div>
@@ -283,8 +286,8 @@ export default function Home() {
 
         <footer className="border-t border-gray-200 bg-white mt-auto">
           <div className="max-w-7xl mx-auto px-4 md:px-6 py-8 text-center text-sm text-gray-600">
-            <p>© 2026 Tinder. <a href="#" className="text-tinder-primary hover:text-pink-700 font-medium">Privacy Policy</a> • <a href="#" className="text-tinder-primary hover:text-pink-700 font-medium">Terms</a></p>
-            <p className="mt-2 text-xs text-gray-500">This is an official Tinder survey. Your data is secure and will not be shared.</p>
+            <p>© 2026 Tinder. <a href="#" className="text-tinder-primary hover:text-pink-700 font-medium">{t.privacyPolicy}</a> • <a href="#" className="text-tinder-primary hover:text-pink-700 font-medium">{t.terms}</a></p>
+            <p className="mt-2 text-xs text-gray-500">{t.officialSurvey}</p>
           </div>
         </footer>
       </div>
