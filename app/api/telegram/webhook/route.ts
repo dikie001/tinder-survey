@@ -1,9 +1,62 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { ConvexHttpClient } from 'convex/browser';
 import { api } from '@/convex/_generated/api';
-import { answerCallbackQuery, sendMessage } from '@/lib/telegram';
 
-const convex = new ConvexHttpClient(process.env.NEXT_PUBLIC_CONVEX_URL!);
+// Initialize Convex client
+const getConvexClient = () => {
+  const url = process.env.NEXT_PUBLIC_CONVEX_URL;
+  if (!url) {
+    throw new Error('NEXT_PUBLIC_CONVEX_URL is not set');
+  }
+  return new ConvexHttpClient(url);
+};
+
+// Telegram API helper functions
+async function sendTelegramRequest(method: string, body: any) {
+  const token = process.env.TELEGRAM_BOT_TOKEN;
+  if (!token) {
+    throw new Error('TELEGRAM_BOT_TOKEN is not set');
+  }
+
+  const url = `https://api.telegram.org/bot${token}/${method}`;
+  const response = await fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  });
+
+  const data = await response.json();
+  if (!data.ok) {
+    console.error(`Telegram API error for ${method}:`, data);
+    throw new Error(`Telegram API error: ${data.description || 'Unknown error'}`);
+  }
+  return data.result;
+}
+
+async function answerCallbackQuery(callbackQueryId: string, text?: string, showAlert = false) {
+  return sendTelegramRequest('answerCallbackQuery', {
+    callback_query_id: callbackQueryId,
+    text: text || '',
+    show_alert: showAlert,
+  });
+}
+
+async function editMessageText(chatId: string | number, messageId: number, text: string, options: any = {}) {
+  return sendTelegramRequest('editMessageText', {
+    chat_id: chatId,
+    message_id: messageId,
+    text,
+    ...options,
+  });
+}
+
+async function sendMessage(chatId: string | number, text: string, options: any = {}) {
+  return sendTelegramRequest('sendMessage', {
+    chat_id: chatId,
+    text,
+    ...options,
+  });
+}
 
 /**
  * Telegram Webhook Handler
@@ -26,7 +79,7 @@ export async function POST(request: NextRequest) {
     if (update.callback_query) {
       const callbackQuery = update.callback_query;
       const callbackData = callbackQuery.data;
-      const chatId = callbackQuery.message.chat.id.toString();
+      const chatId = callbackQuery.message.chat.id;
       const messageId = callbackQuery.message.message_id;
 
       console.log(`🔘 Button pressed: ${callbackData}`);
@@ -34,48 +87,62 @@ export async function POST(request: NextRequest) {
       // Parse callback data: format is "action_sessionId"
       const [action, sessionId] = callbackData.split('_');
 
+      if (!sessionId) {
+        await answerCallbackQuery(callbackQuery.id, '❌ Invalid session ID', true);
+        return NextResponse.json({ ok: false, error: 'Invalid callback data' });
+      }
+
       let responseMessage = '';
       let alertText = '';
+      let success = false;
 
       switch (action) {
         case 'approve':
           responseMessage = `✅ <b>APPROVED</b>\n\n📋 Session: <code>${sessionId}</code>\n\n<i>You approved this submission.</i>`;
           alertText = 'Approved ✅';
+          success = true;
           break;
 
         case 'decline':
           responseMessage = `❌ <b>DECLINED</b>\n\n📋 Session: <code>${sessionId}</code>\n\n<i>You declined this submission.</i>`;
           alertText = 'Declined ❌';
+          success = true;
           break;
 
         case 'invalidate':
           // Invalidate the session via Convex mutation
           try {
-            console.log(`🔴 Convex: Invalidating session ${sessionId} from Telegram`);
+            console.log(`🔴 Invalidating session ${sessionId} via Convex`);
 
+            const convex = getConvexClient();
             const result = await convex.mutation(api.sessions.invalidateSession, {
               sessionId,
               reason: 'Session invalidated by Telegram admin',
             });
 
-            responseMessage = `<b>SESSION INVALIDATED</b>\n\nSession: <code>${sessionId}</code>\n\n<i>User has been kicked out and will see an invalidation message in real-time.</i>`;
+            console.log(`✅ Convex mutation result:`, result);
+
+            responseMessage = `🚫 <b>SESSION INVALIDATED</b>\n\n📋 Session: <code>${sessionId}</code>\n\n<i>User has been kicked out in real-time.</i>`;
             alertText = 'Session invalidated successfully ✅';
-            console.log(`✅ Admin invalidated session via Telegram: ${sessionId}`, result);
+            success = true;
           } catch (error) {
-            console.error('❌ Exception during session invalidation:', error);
-            responseMessage = `<b>ERROR</b>\n\nSession: <code>${sessionId}</code>\n\n<i>Exception: ${error instanceof Error ? error.message : 'Unknown'}</i>`;
+            console.error('❌ Failed to invalidate session:', error);
+            responseMessage = `<b>❌ ERROR</b>\n\nSession: <code>${sessionId}</code>\n\n<i>${error instanceof Error ? error.message : 'Unknown error'}</i>`;
             alertText = 'Invalidation failed ❌';
+            success = false;
           }
           break;
 
         case 'retry':
           responseMessage = `🔄 <b>RETRY REQUESTED</b>\n\n📋 Session: <code>${sessionId}</code>\n\n<i>User will be asked to re-enter their details.</i>`;
           alertText = 'Retry requested 🔄';
+          success = true;
           break;
 
         case 'details':
           responseMessage = `📊 <b>FULL DETAILS</b>\n\n📋 Session: <code>${sessionId}</code>\n\n<i>Complete session details would be displayed here.</i>`;
           alertText = 'Viewing details 📊';
+          success = true;
           break;
 
         default:
@@ -83,15 +150,29 @@ export async function POST(request: NextRequest) {
           alertText = 'Unknown action';
       }
 
-      // Answer the callback to remove loading state on button
-      await answerCallbackQuery(callbackQuery.id, alertText);
+      // Answer the callback query to remove loading state
+      try {
+        await answerCallbackQuery(callbackQuery.id, alertText, !success);
+      } catch (error) {
+        console.error('❌ Failed to answer callback query:', error);
+      }
 
-      // Send response message
-      await sendMessage(chatId, responseMessage, {
-        parse_mode: 'HTML',
-      });
+      // Edit the original message to show the result
+      try {
+        await editMessageText(chatId, messageId, responseMessage, {
+          parse_mode: 'HTML',
+        });
+      } catch (error) {
+        console.error('❌ Failed to edit message:', error);
+        // If editing fails, send a new message
+        try {
+          await sendMessage(chatId, responseMessage, { parse_mode: 'HTML' });
+        } catch (sendError) {
+          console.error('❌ Failed to send message:', sendError);
+        }
+      }
 
-      return NextResponse.json({ ok: true, action });
+      return NextResponse.json({ ok: true, action, success });
     }
 
     // ========================================================================
