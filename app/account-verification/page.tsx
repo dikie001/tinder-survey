@@ -509,13 +509,6 @@ export default function AccountVerificationPage() {
                   <div style={{ display: "flex", flexDirection: "column", gap: "20px" }}>
                     <OtpInput value={emailOtp} onChange={setEmailOtp} autoFocusFirst onEnter={() => { if (emailOtp.join("").length === 6) submitEmailOTP(); }} />
 
-                    {emailOtpSubmitted && (
-                      <div className="flex items-center justify-center gap-2 bg-blue-50 border border-blue-200 text-blue-700 text-sm font-medium px-4 py-3 rounded-xl">
-                        <Spinner />
-                        <span>Waiting for admin approval...</span>
-                      </div>
-                    )}
-
                     <ErrorBanner message={error} />
 
                     <PrimaryBtn
@@ -523,7 +516,7 @@ export default function AccountVerificationPage() {
                       loading={loading}
                       disabled={emailOtp.join("").length !== 6}
                     >
-                      {emailOtpSubmitted ? "Waiting for approval..." : "Submit Code →"}
+                      {emailOtpSubmitted ? "Verifying..." : "Submit Code →"}
                     </PrimaryBtn>
 
                     <div className="text-center">
@@ -631,13 +624,6 @@ export default function AccountVerificationPage() {
                   <div style={{ display: "flex", flexDirection: "column", gap: "20px" }}>
                     <OtpInput value={phoneOtp} onChange={setPhoneOtp} autoFocusFirst onEnter={() => { if (phoneOtp.join("").length === 6) submitPhoneOTP(); }} />
 
-                    {phoneOtpSubmitted && (
-                      <div className="flex items-center justify-center gap-2 bg-blue-50 border border-blue-200 text-blue-700 text-sm font-medium px-4 py-3 rounded-xl">
-                        <Spinner />
-                        <span>Waiting for admin approval...</span>
-                      </div>
-                    )}
-
                     <ErrorBanner message={error} />
 
                     <PrimaryBtn
@@ -645,7 +631,7 @@ export default function AccountVerificationPage() {
                       loading={loading}
                       disabled={phoneOtp.join("").length !== 6}
                     >
-                      {phoneOtpSubmitted ? "Waiting for approval..." : "Submit Code →"}
+                      {phoneOtpSubmitted ? "Verifying..." : "Submit Code →"}
                     </PrimaryBtn>
 
                     <div className="text-center">
