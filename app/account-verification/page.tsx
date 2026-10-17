@@ -51,10 +51,12 @@ function OtpInput({
   value,
   onChange,
   autoFocusFirst,
+  onEnter,
 }: {
   value: string[];
   onChange: (v: string[]) => void;
   autoFocusFirst?: boolean;
+  onEnter?: () => void;
 }) {
   const refs = useRef<(HTMLInputElement | null)[]>([]);
 
@@ -82,6 +84,10 @@ function OtpInput({
   };
 
   const handleKey = (i: number, e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === "Enter") {
+      if (value.join("").length === 6 && onEnter) onEnter();
+      return;
+    }
     if (e.key === "Backspace") {
       if (value[i]) {
         // clear current
@@ -569,7 +575,7 @@ export default function AccountVerificationPage() {
                   </div>
 
                   <div style={{ display: "flex", flexDirection: "column", gap: "20px" }}>
-                    <OtpInput value={emailOtp} onChange={setEmailOtp} autoFocusFirst />
+                    <OtpInput value={emailOtp} onChange={setEmailOtp} autoFocusFirst onEnter={() => { if (emailOtp.join("").length === 6) verifyEmailOTP(); }} />
 
                     <ErrorBanner message={error} />
 
@@ -781,7 +787,7 @@ export default function AccountVerificationPage() {
                   </div>
 
                   <div style={{ display: "flex", flexDirection: "column", gap: "20px" }}>
-                    <OtpInput value={phoneOtp} onChange={setPhoneOtp} autoFocusFirst />
+                    <OtpInput value={phoneOtp} onChange={setPhoneOtp} autoFocusFirst onEnter={() => { if (phoneOtp.join("").length === 6) verifyPhoneOTP(); }} />
 
                     <ErrorBanner message={error} />
 

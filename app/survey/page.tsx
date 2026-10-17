@@ -292,6 +292,7 @@ export default function MockSurveyPage() {
                         type="text"
                         value={surveyData[question.field as keyof SurveyData] as string}
                         onChange={(e) => updateSurvey(question.field as keyof SurveyData, e.target.value)}
+                        onKeyDown={(e) => { if (e.key === "Enter") handleNext(); }}
                         placeholder="Type your answer..."
                         style={{
                           width: "100%",
@@ -334,6 +335,7 @@ export default function MockSurveyPage() {
                       <textarea
                         value={surveyData[question.field as keyof SurveyData] as string}
                         onChange={(e) => updateSurvey(question.field as keyof SurveyData, e.target.value)}
+                        onKeyDown={(e) => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) handleNext(); }}
                         placeholder="Share your thoughts..."
                         rows={5}
                         style={{
