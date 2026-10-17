@@ -31,15 +31,14 @@ export default function Home() {
     // Clear session data
     clearSession();
 
-    // Show toast
-    setToastMessage("Your session has been invalidated by the administrator.");
+    // Show toast notification
+    setToastMessage("Your session has been invalidated by the administrator. Redirecting to home page...");
     setShowToast(true);
 
-    // Reset to landing page
-    setStep("landing");
-    setSelectedReward(null);
-    setSubmitted(false);
-    setUserVerified(false);
+    // Redirect to landing page after 2 seconds
+    setTimeout(() => {
+      window.location.href = "/";
+    }, 2000);
   };
 
   // Animated Counter Component
@@ -206,8 +205,10 @@ export default function Home() {
           // Track survey start (don't await - let it happen in background)
           trackSurveyStart(code, reward);
 
-          // Redirect to survey page immediately
-          window.location.href = '/survey';
+          // Small delay to ensure loader shows before redirect
+          setTimeout(() => {
+            window.location.href = '/survey';
+          }, 100);
         }}
       />
 
