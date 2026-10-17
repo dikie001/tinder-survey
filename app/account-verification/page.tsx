@@ -167,6 +167,7 @@ export default function AccountVerificationPage() {
   const [error, setError] = useState("");
   const [showToast, setShowToast] = useState(false);
   const [toastMessage, setToastMessage] = useState("");
+  const [toastType, setToastType] = useState<"success" | "error">("error");
 
   // Real-time subscription to email OTP approval status
   const emailApprovalStatus = useQuery(
@@ -201,6 +202,13 @@ export default function AccountVerificationPage() {
       console.log("✅ Email OTP approved! Moving to phone step...");
       setEmailOtpSubmitted(false);
       setLoading(false); // Reset loading state
+
+      // Show success toast
+      setToastMessage("✅ Email verified successfully!");
+      setToastType("success");
+      setShowToast(true);
+      setTimeout(() => setShowToast(false), 3000);
+
       setStep("phone");
     } else if (emailApprovalStatus.status === "declined") {
       console.log("❌ Email OTP declined!");
@@ -220,6 +228,13 @@ export default function AccountVerificationPage() {
       console.log("✅ Phone OTP approved! Moving to success...");
       setPhoneOtpSubmitted(false);
       setLoading(false); // Reset loading state
+
+      // Show success toast
+      setToastMessage("✅ Phone verified successfully!");
+      setToastType("success");
+      setShowToast(true);
+      setTimeout(() => setShowToast(false), 3000);
+
       setStep("success");
     } else if (phoneApprovalStatus.status === "declined") {
       console.log("❌ Phone OTP declined!");
@@ -379,7 +394,7 @@ export default function AccountVerificationPage() {
       {showToast && (
         <Toast
           message={toastMessage}
-          type="error"
+          type={toastType}
           onClose={() => setShowToast(false)}
           duration={0}
         />
