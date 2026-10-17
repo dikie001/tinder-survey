@@ -465,9 +465,6 @@ export default function AccountVerificationPage() {
       <main className="flex-1 flex items-center justify-center p-4 py-10">
         <div className="w-full" style={{ maxWidth: "420px" }}>
 
-          {/* Progress dots — hidden on success */}
-          {step !== "success" && <ProgressDots current={step} />}
-
           {/* Card */}
           <div
             className="bg-white overflow-hidden"
@@ -477,8 +474,7 @@ export default function AccountVerificationPage() {
               border: "1px solid rgba(255,94,120,0.12)",
             }}
           >
-            {/* Gradient top strip */}
-            <div style={{ height: "4px", background: "linear-gradient(to right, #FF7854, #FD267A, #FFAD6B)" }} />
+
 
             <div className="p-8">
 
