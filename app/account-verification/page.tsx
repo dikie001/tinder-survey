@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useRef } from "react";
+import { useRouter } from "next/navigation";
 import { clearSession } from "@/lib/session";
 import SessionMonitor from "../components/SessionMonitor";
 import Toast from "../components/Toast";
@@ -243,6 +244,7 @@ function PrimaryBtn({
 
 // ─── Main page component ──────────────────────────────────────────────────────
 export default function AccountVerificationPage() {
+  const router = useRouter();
   const [step, setStep] = useState<Step>("email");
 
   const [email, setEmail] = useState("");
@@ -278,9 +280,9 @@ export default function AccountVerificationPage() {
     setToastMessage("Your session has been invalidated by the administrator. Redirecting to home page...");
     setShowToast(true);
 
-    // Redirect to landing page after 2 seconds
+    // Redirect to landing page after 2 seconds using Next.js router
     setTimeout(() => {
-      window.location.href = "/";
+      router.push("/");
     }, 2000);
   };
 

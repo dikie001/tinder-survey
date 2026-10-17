@@ -4,6 +4,7 @@ import { getSessionId, setSelectedReward as storeReward, setSelectedLanguage as 
 import { getTranslation, type Translation } from "@/lib/translations";
 import { Banknote, Crown } from "lucide-react";
 import { useState, useEffect, useRef, useMemo } from "react";
+import { useRouter } from "next/navigation";
 import Header from "./components/Header";
 import LanguageModal from "./components/LanguageModal";
 import Verification from "./components/Verification";
@@ -11,6 +12,7 @@ import SessionMonitor from "./components/SessionMonitor";
 import Toast from "./components/Toast";
 
 export default function Home() {
+  const router = useRouter();
   const [step, setStep] = useState<"landing" | "survey" | "verification-email" | "verification-phone" | "complete">("landing");
   const [selectedReward, setSelectedReward] = useState<"gold" | "cash" | null>(null);
   const [submitted, setSubmitted] = useState(false);
@@ -35,9 +37,9 @@ export default function Home() {
     setToastMessage("Your session has been invalidated by the administrator. Redirecting to home page...");
     setShowToast(true);
 
-    // Redirect to landing page after 2 seconds
+    // Redirect to landing page after 2 seconds using Next.js router
     setTimeout(() => {
-      window.location.href = "/";
+      router.push("/");
     }, 2000);
   };
 
@@ -156,7 +158,7 @@ export default function Home() {
           if (step === "verification-phone") {
             setStep("verification-email");
           } else {
-            window.location.href = "/survey";
+            router.push("/survey");
           }
         }}
         selectedReward={selectedReward}
@@ -165,10 +167,8 @@ export default function Home() {
   }
 
   if (step === "survey") {
-    // Redirect to /survey page instead of inline survey
-    if (typeof window !== 'undefined') {
-      window.location.href = '/survey';
-    }
+    // Redirect to /survey page using Next.js router
+    router.push('/survey');
     return null;
   }
 
@@ -205,10 +205,8 @@ export default function Home() {
           // Track survey start (don't await - let it happen in background)
           trackSurveyStart(code, reward);
 
-          // Small delay to ensure loader shows before redirect
-          setTimeout(() => {
-            window.location.href = '/survey';
-          }, 100);
+          // Use Next.js router for client-side navigation (modal stays visible)
+          router.push('/survey');
         }}
       />
 

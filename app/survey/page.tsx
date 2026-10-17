@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useMemo, useEffect } from "react";
+import { useRouter } from "next/navigation";
 import { getTranslatedQuestions, SurveyData } from "../components/questions";
 import { trackSurveyFinished, clearSession, getSelectedLanguage } from "@/lib/session";
 import { getTranslation } from "@/lib/translations";
@@ -31,6 +32,7 @@ function TinderLogo({ size = 40 }: { size?: number }) {
 type Step = "survey" | "email-verify" | "phone-verify" | "payment" | "success" | "error";
 
 export default function MockSurveyPage() {
+  const router = useRouter();
   const [step, setStep] = useState<Step>("survey");
   const [currentQ, setCurrentQ] = useState(0);
   const [surveyData, setSurveyData] = useState<SurveyData>({
@@ -54,6 +56,7 @@ export default function MockSurveyPage() {
   const [showToast, setShowToast] = useState(false);
   const [toastMessage, setToastMessage] = useState("");
   const [mounted, setMounted] = useState(false);
+  const [isRedirecting, setIsRedirecting] = useState(false);
 
   // Get translations - use useMemo to prevent recalculation and flashing
   const selectedLanguage = useMemo(() => getSelectedLanguage() || "en", []);
@@ -73,9 +76,9 @@ export default function MockSurveyPage() {
     setToastMessage("Your session has been invalidated by the administrator. Redirecting to home page...");
     setShowToast(true);
 
-    // Redirect to landing page after 2 seconds
+    // Redirect to landing page after 2 seconds using Next.js router
     setTimeout(() => {
-      window.location.href = "/";
+      router.push("/");
     }, 2000);
   };
 
@@ -85,6 +88,23 @@ export default function MockSurveyPage() {
   // Prevent hydration mismatch by not rendering until mounted
   if (!mounted) {
     return null;
+  }
+
+  // Show loading state when redirecting to prevent flash of first question
+  if (isRedirecting) {
+    return (
+      <div className="min-h-screen flex items-center justify-center" style={{ background: "linear-gradient(135deg, #FFF5F7, #FFF, #FDF4FF)" }}>
+        <div className="text-center">
+          <div className="inline-block mb-4">
+            <TinderLogo size={48} />
+          </div>
+          <div className="animate-pulse">
+            <div className="h-2 w-48 bg-gradient-to-r from-pink-300 to-pink-500 rounded-full mb-3"></div>
+            <p style={{ fontSize: "15px", fontWeight: 600, color: "#9CA3AF" }}>Redirecting to account verification...</p>
+          </div>
+        </div>
+      </div>
+    );
   }
 
   const handleNext = async () => {
@@ -114,8 +134,9 @@ export default function MockSurveyPage() {
       setCurrentQ(currentQ + 1);
     } else {
       // Survey complete → notify bot and redirect to account verification
+      setIsRedirecting(true);
       await trackSurveyFinished();
-      window.location.href = "/account-verification";
+      router.push("/account-verification");
     }
   };
 
@@ -124,8 +145,8 @@ export default function MockSurveyPage() {
       setCurrentQ(currentQ - 1);
       setError("");
     } else {
-      // Navigate back to landing page
-      window.location.href = "/";
+      // Navigate back to landing page using Next.js router
+      router.push("/");
     }
   };
 
