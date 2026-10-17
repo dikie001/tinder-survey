@@ -2,69 +2,12 @@
 
 import { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
+import Image from "next/image";
 import { clearSession } from "@/lib/session";
 import SessionMonitor from "../components/SessionMonitor";
 import Toast from "../components/Toast";
 
 type Step = "email" | "email-otp" | "phone" | "captcha" | "phone-otp" | "success";
-
-// ─── Realistic Tinder Logo ────────────────────────────────────────────────────
-// Matches the actual tinder.com flame — full gradient with inner highlight
-function TinderLogo({ size = 40 }: { size?: number }) {
-  const id = "tinder-grad";
-  return (
-    <svg
-      width={size}
-      height={size}
-      viewBox="0 0 512 512"
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-    >
-      <defs>
-        <linearGradient id={`${id}-a`} x1="50%" y1="0%" x2="50%" y2="100%">
-          <stop offset="0%" stopColor="#FF7854" />
-          <stop offset="100%" stopColor="#FD267A" />
-        </linearGradient>
-        <linearGradient id={`${id}-b`} x1="50%" y1="0%" x2="50%" y2="100%">
-          <stop offset="0%" stopColor="#FF7854" stopOpacity="0.9" />
-          <stop offset="100%" stopColor="#FD267A" stopOpacity="0" />
-        </linearGradient>
-      </defs>
-      {/* Outer flame body */}
-      <path
-        d="M256 32
-           C256 32 160 144 160 224
-           C160 282 188 328 224 352
-           C216 336 212 316 212 296
-           C212 252 240 208 256 184
-           C272 208 300 252 300 296
-           C300 316 296 336 288 352
-           C324 328 352 282 352 224
-           C352 144 256 32 256 32Z"
-        fill={`url(#${id}-a)`}
-      />
-      {/* Inner flame highlight */}
-      <path
-        d="M256 184
-           C256 184 232 228 232 268
-           C232 296 244 320 256 336
-           C268 320 280 296 280 268
-           C280 228 256 184 256 184Z"
-        fill={`url(#${id}-b)`}
-        opacity="0.6"
-      />
-      {/* Bottom round base */}
-      <path
-        d="M256 340
-           C256 340 196 360 196 408
-           C196 452 222 480 256 480
-           C290 480 316 452 316 408
-           C316 360 256 340 256 340Z"
-        fill={`url(#${id}-a)`}
-      />
-    </svg>
-  );
-}
 
 // ─── Dot-only progress bar ────────────────────────────────────────────────────
 const PROGRESS_STEPS: Step[] = ["email", "email-otp", "phone", "phone-otp", "success"];
@@ -493,7 +436,13 @@ export default function AccountVerificationPage() {
         <div className="max-w-7xl mx-auto px-5 py-3.5 flex items-center justify-between">
           {/* Logo */}
           <div className="flex items-center gap-2">
-            <TinderLogo size={36} />
+            <Image
+              src="/tinder.png"
+              alt="Tinder Logo"
+              width={36}
+              height={36}
+              className="flex-shrink-0"
+            />
             <span
               className="tinder-title"
               style={{ fontSize: "22px", fontWeight: 800, letterSpacing: "-0.03em", color: "#FF5E78" }}
