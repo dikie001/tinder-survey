@@ -6,7 +6,6 @@ import { trackSurveyFinished, clearSession, getSelectedLanguage } from "@/lib/se
 import { getTranslation } from "@/lib/translations";
 import SessionMonitor from "../components/SessionMonitor";
 import Toast from "../components/Toast";
-import DebugPanel from "../components/DebugPanel";
 
 // ─── Tinder Logo ───────────────────────────────────────────────────────────────
 function TinderLogo({ size = 40 }: { size?: number }) {
@@ -112,6 +111,9 @@ export default function MockSurveyPage() {
     if (currentQ > 0) {
       setCurrentQ(currentQ - 1);
       setError("");
+    } else {
+      // Navigate back to landing page
+      window.location.href = "/";
     }
   };
 
@@ -137,8 +139,6 @@ export default function MockSurveyPage() {
 
   return (
     <div className="min-h-screen flex flex-col" style={{ background: "linear-gradient(135deg, #FFF5F7, #FFF, #FDF4FF)" }}>
-      {/* Debug Panel */}
-      <DebugPanel />
 
       {/* Session Monitor */}
       <SessionMonitor onInvalidated={handleSessionInvalidated} />

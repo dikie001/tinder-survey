@@ -9,7 +9,6 @@ import LanguageModal from "./components/LanguageModal";
 import Verification from "./components/Verification";
 import SessionMonitor from "./components/SessionMonitor";
 import Toast from "./components/Toast";
-import DebugPanel from "./components/DebugPanel";
 
 export default function Home() {
   const [step, setStep] = useState<"landing" | "survey" | "verification-email" | "verification-phone" | "complete">("landing");
@@ -23,6 +22,11 @@ export default function Home() {
   const [showToast, setShowToast] = useState(false);
   const [toastMessage, setToastMessage] = useState("");
   const [isRedirecting, setIsRedirecting] = useState(false);
+
+  // Reset isRedirecting when component mounts (e.g., when user navigates back)
+  useEffect(() => {
+    setIsRedirecting(false);
+  }, []);
 
   const handleSessionInvalidated = () => {
     // Clear session data
@@ -174,9 +178,6 @@ export default function Home() {
   // Landing page
   return (
     <>
-      {/* Debug Panel */}
-      <DebugPanel />
-
       {/* Session Monitor */}
       <SessionMonitor onInvalidated={handleSessionInvalidated} />
 
