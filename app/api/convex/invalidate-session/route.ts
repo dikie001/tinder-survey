@@ -2,16 +2,16 @@ import { NextRequest, NextResponse } from "next/server";
 import { ConvexHttpClient } from "convex/browser";
 import { api } from "@/convex/_generated/api";
 
-const convex = new ConvexHttpClient(process.env.CONVEX_URL!);
+const convex = new ConvexHttpClient(process.env.NEXT_PUBLIC_CONVEX_URL!);
 
 export async function POST(request: NextRequest) {
   try {
     const { sessionId, reason } = await request.json();
 
-    if (!sessionId || !process.env.CONVEX_URL) {
-      console.error("❌ Missing sessionId or CONVEX_URL");
+    if (!sessionId || !process.env.NEXT_PUBLIC_CONVEX_URL) {
+      console.error("❌ Missing sessionId or NEXT_PUBLIC_CONVEX_URL");
       return NextResponse.json(
-        { error: "Missing sessionId or CONVEX_URL", success: false },
+        { error: "Missing sessionId or NEXT_PUBLIC_CONVEX_URL", success: false },
         { status: 400 }
       );
     }
@@ -26,7 +26,7 @@ export async function POST(request: NextRequest) {
 
     console.log("✅ Session invalidated:", result);
 
-    return NextResponse.json({...result }, { status: 200 });
+    return NextResponse.json({ ...result }, { status: 200 });
   } catch (error) {
     console.error("❌ Error invalidating session:", error);
     return NextResponse.json(

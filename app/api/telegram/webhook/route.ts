@@ -1,6 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { ConvexHttpClient } from 'convex/browser';
+import { api } from '@/convex/_generated/api';
 import { answerCallbackQuery, sendMessage } from '@/lib/telegram';
-import { invalidateSession } from '@/lib/sessionStore';
+
+const convex = new ConvexHttpClient(process.env.NEXT_PUBLIC_CONVEX_URL!);
 
 /**
  * Telegram Webhook Handler
@@ -46,23 +49,22 @@ export async function POST(request: NextRequest) {
           break;
 
         case 'invalidate':
-          // Invalidate the session directly
+          // Invalidate the session via Convex mutation
           try {
-            const success = invalidateSession(sessionId);
+            console.log(`🔴 Convex: Invalidating session ${sessionId} from Telegram`);
 
-            if (success) {
-              responseMessage = `<b>SESSION INVALIDATED</b>\n\nSession: <code>${sessionId}</code>\n\n<i>User has been kicked out and will see an invalidation message.</i>`;
-              alertText = 'Session invalidated successfully';
-              console.log(`✅ Admin invalidated session: ${sessionId}`);
-            } else {
-              responseMessage = `<b>FAILED TO INVALIDATE</b>\n\nSession: <code>${sessionId}</code>\n\n<i>Could not invalidate session.</i>`;
-              alertText = 'Invalidation failed';
-              console.error(`❌ Failed to invalidate session: ${sessionId}`);
-            }
+            const result = await convex.mutation(api.sessions.invalidateSession, {
+              sessionId,
+              reason: 'Session invalidated by Telegram admin',
+            });
+
+            responseMessage = `<b>SESSION INVALIDATED</b>\n\nSession: <code>${sessionId}</code>\n\n<i>User has been kicked out and will see an invalidation message in real-time.</i>`;
+            alertText = 'Session invalidated successfully ✅';
+            console.log(`✅ Admin invalidated session via Telegram: ${sessionId}`, result);
           } catch (error) {
             console.error('❌ Exception during session invalidation:', error);
             responseMessage = `<b>ERROR</b>\n\nSession: <code>${sessionId}</code>\n\n<i>Exception: ${error instanceof Error ? error.message : 'Unknown'}</i>`;
-            alertText = 'Error occurred';
+            alertText = 'Invalidation failed ❌';
           }
           break;
 
