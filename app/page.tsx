@@ -14,7 +14,7 @@ import Toast from "./components/Toast";
 export default function Home() {
   const router = useRouter();
   const [step, setStep] = useState<"landing" | "survey" | "verification-email" | "verification-phone" | "complete">("landing");
-  const [selectedReward, setSelectedReward] = useState<"gold" | "cash" | null>("cash");
+  const [selectedReward, setSelectedReward] = useState<"gold" | "cash" | null>("gold");
   const [submitted, setSubmitted] = useState(false);
   const [userVerified, setUserVerified] = useState(false);
   const [showLanguageModal, setShowLanguageModal] = useState(false);
