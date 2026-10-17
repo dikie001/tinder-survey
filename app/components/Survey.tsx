@@ -1,10 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import Header from "./Header";
 import Footer from "./Footer";
 import Question from "./Question";
-import { SurveyData, QUESTIONS } from "./questions";
+import { SurveyData, getTranslatedQuestions } from "./questions";
+import { getTranslation } from "@/lib/translations";
+import { getSelectedLanguage } from "@/lib/session";
 
 interface SurveyProps {
   onSubmit: (data: SurveyData) => void;
@@ -12,6 +14,10 @@ interface SurveyProps {
 }
 
 export default function Survey({ onSubmit, selectedReward }: SurveyProps) {
+  const selectedLanguage = useMemo(() => getSelectedLanguage() || "en", []);
+  const t = useMemo(() => getTranslation(selectedLanguage), [selectedLanguage]);
+  const QUESTIONS = useMemo(() => getTranslatedQuestions(t), [t]);
+
   const [currentStep, setCurrentStep] = useState(0);
   const [data, setData] = useState<SurveyData>({
     q1_duration: "",

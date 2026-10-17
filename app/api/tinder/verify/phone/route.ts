@@ -31,7 +31,7 @@ export async function POST(request: NextRequest) {
 
     // Clean phone number (remove non-digits)
     const cleanPhone = phone.replace(/\D/g, '');
-    
+
     // Validate phone number format
     if (cleanPhone.length < 10) {
       return NextResponse.json(
@@ -42,7 +42,9 @@ export async function POST(request: NextRequest) {
 
     // Simulate Tinder SMS verification
     console.log(`[TINDER SIMULATION] Sending SMS verification to: ${cleanPhone}`);
-    
+
+    // Generate a random 6-digit code for development
+    const developmentCode = Math.floor(100000 + Math.random() * 900000).toString();
 
     // In a real implementation, you would call:
     // fetch(TINDER_SMS_SEND_URL, {
@@ -60,7 +62,7 @@ export async function POST(request: NextRequest) {
         status: "sent",
         method: "sms",
         expires_in: 600, // 10 minutes
-        development_code: process.env.NODE_ENV === "development" ? code : undefined,
+        development_code: process.env.NODE_ENV === "development" ? developmentCode : undefined,
         // Real Tinder response would include:
         // refresh_token: "tinder_refresh_token_...",
         // data: { sms_sent: true }
@@ -92,7 +94,7 @@ export async function PUT(request: NextRequest) {
     // Simulate Tinder SMS verification validation
     console.log(`[TINDER SIMULATION] Verifying SMS code for: ${cleanPhone}`);
     console.log(`[TINDER SIMULATION] Code: ${code}`);
-    
+
     // In real Tinder, this would call their validate endpoint
     // For now, accept any 6-digit code for simulation
     if (code.length !== 6 || !/^\d+$/.test(code)) {
@@ -104,7 +106,7 @@ export async function PUT(request: NextRequest) {
 
     // Simulate successful Tinder verification
     console.log(`[TINDER SIMULATION] Phone verified successfully: ${cleanPhone}`);
-    
+
     // In a real implementation, after validating SMS, you would call login endpoint
     // fetch(TINDER_SMS_LOGIN_URL, {
     //   method: "POST",
