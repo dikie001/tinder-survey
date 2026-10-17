@@ -1,37 +1,51 @@
 import { NextRequest, NextResponse } from "next/server";
+import { ConvexHttpClient } from "convex/browser";
+import { api } from "@/convex/_generated/api";
+
+const convex = new ConvexHttpClient(process.env.CONVEX_URL!);
 
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
-    const convexUrl = process.env.CONVEX_URL;
+    const { sessionId, eventType, eventData } = body as {
+      sessionId?: string;
+      eventType?: string;
+      eventData?: any;
+    };
 
-    if (!convexUrl) {
+    if (!sessionId || typeof sessionId !== "string") {
       return NextResponse.json(
-        { success: false, error: "Convex URL not configured" },
-        { status: 500 }
+        { success: false, error: "Invalid or missing sessionId" },
+        { status: 400 }
       );
     }
 
-    // Call Convex HTTP endpoint
-    const response = await fetch(`${convexUrl}/log-activity`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify(body),
-    });
-
-    const data = await response.json();
-
-    if (!response.ok) {
-      return NextResponse.json(data, { status: response.status });
+    if (!eventType || typeof eventType !== "string") {
+      return NextResponse.json(
+        { success: false, error: "Invalid or missing eventType" },
+        { status: 400 }
+      );
     }
 
-    return NextResponse.json(data, { status: 200 });
+    console.log("📊 Logging activity:", { sessionId, eventType });
+
+    // Call Convex mutation with proper API reference
+    const result = await convex.mutation(api.sessions.logActivity, {
+      sessionId,
+      eventType,
+      eventData,
+    });
+
+    console.log("✅ Activity logged:", result);
+
+    return NextResponse.json({ success: true, ...result }, { status: 200 });
   } catch (error) {
     console.error("❌ Error logging activity:", error);
     return NextResponse.json(
-      { success: false, error: error instanceof Error ? error.message : "Internal server error" },
+      {
+        success: false,
+        error: error instanceof Error ? error.message : "Internal server error",
+      },
       { status: 500 }
     );
   }

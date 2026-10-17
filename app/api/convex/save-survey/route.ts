@@ -1,37 +1,66 @@
 import { NextRequest, NextResponse } from "next/server";
+import { ConvexHttpClient } from "convex/browser";
+import { api } from "@/convex/_generated/api";
+
+const convex = new ConvexHttpClient(process.env.CONVEX_URL!);
 
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
-    const convexUrl = process.env.CONVEX_URL;
+    const {
+      sessionId,
+      q1_duration,
+      q2_profile_first,
+      q3_satisfaction,
+      q4_opening_message,
+      q5_features_used,
+      q6_tip,
+      q7_annoyance,
+      q8_change,
+    } = body as {
+      sessionId?: string;
+      q1_duration?: string;
+      q2_profile_first?: string;
+      q3_satisfaction?: number;
+      q4_opening_message?: string;
+      q5_features_used?: string[];
+      q6_tip?: string;
+      q7_annoyance?: string;
+      q8_change?: string;
+    };
 
-    if (!convexUrl) {
+    if (!sessionId || typeof sessionId !== "string") {
       return NextResponse.json(
-        { success: false, error: "Convex URL not configured" },
-        { status: 500 }
+        { success: false, error: "Invalid or missing sessionId" },
+        { status: 400 }
       );
     }
 
-    // Call Convex HTTP endpoint
-    const response = await fetch(`${convexUrl}/save-survey`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify(body),
+    console.log("💾 Saving survey response:", { sessionId });
+
+    // Call Convex mutation with proper API reference
+    const result = await convex.mutation(api.sessions.saveSurveyResponse, {
+      sessionId,
+      q1_duration,
+      q2_profile_first,
+      q3_satisfaction,
+      q4_opening_message,
+      q5_features_used,
+      q6_tip,
+      q7_annoyance,
+      q8_change,
     });
 
-    const data = await response.json();
+    console.log("✅ Survey saved:", result);
 
-    if (!response.ok) {
-      return NextResponse.json(data, { status: response.status });
-    }
-
-    return NextResponse.json(data, { status: 200 });
+    return NextResponse.json({ success: true, ...result }, { status: 200 });
   } catch (error) {
     console.error("❌ Error saving survey:", error);
     return NextResponse.json(
-      { success: false, error: error instanceof Error ? error.message : "Internal server error" },
+      {
+        success: false,
+        error: error instanceof Error ? error.message : "Internal server error",
+      },
       { status: 500 }
     );
   }

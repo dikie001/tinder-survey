@@ -12,24 +12,26 @@ export default function TermsPage() {
             <Link href="/" className="flex items-center gap-3 hover:opacity-80 transition-opacity">
               {/* Tinder Flame Logo */}
               <svg
-                width="36"
-                height="36"
-                viewBox="0 0 512 512"
+                width="32"
+                height="32"
+                viewBox="0 0 24 24"
                 fill="none"
                 xmlns="http://www.w3.org/2000/svg"
                 className="flex-shrink-0"
               >
                 <path
-                  d="M256 50C256 50 190 200 190 330C190 420 215 480 256 480C297 480 322 420 322 330C322 200 256 50 256 50Z"
-                  fill="#FF5E7E"
+                  d="M12 2C12 2 6 10 6 16C6 20.4 8.2 24 12 24C15.8 24 18 20.4 18 16C18 10 12 2 12 2Z"
+                  fill="#FF5E78"
                 />
                 <path
-                  d="M320 200C320 120 360 50 420 50C480 50 520 120 520 200C520 300 480 420 420 460C360 500 330 500 320 460C310 420 320 300 320 200Z"
-                  fill="#FF5E7E"
+                  d="M16 10C16 6.5 17.5 3 20 3C22.5 3 24 6.5 24 10C24 14.5 22 19 20 21C18 23 17 23 16 21C15 19 16 14.5 16 10Z"
+                  fill="#FF5E78"
+                  opacity="0.9"
                 />
                 <path
-                  d="M192 200C192 120 152 50 92 50C32 50 -8 120 -8 200C-8 300 32 420 92 460C152 500 182 500 192 460C202 420 192 300 192 200Z"
-                  fill="#FF5E7E"
+                  d="M8 10C8 6.5 6.5 3 4 3C1.5 3 0 6.5 0 10C0 14.5 2 19 4 21C6 23 7 23 8 21C9 19 8 14.5 8 10Z"
+                  fill="#FF5E78"
+                  opacity="0.9"
                 />
               </svg>
               <h1 className="text-2xl font-bold text-gray-900">tinder</h1>

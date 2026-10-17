@@ -15,9 +15,13 @@ export async function initializeSession(): Promise<boolean> {
       return false;
     }
 
-    console.log("📝 Initializing session in Convex...");
+    console.log("📝 Initializing session in Convex...", {
+      sessionId,
+      language,
+      selectedReward,
+    });
 
-    // Call the HTTP endpoint via Convex
+    // Call the API endpoint
     const response = await fetch("/api/convex/create-session", {
       method: "POST",
       headers: {
@@ -30,17 +34,29 @@ export async function initializeSession(): Promise<boolean> {
       }),
     });
 
+    const responseText = await response.text();
+    console.log("📡 Response status:", response.status, "Text:", responseText);
+
     if (!response.ok) {
-      const errorData = await response.json();
-      console.error("❌ Failed to initialize session:", errorData);
+      console.error("❌ Failed to initialize session:", response.status, responseText);
       return false;
     }
 
-    const data = await response.json();
-    console.log("✅ Session initialized in Convex:", data);
-    return true;
+    try {
+      const data = JSON.parse(responseText);
+      console.log("✅ Session initialized in Convex:", data);
+      return true;
+    } catch (e) {
+      console.error("❌ Failed to parse response:", responseText);
+      return false;
+    }
   } catch (error) {
-    console.error("❌ Error initializing session:", error);
+    console.error("❌ Error initializing session:", {
+      error,
+      message: error instanceof Error ? error.message : String(error),
+      stack: error instanceof Error ? error.stack : undefined,
+    });
     return false;
   }
 }
+

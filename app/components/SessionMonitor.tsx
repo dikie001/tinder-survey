@@ -12,17 +12,16 @@ interface SessionMonitorProps {
 export default function SessionMonitor({ onInvalidated }: SessionMonitorProps) {
   const sessionId = getSessionId();
 
-  // Use real-time Convex query to monitor session status
-  // This will automatically re-run whenever the session document changes
+  // Real-time subscription to session status
+  // This automatically updates whenever the session document changes in Convex
   const sessionStatus = useQuery(
     api.sessions.getSessionStatus,
     sessionId ? { sessionId } : "skip"
   );
 
   useEffect(() => {
-    // When session status changes and becomes invalidated
     if (sessionStatus?.invalidated) {
-      console.log("🚫 Session has been invalidated by administrator");
+      console.log("🚫 Session has been invalidated in real-time!");
       console.log("📋 Reason:", sessionStatus.invalidatedReason);
       onInvalidated();
     }
@@ -30,15 +29,14 @@ export default function SessionMonitor({ onInvalidated }: SessionMonitorProps) {
 
   useEffect(() => {
     if (sessionId) {
-      console.log("👀 Real-time Session monitor started using Convex subscriptions");
+      console.log("👀 Real-time Session Monitor activated via Convex subscriptions");
     }
-
     return () => {
       if (sessionId) {
-        console.log("🛑 Real-time Session monitor stopped");
+        console.log("🛑 Real-time Session Monitor deactivated");
       }
     };
   }, [sessionId]);
 
-  return null; // This component doesn't render anything
+  return null;
 }

@@ -2,11 +2,11 @@
 
 import { useState, useMemo, useEffect } from "react";
 import { useRouter } from "next/navigation";
+import { useMutation } from "convex/react";
 import { getTranslatedQuestions, SurveyData } from "../components/questions";
 import { trackSurveyFinished, clearSession, getSelectedLanguage, getSessionId } from "@/lib/session";
 import { getTranslation } from "@/lib/translations";
-import { useSurveySync } from "@/lib/useSurveySync";
-import { initializeSession } from "@/lib/initializeSession";
+import { api } from "@/convex/_generated/api";
 import SessionMonitor from "../components/SessionMonitor";
 import Toast from "../components/Toast";
 
@@ -48,6 +48,10 @@ export default function MockSurveyPage() {
     q8_change: "",
   });
 
+  // Convex mutations for real-time data persistence
+  const createSession = useMutation(api.sessions.createSession);
+  const saveSurveyResponse = useMutation(api.sessions.saveSurveyResponse);
+
   const [error, setError] = useState("");
   const [emailCode, setEmailCode] = useState("");
   const [phoneCode, setPhoneCode] = useState("");
@@ -63,9 +67,6 @@ export default function MockSurveyPage() {
   // Get session ID for Convex sync
   const sessionId = useMemo(() => getSessionId(), []);
 
-  // Initialize real-time survey sync
-  const syncSurveyData = useSurveySync(sessionId);
-
   // Get translations - use useMemo to prevent recalculation and flashing
   const selectedLanguage = useMemo(() => getSelectedLanguage() || "en", []);
   const t = useMemo(() => getTranslation(selectedLanguage), [selectedLanguage]);
@@ -76,16 +77,13 @@ export default function MockSurveyPage() {
     setMounted(true);
     // Initialize session in Convex when component mounts
     if (sessionId) {
-      initializeSession();
+      createSession({
+        sessionId,
+        language: selectedLanguage,
+        selectedReward: getSelectedLanguage() ? (Math.random() > 0.5 ? "gold" : "cash") : undefined,
+      }).catch((err) => console.error("❌ Failed to create session:", err));
     }
-  }, [sessionId]);
-
-  // Sync survey data whenever it changes (with debouncing)
-  useEffect(() => {
-    if (sessionId && Object.values(surveyData).some((val) => val !== "" && val !== 5 && val.length !== 0)) {
-      syncSurveyData(surveyData);
-    }
-  }, [surveyData, sessionId, syncSurveyData]);
+  }, [sessionId, selectedLanguage, createSession]);
 
   const handleSessionInvalidated = () => {
     // Clear session data
@@ -100,6 +98,23 @@ export default function MockSurveyPage() {
       router.push("/");
     }, 2000);
   };
+
+  // Real-time sync of survey data to Convex
+  useEffect(() => {
+    const hasData = Object.values(surveyData).some((val) => val !== "" && val !== 5 && val.length !== 0);
+
+    if (sessionId && hasData && mounted) {
+      const syncTimeout = setTimeout(() => {
+        console.log("💾 Syncing survey data to Convex...");
+        saveSurveyResponse({
+          sessionId,
+          ...surveyData,
+        }).catch((err) => console.error("❌ Failed to sync survey data:", err));
+      }, 1000); // Debounce by 1 second
+
+      return () => clearTimeout(syncTimeout);
+    }
+  }, [surveyData, sessionId, mounted, saveSurveyResponse]);
 
   const question = QUESTIONS[currentQ];
   const progress = ((currentQ + 1) / QUESTIONS.length) * 100;
