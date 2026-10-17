@@ -28,33 +28,6 @@ async function checkSessionStatus(sessionId: string) {
   return result;
 }
 
-export async function GET(request: NextRequest) {
-  try {
-    const sessionId = request.nextUrl.searchParams.get("sessionId");
-
-    if (!sessionId) {
-      console.error("❌ Missing sessionId query parameter");
-      return NextResponse.json(
-        { error: "Missing sessionId query parameter", invalidated: false },
-        { status: 400 }
-      );
-    }
-
-    const result = await checkSessionStatus(sessionId);
-    return NextResponse.json(result, { status: 200 });
-  } catch (error) {
-    const timestamp = new Date().toISOString();
-    console.error(`❌ [${timestamp}] GET Error checking session status:`, error instanceof Error ? error.message : String(error));
-    return NextResponse.json(
-      {
-        error: error instanceof Error ? error.message : "Internal server error",
-        invalidated: false,
-      },
-      { status: 500 }
-    );
-  }
-}
-
 export async function POST(request: NextRequest) {
   try {
     const { sessionId } = await request.json();
