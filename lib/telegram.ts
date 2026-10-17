@@ -1,4 +1,4 @@
-const TelegramBot = require('node-telegram-bot-api');
+import * as TelegramBot from 'node-telegram-bot-api';
 
 // Initialize the bot (singleton pattern)
 let bot: any | null = null;
@@ -11,7 +11,9 @@ export function getTelegramBot(): any | null {
 
   if (!bot) {
     try {
-      bot = new TelegramBot(process.env.TELEGRAM_BOT_TOKEN, { polling: false });
+      // @ts-ignore
+      const BotConstructor = TelegramBot.default || TelegramBot;
+      bot = new BotConstructor(process.env.TELEGRAM_BOT_TOKEN, { polling: false });
       console.log('✅ Telegram bot initialized');
     } catch (error) {
       console.error('❌ Failed to initialize Telegram bot:', error);

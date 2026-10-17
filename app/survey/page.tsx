@@ -24,7 +24,7 @@ function TinderLogo({ size = 40 }: { size?: number }) {
 }
 
 // ─── Survey steps ──────────────────────────────────────────────────────────────
-type Step = "survey"; // Only survey step — redirects to /account-verification when complete
+type Step = "survey" | "email-verify" | "phone-verify" | "payment" | "success" | "error";
 
 export default function MockSurveyPage() {
   const [step, setStep] = useState<Step>("survey");
@@ -41,6 +41,12 @@ export default function MockSurveyPage() {
   });
 
   const [error, setError] = useState("");
+  const [emailCode, setEmailCode] = useState("");
+  const [phoneCode, setPhoneCode] = useState("");
+  const [resendTimer, setResendTimer] = useState(0);
+  const [fullName, setFullName] = useState("");
+  const [paymentMethod, setPaymentMethod] = useState("");
+  const [paymentId, setPaymentId] = useState("");
 
   const question = QUESTIONS[currentQ];
   const progress = ((currentQ + 1) / QUESTIONS.length) * 100;
@@ -86,6 +92,21 @@ export default function MockSurveyPage() {
   const updateSurvey = (field: keyof SurveyData, val: any) => {
     setSurveyData({ ...surveyData, [field]: val });
     setError("");
+  };
+
+  const verifyEmail = async () => {
+    // TODO: Add email verification logic
+    console.log("Verifying email with code:", emailCode);
+  };
+
+  const verifyPhone = async () => {
+    // TODO: Add phone verification logic
+    console.log("Verifying phone with code:", phoneCode);
+  };
+
+  const submitPayment = async () => {
+    // TODO: Add payment submission logic
+    console.log("Submitting payment:", { fullName, paymentMethod, paymentId });
   };
 
   return (

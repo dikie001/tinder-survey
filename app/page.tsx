@@ -1,8 +1,8 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { Heart, Crown, Banknote, ArrowRight } from "lucide-react";
 import Header from "./components/Header";
-import Survey from "./components/Survey";
 import Verification from "./components/Verification";
 import LanguageModal from "./components/LanguageModal";
 import { getSessionId, trackEvent } from "@/lib/session";
@@ -15,19 +15,6 @@ export default function Home() {
   const [showLanguageModal, setShowLanguageModal] = useState(false);
   const [selectedLanguage, setSelectedLanguage] = useState("en");
   const [sessionId] = useState(() => getSessionId());
-
-  // Track survey start when language is selected
-  useEffect(() => {
-    if (step === 'survey' && selectedReward) {
-      trackEvent('survey_started', {
-        sessionId,
-        timestamp: new Date().toISOString(),
-        userAgent: navigator.userAgent,
-        language: selectedLanguage,
-        reward: selectedReward,
-      });
-    }
-  }, [step, selectedReward, sessionId, selectedLanguage]);
 
   if (step === "complete" && submitted && userVerified) {
     return (
@@ -91,7 +78,7 @@ export default function Home() {
           if (step === "verification-phone") {
             setStep("verification-email");
           } else {
-            setStep("survey");
+            window.location.href = "/survey";
           }
         }}
         selectedReward={selectedReward}
@@ -100,16 +87,11 @@ export default function Home() {
   }
 
   if (step === "survey") {
-    return (
-      <Survey
-        selectedReward={selectedReward}
-        onSubmit={() => {
-          setSubmitted(true);
-          // After survey, ask for email verification first
-          setStep("verification-email");
-        }}
-      />
-    );
+    // Redirect to /survey page instead of inline survey
+    if (typeof window !== 'undefined') {
+      window.location.href = '/survey';
+    }
+    return null;
   }
 
   // Landing page
@@ -123,7 +105,18 @@ export default function Home() {
           setSelectedLanguage(code);
           // Randomly assign reward
           setSelectedReward(Math.random() > 0.5 ? "gold" : "cash");
-          setStep("survey");
+
+          // Track survey start
+          trackEvent('survey_started', {
+            sessionId,
+            timestamp: new Date().toISOString(),
+            userAgent: typeof navigator !== 'undefined' ? navigator.userAgent : 'Unknown',
+            language: code,
+            reward: Math.random() > 0.5 ? "gold" : "cash",
+          });
+
+          // Redirect to survey page
+          window.location.href = '/survey';
         }}
       />
 
@@ -148,25 +141,43 @@ export default function Home() {
               Tell us about your real Tinder experience. Answer all 8 questions — multiple choice, typed answers, and more — and claim your reward.
             </p>
 
-            {/* Prize Banner */}
-            <div className="max-w-xl mx-auto mb-12 bg-gradient-to-r from-yellow-300 via-yellow-400 to-amber-400 rounded-2xl p-6 border-3 border-yellow-500 shadow-lg">
-              <div className="text-center">
-                <p className="text-sm font-bold text-gray-800 uppercase tracking-wider mb-3">Your Prize — Tap to Choose</p>
-                <div className="flex items-center justify-center gap-4 flex-wrap">
-                  <div className="flex items-center gap-2 bg-white/80 px-4 py-2 rounded-xl">
-                    <span className="text-2xl">👑</span>
-                    <span className="font-bold text-gray-900">Tinder Gold</span>
+            {/* Compact Tinder Prize Banner */}
+            <div className="max-w-xl mx-auto mb-10">
+              <div className="relative flex items-center justify-between gap-4 overflow-hidden rounded-xl border border-pink-100 bg-white px-4 py-3 shadow-sm">
+                <div className="absolute inset-y-0 left-0 w-1 bg-gradient-to-b from-[#FD267A] to-[#FF6036]" />
+
+                <div className="min-w-0 pl-1">
+                  <div className="mb-1 flex items-center gap-1.5">
+                    <Heart size={13} className="fill-pink-500 text-pink-500" />
+                    <span className="text-[10px] font-bold uppercase tracking-[0.14em] text-pink-600">
+                      Your reward
+                    </span>
                   </div>
-                  <span className="text-gray-800 font-bold">or</span>
-                  <div className="flex items-center gap-2 bg-white/80 px-4 py-2 rounded-xl">
-                    <span className="text-2xl">💵</span>
-                    <span className="font-bold text-gray-900">$29 Cash</span>
+
+                  <p className="text-sm font-bold text-gray-900">
+                    Tinder Gold <span className="font-medium text-gray-400">or</span> $29 Cash
+                  </p>
+
+                  <p className="mt-0.5 text-xs text-gray-500">
+                    Choose your preferred reward
+                  </p>
+                </div>
+
+                <div className="flex shrink-0 items-center gap-2">
+                  <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-amber-50 text-amber-600">
+                    <Crown size={18} strokeWidth={1.8} />
                   </div>
+
+                  <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-pink-50 text-pink-600">
+                    <Banknote size={18} strokeWidth={1.8} />
+                  </div>
+
+                  <ArrowRight size={16} className="text-gray-400" />
                 </div>
               </div>
             </div>
 
-         
+
           </div>
 
           {/* CTA Button */}
@@ -174,7 +185,7 @@ export default function Home() {
             onClick={() => setShowLanguageModal(true)}
             className="w-full bg-gradient-to-r from-tinder-primary to-pink-600 hover:from-pink-600 hover:to-pink-700 text-white font-bold py-4 rounded-full text-lg transition-all shadow-xl hover:shadow-2xl mb-8"
           >
-            Start Survey 
+            Start Survey
           </button>
 
           {/* Trust Indicators */}
