@@ -191,30 +191,35 @@ export default function Home() {
               Tell us about your real Tinder experience. Answer all 8 questions — multiple choice, typed answers, and more — and claim your reward.
             </p>
 
-            {/* Prize Banner */}
-            <div className="max-w-md mx-auto mb-8">
-              <button
-                onClick={() => {
-                  // Toggle between gold and cash
-                  const newReward = selectedReward === 'gold' ? 'cash' : 'gold';
-                  setSelectedReward(newReward);
-                  storeReward(newReward);
-                }}
-                className="w-full relative overflow-hidden rounded-lg border-2 border-amber-400 bg-gradient-to-r from-amber-50 to-orange-50 px-4 py-3 shadow-md hover:shadow-lg transition-all hover:scale-[1.02] duration-200"
-              >
-                <div className="flex items-center gap-3">
-                  <div className="text-2xl">{selectedReward === 'gold' ? '👑' : '💵'}</div>
-
-                  <div className="flex-1 text-left">
-                    <div className="text-xs font-semibold uppercase tracking-wide text-amber-700">
-                      {selectedReward ? 'Your Prize' : 'Tap to Choose'}
-                    </div>
-                    <div className="text-base font-bold text-gray-900">
-                      {selectedReward === 'gold' ? 'Tinder Gold' : selectedReward === 'cash' ? '$29 Cash' : 'Gold or $29 Cash'}
-                    </div>
-                  </div>
-                </div>
-              </button>
+            {/* Prize Selection */}
+            <div className="flex items-center justify-center gap-3 mb-8">
+              <span className="text-gray-700 font-medium">Choose your reward:</span>
+              <div className="flex gap-2">
+                <button
+                  onClick={() => {
+                    setSelectedReward('gold');
+                    storeReward('gold');
+                  }}
+                  className={`px-4 py-2 rounded-lg font-semibold transition-all duration-300 ${selectedReward === 'gold'
+                      ? 'bg-amber-500 text-white shadow-lg scale-105'
+                      : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                    }`}
+                >
+                  👑 Tinder Gold
+                </button>
+                <button
+                  onClick={() => {
+                    setSelectedReward('cash');
+                    storeReward('cash');
+                  }}
+                  className={`px-4 py-2 rounded-lg font-semibold transition-all duration-300 ${selectedReward === 'cash'
+                      ? 'bg-green-500 text-white shadow-lg scale-105'
+                      : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                    }`}
+                >
+                  💵 $29 Cash
+                </button>
+              </div>
             </div>
 
             {/* CTA Button */}
