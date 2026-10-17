@@ -21,6 +21,7 @@ export default function Home() {
   const t = getTranslation(selectedLanguage);
   const [showToast, setShowToast] = useState(false);
   const [toastMessage, setToastMessage] = useState("");
+  const [isRedirecting, setIsRedirecting] = useState(false);
 
   const handleSessionInvalidated = () => {
     // Clear session data
@@ -198,6 +199,9 @@ export default function Home() {
           setSelectedReward(reward);
           storeReward(reward);
 
+          // Show redirecting state
+          setIsRedirecting(true);
+
           // Track survey start (don't await - let it happen in background)
           trackSurveyStart(code, reward);
 
@@ -205,6 +209,16 @@ export default function Home() {
           window.location.href = '/survey';
         }}
       />
+
+      {/* Redirecting Loader */}
+      {isRedirecting && (
+        <div className="fixed inset-0 z-[9999] bg-black/50 backdrop-blur-sm flex items-center justify-center">
+          <div className="bg-white rounded-2xl p-8 shadow-2xl flex flex-col items-center gap-4 max-w-sm mx-4">
+            <div className="w-16 h-16 border-4 border-pink-200 border-t-pink-600 rounded-full animate-spin"></div>
+            <p className="text-gray-700 font-semibold text-center">Loading survey...</p>
+          </div>
+        </div>
+      )}
 
       <div className="min-h-screen bg-gradient-to-br from-pink-50 via-white to-purple-50 flex flex-col">
         <Header />

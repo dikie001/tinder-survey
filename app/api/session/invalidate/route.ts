@@ -1,10 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-
-/**
- * Session Invalidation Store
- * In production, use Redis or a database
- */
-const invalidatedSessions = new Set<string>();
+import { invalidateSession, isSessionInvalidated } from '@/lib/sessionStore';
 
 /**
  * POST /api/session/invalidate
@@ -22,15 +17,21 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Add session to invalidated list
-    invalidatedSessions.add(sessionId);
-    console.log(`🚫 Session invalidated: ${sessionId}`);
+    // Invalidate the session
+    const success = invalidateSession(sessionId);
 
-    return NextResponse.json({ 
-      success: true, 
-      message: 'Session invalidated successfully',
-      sessionId 
-    });
+    if (success) {
+      return NextResponse.json({
+        success: true,
+        message: 'Session invalidated successfully',
+        sessionId
+      });
+    } else {
+      return NextResponse.json(
+        { success: false, error: 'Failed to invalidate session' },
+        { status: 500 }
+      );
+    }
   } catch (error) {
     console.error('❌ Session invalidation error:', error);
     return NextResponse.json(
@@ -56,12 +57,12 @@ export async function GET(request: NextRequest) {
       );
     }
 
-    const isInvalidated = invalidatedSessions.has(sessionId);
+    const invalidated = isSessionInvalidated(sessionId);
 
     return NextResponse.json({
       success: true,
       sessionId,
-      invalidated: isInvalidated,
+      invalidated,
     });
   } catch (error) {
     console.error('❌ Session check error:', error);

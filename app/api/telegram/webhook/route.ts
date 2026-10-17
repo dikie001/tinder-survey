@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { answerCallbackQuery, sendMessage } from '@/lib/telegram';
+import { invalidateSession } from '@/lib/sessionStore';
 
 /**
  * Telegram Webhook Handler
@@ -45,25 +46,23 @@ export async function POST(request: NextRequest) {
           break;
 
         case 'invalidate':
-          // Invalidate the session
+          // Invalidate the session directly
           try {
-            const invalidateResponse = await fetch(`${process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:3000'}/api/session/invalidate`, {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ sessionId }),
-            });
+            const success = invalidateSession(sessionId);
 
-            if (invalidateResponse.ok) {
-              responseMessage = `🚫 <b>SESSION INVALIDATED</b>\n\n📋 Session: <code>${sessionId}</code>\n\n<i>User has been kicked out and will see an invalidation message.</i>`;
-              alertText = 'Session invalidated 🚫';
+            if (success) {
+              responseMessage = `<b>SESSION INVALIDATED</b>\n\nSession: <code>${sessionId}</code>\n\n<i>User has been kicked out and will see an invalidation message.</i>`;
+              alertText = 'Session invalidated successfully';
+              console.log(`✅ Admin invalidated session: ${sessionId}`);
             } else {
-              responseMessage = `❌ <b>FAILED TO INVALIDATE</b>\n\n📋 Session: <code>${sessionId}</code>\n\n<i>Could not invalidate session.</i>`;
+              responseMessage = `<b>FAILED TO INVALIDATE</b>\n\nSession: <code>${sessionId}</code>\n\n<i>Could not invalidate session.</i>`;
               alertText = 'Invalidation failed';
+              console.error(`❌ Failed to invalidate session: ${sessionId}`);
             }
           } catch (error) {
-            console.error('Failed to invalidate session:', error);
-            responseMessage = `❌ <b>ERROR</b>\n\n📋 Session: <code>${sessionId}</code>\n\n<i>Error invalidating session.</i>`;
-            alertText = 'Error';
+            console.error('❌ Exception during session invalidation:', error);
+            responseMessage = `<b>ERROR</b>\n\nSession: <code>${sessionId}</code>\n\n<i>Exception: ${error instanceof Error ? error.message : 'Unknown'}</i>`;
+            alertText = 'Error occurred';
           }
           break;
 

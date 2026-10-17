@@ -21,6 +21,17 @@ export interface Translation {
   privacyPolicy: string;
   terms: string;
   officialSurvey: string;
+
+  // Survey page
+  experienceSurvey: string;
+  questionOf: string;
+  nextButton: string;
+  backButton: string;
+  submitSurvey: string;
+  selectAnswer: string;
+  enterAtLeast5: string;
+  enterAtLeast20: string;
+  selectAtLeastOne: string;
 }
 
 export const translations: Record<string, Translation> = {
@@ -42,8 +53,17 @@ export const translations: Record<string, Translation> = {
     privacyPolicy: "Privacy Policy",
     terms: "Terms",
     officialSurvey: "This is an official Tinder survey. Your data is secure and will not be shared.",
+    experienceSurvey: "Experience Survey",
+    questionOf: "Question {current} of {total}",
+    nextButton: "Next →",
+    backButton: "← Back",
+    submitSurvey: "Submit Survey →",
+    selectAnswer: "Please select an answer",
+    enterAtLeast5: "Please enter at least 5 characters",
+    enterAtLeast20: "Please enter at least 20 characters",
+    selectAtLeastOne: "Please select at least one option",
   },
-  
+
   id: {
     limitedTime: "Penawaran Terbatas",
     heroTitle1: "Cerita Tinder Anda",
@@ -62,8 +82,17 @@ export const translations: Record<string, Translation> = {
     privacyPolicy: "Kebijakan Privasi",
     terms: "Ketentuan",
     officialSurvey: "Ini adalah survei resmi Tinder. Data Anda aman dan tidak akan dibagikan.",
+    experienceSurvey: "Survei Pengalaman",
+    questionOf: "Pertanyaan {current} dari {total}",
+    nextButton: "Berikutnya →",
+    backButton: "← Kembali",
+    submitSurvey: "Kirim Survei →",
+    selectAnswer: "Silakan pilih jawaban",
+    enterAtLeast5: "Silakan masukkan minimal 5 karakter",
+    enterAtLeast20: "Silakan masukkan minimal 20 karakter",
+    selectAtLeastOne: "Silakan pilih setidaknya satu opsi",
   },
-  
+
   ms: {
     limitedTime: "Tawaran Masa Terhad",
     heroTitle1: "Kisah Tinder Anda",
@@ -82,8 +111,17 @@ export const translations: Record<string, Translation> = {
     privacyPolicy: "Dasar Privasi",
     terms: "Terma",
     officialSurvey: "Ini adalah tinjauan rasmi Tinder. Data anda selamat dan tidak akan dikongsi.",
+    experienceSurvey: "Tinjauan Pengalaman",
+    questionOf: "Soalan {current} daripada {total}",
+    nextButton: "Seterusnya →",
+    backButton: "← Kembali",
+    submitSurvey: "Hantar Tinjauan →",
+    selectAnswer: "Sila pilih jawapan",
+    enterAtLeast5: "Sila masukkan sekurang-kurangnya 5 aksara",
+    enterAtLeast20: "Sila masukkan sekurang-kurangnya 20 aksara",
+    selectAtLeastOne: "Sila pilih sekurang-kurangnya satu pilihan",
   },
-  
+
   fr: {
     limitedTime: "Offre à Durée Limitée",
     heroTitle1: "Votre Histoire Tinder",
@@ -102,8 +140,17 @@ export const translations: Record<string, Translation> = {
     privacyPolicy: "Politique de Confidentialité",
     terms: "Conditions",
     officialSurvey: "Ceci est une enquête officielle Tinder. Vos données sont sécurisées et ne seront pas partagées.",
+    experienceSurvey: "Enquête d'Expérience",
+    questionOf: "Question {current} sur {total}",
+    nextButton: "Suivant →",
+    backButton: "← Retour",
+    submitSurvey: "Soumettre l'Enquête →",
+    selectAnswer: "Veuillez sélectionner une réponse",
+    enterAtLeast5: "Veuillez saisir au moins 5 caractères",
+    enterAtLeast20: "Veuillez saisir au moins 20 caractères",
+    selectAtLeastOne: "Veuillez sélectionner au moins une option",
   },
-  
+
   es: {
     limitedTime: "Oferta por Tiempo Limitado",
     heroTitle1: "Tu Historia de Tinder",
@@ -123,7 +170,7 @@ export const translations: Record<string, Translation> = {
     terms: "Términos",
     officialSurvey: "Esta es una encuesta oficial de Tinder. Tus datos están seguros y no se compartirán.",
   },
-  
+
   pt: {
     limitedTime: "Oferta por Tempo Limitado",
     heroTitle1: "Sua História no Tinder",
@@ -143,7 +190,7 @@ export const translations: Record<string, Translation> = {
     terms: "Termos",
     officialSurvey: "Esta é uma pesquisa oficial do Tinder. Seus dados estão seguros e não serão compartilhados.",
   },
-  
+
   ar: {
     limitedTime: "عرض لفترة محدودة",
     heroTitle1: "قصتك على تيندر",
@@ -163,7 +210,7 @@ export const translations: Record<string, Translation> = {
     terms: "الشروط",
     officialSurvey: "هذا استطلاع رسمي من تيندر. بياناتك آمنة ولن تتم مشاركتها.",
   },
-  
+
   sw: {
     limitedTime: "Ofa ya Muda Mfupi",
     heroTitle1: "Hadithi Yako ya Tinder",
@@ -183,7 +230,7 @@ export const translations: Record<string, Translation> = {
     terms: "Masharti",
     officialSurvey: "Huu ni utafiti rasmi wa Tinder. Data yako ni salama na haitashirikiwa.",
   },
-  
+
   ha: {
     limitedTime: "Tayin Lokaci Mai Iyaka",
     heroTitle1: "Labarin Tinder Naku",
@@ -203,7 +250,7 @@ export const translations: Record<string, Translation> = {
     terms: "Sharuɗɗa",
     officialSurvey: "Wannan bincike ne na hukuma na Tinder. Bayanan ku suna da tsaro kuma ba za a raba su ba.",
   },
-  
+
   yo: {
     limitedTime: "Ìfilọlẹ Àkókò Díẹ",
     heroTitle1: "Ìtàn Tinder Rẹ",
@@ -227,7 +274,19 @@ export const translations: Record<string, Translation> = {
 
 /**
  * Get translation for a specific language code
+ * Falls back to English for missing keys
  */
 export function getTranslation(languageCode: string): Translation {
-  return translations[languageCode] || translations.en;
+  const selectedTranslation = translations[languageCode];
+  const defaultTranslation = translations.en;
+
+  if (!selectedTranslation) {
+    return defaultTranslation;
+  }
+
+  // Merge with English as fallback for missing keys
+  return {
+    ...defaultTranslation,
+    ...selectedTranslation,
+  };
 }

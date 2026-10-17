@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import { QUESTIONS, SurveyData } from "../components/questions";
-import { trackSurveyFinished, clearSession } from "@/lib/session";
+import { trackSurveyFinished, clearSession, getSelectedLanguage } from "@/lib/session";
+import { getTranslation } from "@/lib/translations";
 import SessionMonitor from "../components/SessionMonitor";
 import Toast from "../components/Toast";
 
@@ -53,6 +54,10 @@ export default function MockSurveyPage() {
   const [showToast, setShowToast] = useState(false);
   const [toastMessage, setToastMessage] = useState("");
 
+  // Get translations
+  const selectedLanguage = getSelectedLanguage() || "en";
+  const t = getTranslation(selectedLanguage);
+
   const handleSessionInvalidated = () => {
     // Clear session data
     clearSession();
@@ -77,19 +82,19 @@ export default function MockSurveyPage() {
 
     // Validate
     if (question.type === "multiple-choice" && !value) {
-      setError("Please select an answer");
+      setError(t.selectAnswer);
       return;
     }
     if (question.type === "text" && typeof value === "string" && value.trim().length < 5) {
-      setError("Please enter at least 5 characters");
+      setError(t.enterAtLeast5);
       return;
     }
     if (question.type === "text-long" && typeof value === "string" && value.trim().length < 20) {
-      setError("Please enter at least 20 characters");
+      setError(t.enterAtLeast20);
       return;
     }
     if (question.type === "multi-select" && Array.isArray(value) && value.length === 0) {
-      setError("Please select at least one option");
+      setError(t.selectAtLeastOne);
       return;
     }
 
@@ -151,7 +156,7 @@ export default function MockSurveyPage() {
             <TinderLogo size={32} />
             <span style={{ fontSize: "20px", fontWeight: 800, color: "#FF5E78", letterSpacing: "-0.03em" }}>tinder</span>
           </div>
-          <span style={{ fontSize: "13px", color: "#9CA3AF", fontWeight: 600 }}>Experience Survey</span>
+          <span style={{ fontSize: "13px", color: "#9CA3AF", fontWeight: 600 }}>{t.experienceSurvey}</span>
         </div>
       </header>
 
@@ -173,7 +178,7 @@ export default function MockSurveyPage() {
                 {/* Question meta */}
                 <div className="mb-4">
                   <span style={{ fontSize: "13px", fontWeight: 700, color: "#FF5E78", letterSpacing: "0.02em" }}>
-                    Question {currentQ + 1} of {QUESTIONS.length}
+                    {t.questionOf.replace('{current}', (currentQ + 1).toString()).replace('{total}', QUESTIONS.length.toString())}
                   </span>
                 </div>
 
@@ -430,7 +435,7 @@ export default function MockSurveyPage() {
                       opacity: currentQ === 0 ? 0.4 : 1,
                     }}
                   >
-                    ← Back
+                    {t.backButton}
                   </button>
                   <button
                     onClick={handleNext}
@@ -447,7 +452,7 @@ export default function MockSurveyPage() {
                       boxShadow: "0 4px 12px rgba(253,38,122,0.3)",
                     }}
                   >
-                    {currentQ === QUESTIONS.length - 1 ? "Submit Survey →" : "Next →"}
+                    {currentQ === QUESTIONS.length - 1 ? t.submitSurvey : t.nextButton}
                   </button>
                 </div>
               </div>
