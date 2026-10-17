@@ -1,11 +1,11 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import { Heart, Crown, Banknote, ArrowRight } from "lucide-react";
+import { getSessionId, setSelectedReward as storeReward, trackEvent } from "@/lib/session";
+import { Banknote, Crown } from "lucide-react";
+import { useState } from "react";
 import Header from "./components/Header";
-import Verification from "./components/Verification";
 import LanguageModal from "./components/LanguageModal";
-import { getSessionId, trackEvent } from "@/lib/session";
+import Verification from "./components/Verification";
 
 export default function Home() {
   const [step, setStep] = useState<"landing" | "survey" | "verification-email" | "verification-phone" | "complete">("landing");
@@ -101,18 +101,21 @@ export default function Home() {
       <LanguageModal
         isOpen={showLanguageModal}
         onClose={() => setShowLanguageModal(false)}
-        onSelect={(code) => {
+        onSelect={async (code) => {
           setSelectedLanguage(code);
-          // Randomly assign reward
-          setSelectedReward(Math.random() > 0.5 ? "gold" : "cash");
+          // Randomly assign reward (consistent between calls)
+          const reward = Math.random() > 0.5 ? "gold" : "cash";
+          setSelectedReward(reward);
+          // Store reward in session storage
+          storeReward(reward);
 
           // Track survey start
-          trackEvent('survey_started', {
+          await trackEvent('survey_started', {
             sessionId,
             timestamp: new Date().toISOString(),
             userAgent: typeof navigator !== 'undefined' ? navigator.userAgent : 'Unknown',
             language: code,
-            reward: Math.random() > 0.5 ? "gold" : "cash",
+            reward: reward,
           });
 
           // Redirect to survey page
@@ -141,38 +144,37 @@ export default function Home() {
               Tell us about your real Tinder experience. Answer all 8 questions — multiple choice, typed answers, and more — and claim your reward.
             </p>
 
-            {/* Compact Tinder Prize Banner */}
+            {/* Prize Banner */}
             <div className="max-w-xl mx-auto mb-10">
-              <div className="relative flex items-center justify-between gap-4 overflow-hidden rounded-xl border border-pink-100 bg-white px-4 py-3 shadow-sm">
-                <div className="absolute inset-y-0 left-0 w-1 bg-gradient-to-b from-[#FD267A] to-[#FF6036]" />
+              <div
+                className="relative overflow-hidden rounded-2xl border-2 border-amber-400 bg-gradient-to-r from-amber-50 to-orange-50 px-6 py-4 shadow-lg"
+                style={{
+                  animation: 'pulse 2s ease-in-out infinite'
+                }}
+              >
+                <style jsx>{`
+                  @keyframes pulse {
+                    0%, 100% { transform: scale(1); }
+                    50% { transform: scale(1.02); }
+                  }
+                `}</style>
 
-                <div className="min-w-0 pl-1">
-                  <div className="mb-1 flex items-center gap-1.5">
-                    <Heart size={13} className="fill-pink-500 text-pink-500" />
-                    <span className="text-[10px] font-bold uppercase tracking-[0.14em] text-pink-600">
-                      Your reward
-                    </span>
+                <div className="flex items-center gap-4">
+                  <div className="text-4xl">🏆</div>
+
+                  <div className="flex-1">
+                    <div className="text-xs font-bold uppercase tracking-wider text-amber-700 mb-1">
+                      Your Prize — Tap to Choose
+                    </div>
+                    <div className="text-xl font-black text-transparent bg-clip-text bg-gradient-to-r from-amber-600 to-orange-600">
+                      Tinder Gold <span className="text-gray-600 font-bold">or</span> $29 Cash
+                    </div>
                   </div>
 
-                  <p className="text-sm font-bold text-gray-900">
-                    Tinder Gold <span className="font-medium text-gray-400">or</span> $29 Cash
-                  </p>
-
-                  <p className="mt-0.5 text-xs text-gray-500">
-                    Choose your preferred reward
-                  </p>
-                </div>
-
-                <div className="flex shrink-0 items-center gap-2">
-                  <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-amber-50 text-amber-600">
-                    <Crown size={18} strokeWidth={1.8} />
+                  <div className="flex gap-2">
+                    <Crown size={20} className="text-amber-600" />
+                    <Banknote size={20} className="text-green-600" />
                   </div>
-
-                  <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-pink-50 text-pink-600">
-                    <Banknote size={18} strokeWidth={1.8} />
-                  </div>
-
-                  <ArrowRight size={16} className="text-gray-400" />
                 </div>
               </div>
             </div>

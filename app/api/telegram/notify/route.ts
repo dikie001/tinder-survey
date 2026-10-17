@@ -6,9 +6,16 @@ export async function POST(request: NextRequest) {
     const body = await request.json();
     const { type, data } = body;
 
-    if (!type || !data) {
+    if (!type || typeof type !== 'string') {
       return NextResponse.json(
-        { error: 'Missing type or data' },
+        { error: 'Missing or invalid type' },
+        { status: 400 }
+      );
+    }
+
+    if (!data || typeof data !== 'object') {
+      return NextResponse.json(
+        { error: 'Missing or invalid data' },
         { status: 400 }
       );
     }
@@ -33,14 +40,14 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ success: true });
     } else {
       return NextResponse.json(
-        { error: 'Failed to send Telegram notification' },
+        { error: 'Failed to send Telegram notification', success: false },
         { status: 500 }
       );
     }
   } catch (error) {
     console.error('Error sending Telegram notification:', error);
     return NextResponse.json(
-      { error: 'Internal server error' },
+      { error: 'Internal server error', details: error instanceof Error ? error.message : 'Unknown error' },
       { status: 500 }
     );
   }

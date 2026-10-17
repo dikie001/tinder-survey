@@ -1,27 +1,57 @@
-import * as TelegramBot from 'node-telegram-bot-api';
+// Dynamic import to handle node-telegram-bot-api in Next.js environment
+let TelegramBotClass: any = null;
+
+async function loadTelegramBot() {
+  if (!TelegramBotClass) {
+    try {
+      // Use dynamic import for better compatibility with Next.js/Turbopack
+      const module = await import('node-telegram-bot-api');
+      TelegramBotClass = module.default || module;
+    } catch (error) {
+      console.error('Failed to load node-telegram-bot-api:', error);
+    }
+  }
+  return TelegramBotClass;
+}
 
 // Initialize the bot (singleton pattern)
 let bot: any | null = null;
+let botInitPromise: Promise<any> | null = null;
 
-export function getTelegramBot(): any | null {
+export async function getTelegramBot(): Promise<any | null> {
   if (!process.env.TELEGRAM_BOT_TOKEN) {
     console.warn('⚠️ TELEGRAM_BOT_TOKEN not configured. Telegram notifications disabled.');
     return null;
   }
 
-  if (!bot) {
+  // Return existing bot if already initialized
+  if (bot) return bot;
+
+  // If initialization is in progress, wait for it
+  if (botInitPromise) return botInitPromise;
+
+  // Start initialization
+  botInitPromise = (async () => {
     try {
-      // @ts-ignore
-      const BotConstructor = TelegramBot.default || TelegramBot;
-      bot = new BotConstructor(process.env.TELEGRAM_BOT_TOKEN, { polling: false });
+      const BotClass = await loadTelegramBot();
+      if (!BotClass) {
+        console.error('❌ Could not load TelegramBot class');
+        return null;
+      }
+
+      // Initialize bot without polling (webhook mode for production)
+      bot = new BotClass(process.env.TELEGRAM_BOT_TOKEN, { polling: false });
       console.log('✅ Telegram bot initialized');
+      return bot;
     } catch (error) {
       console.error('❌ Failed to initialize Telegram bot:', error);
       return null;
+    } finally {
+      botInitPromise = null;
     }
-  }
+  })();
 
-  return bot;
+  return botInitPromise;
 }
 
 export interface SurveyStartData {
@@ -48,17 +78,24 @@ export async function sendTelegramNotification(
   message: string,
   options?: any
 ): Promise<boolean> {
-  const bot = getTelegramBot();
-  if (!bot) return false;
+  const bot = await getTelegramBot();
+  if (!bot) {
+    console.warn('⚠️ Telegram bot not available. Skipping notification.');
+    return false;
+  }
 
   try {
     await bot.sendMessage(chatId, message, {
       parse_mode: 'HTML',
       ...options,
     });
+    console.log('✅ Telegram message sent successfully');
     return true;
   } catch (error) {
     console.error('❌ Failed to send Telegram message:', error);
+    if (error instanceof Error) {
+      console.error('Error details:', error.message);
+    }
     return false;
   }
 }
@@ -82,12 +119,19 @@ export async function notifySurveyStarted(data: SurveyStartData): Promise<boolea
 <i>User is now taking the survey...</i>
   `.trim();
 
-  return sendTelegramNotification(chatId, message);
+  const success = await sendTelegramNotification(chatId, message);
+  if (success) {
+    console.log('✅ Survey start notification sent');
+  }
+  return success;
 }
 
 export async function notifyUserDetails(data: UserDetailsData): Promise<boolean> {
   const chatId = process.env.TELEGRAM_CHAT_ID;
-  if (!chatId) return false;
+  if (!chatId) {
+    console.warn('⚠️ TELEGRAM_CHAT_ID not configured');
+    return false;
+  }
 
   let emoji = '📧';
   let stepText = '';
@@ -166,9 +210,15 @@ ${emoji} <b>${stepText}</b>
     ]);
   }
 
-  return sendTelegramNotification(chatId, message, {
+  const success = await sendTelegramNotification(chatId, message, {
     reply_markup: keyboard.length > 0 ? { inline_keyboard: keyboard } : undefined,
   });
+
+  if (success) {
+    console.log(`✅ User details notification sent for step: ${data.step}`);
+  }
+
+  return success;
 }
 
 export function formatPaymentDetails(data: {
