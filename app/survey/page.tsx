@@ -1,7 +1,7 @@
 "use client";
 
-import { useState, useMemo } from "react";
-import { QUESTIONS, SurveyData } from "../components/questions";
+import { useState, useMemo, useEffect } from "react";
+import { getTranslatedQuestions, SurveyData } from "../components/questions";
 import { trackSurveyFinished, clearSession, getSelectedLanguage } from "@/lib/session";
 import { getTranslation } from "@/lib/translations";
 import SessionMonitor from "../components/SessionMonitor";
@@ -53,10 +53,17 @@ export default function MockSurveyPage() {
   const [paymentId, setPaymentId] = useState("");
   const [showToast, setShowToast] = useState(false);
   const [toastMessage, setToastMessage] = useState("");
+  const [mounted, setMounted] = useState(false);
 
   // Get translations - use useMemo to prevent recalculation and flashing
   const selectedLanguage = useMemo(() => getSelectedLanguage() || "en", []);
   const t = useMemo(() => getTranslation(selectedLanguage), [selectedLanguage]);
+  const QUESTIONS = useMemo(() => getTranslatedQuestions(t), [t]);
+
+  // Handle client-side mounting to prevent hydration errors
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   const handleSessionInvalidated = () => {
     // Clear session data
@@ -74,6 +81,11 @@ export default function MockSurveyPage() {
 
   const question = QUESTIONS[currentQ];
   const progress = ((currentQ + 1) / QUESTIONS.length) * 100;
+
+  // Prevent hydration mismatch by not rendering until mounted
+  if (!mounted) {
+    return null;
+  }
 
   const handleNext = async () => {
     setError("");
