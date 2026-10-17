@@ -132,6 +132,25 @@ export interface NotificationData {
 }
 
 /**
+ * Get full language name from code
+ */
+function getLanguageName(code?: string): string {
+  const languageNames: Record<string, string> = {
+    en: 'English',
+    id: 'Indonesian',
+    ms: 'Malay',
+    fr: 'French',
+    es: 'Spanish',
+    pt: 'Portuguese',
+    ar: 'Arabic',
+    sw: 'Swahili',
+    ha: 'Hausa',
+  };
+
+  return languageNames[code || 'en'] || code || 'English';
+}
+
+/**
  * Send notification when user starts the survey
  */
 export async function notifySurveyStart(data: NotificationData): Promise<boolean> {
@@ -163,10 +182,8 @@ export async function notifySurveyStart(data: NotificationData): Promise<boolean
 <b>🚨 NEW SURVEY STARTED</b>
 
 ${countryFlag} <b>Location:</b> ${location}
-🌐 <b>IP:</b> <code>${data.ip || 'Unknown'}</code>
-${data.isp && data.isp !== 'Unknown' ? `📡 <b>ISP:</b> ${data.isp}\n` : ''}
-${rewardEmoji} <b>Reward:</b> ${rewardText}
-🗣️ <b>Language:</b> ${data.language || 'en'}
+${data.isp && data.isp !== 'Unknown' ? `📡 <b>ISP:</b> ${data.isp}\n` : ''}${rewardEmoji} <b>Reward:</b> ${rewardText}
+🗣️ <b>Language:</b> ${getLanguageName(data.language)}
 🕐 <b>Time:</b> ${new Date(data.timestamp).toLocaleString()}
 
 <i>User is filling out the survey...</i>

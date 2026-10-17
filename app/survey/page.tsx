@@ -3,32 +3,13 @@
 import { useState, useMemo, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useMutation } from "convex/react";
+import Image from "next/image";
 import { getTranslatedQuestions, SurveyData } from "../components/questions";
 import { trackSurveyFinished, clearSession, getSelectedLanguage, getSessionId } from "@/lib/session";
 import { getTranslation } from "@/lib/translations";
 import { api } from "@/convex/_generated/api";
 import SessionMonitor from "../components/SessionMonitor";
 import Toast from "../components/Toast";
-
-// ─── Tinder Logo ───────────────────────────────────────────────────────────────
-function TinderLogo({ size = 40 }: { size?: number }) {
-  const id = "logo";
-  return (
-    <svg width={size} height={size} viewBox="0 0 512 512" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <defs>
-        <linearGradient id={`${id}-a`} x1="50%" y1="0%" x2="50%" y2="100%">
-          <stop offset="0%" stopColor="#FF7854" />
-          <stop offset="100%" stopColor="#FD267A" />
-        </linearGradient>
-      </defs>
-      <path
-        d="M256 32 C256 32 160 144 160 224 C160 282 188 328 224 352 C216 336 212 316 212 296 C212 252 240 208 256 184 C272 208 300 252 300 296 C300 316 296 336 288 352 C324 328 352 282 352 224 C352 144 256 32 256 32Z"
-        fill={`url(#${id}-a)`}
-      />
-      <path d="M256 340 C256 340 196 360 196 408 C196 452 222 480 256 480 C290 480 316 452 316 408 C316 360 256 340 256 340Z" fill={`url(#${id}-a)`} />
-    </svg>
-  );
-}
 
 // ─── Survey steps ──────────────────────────────────────────────────────────────
 type Step = "survey" | "email-verify" | "phone-verify" | "payment" | "success" | "error";
@@ -130,7 +111,13 @@ export default function MockSurveyPage() {
       <div className="min-h-screen flex items-center justify-center" style={{ background: "linear-gradient(135deg, #FFF5F7, #FFF, #FDF4FF)" }}>
         <div className="text-center">
           <div className="inline-block mb-4">
-            <TinderLogo size={48} />
+            <Image
+              src="/tinder.png"
+              alt="Tinder Logo"
+              width={48}
+              height={48}
+              className="flex-shrink-0"
+            />
           </div>
           <div className="animate-pulse">
             <div className="h-2 w-48 bg-gradient-to-r from-pink-300 to-pink-500 rounded-full mb-3"></div>
@@ -224,7 +211,13 @@ export default function MockSurveyPage() {
       <header style={{ background: "rgba(255,255,255,0.95)", backdropFilter: "blur(10px)", borderBottom: "1px solid rgba(0,0,0,0.05)", padding: "16px 20px" }}>
         <div className="max-w-4xl mx-auto flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <TinderLogo size={32} />
+            <Image
+              src="/tinder.png"
+              alt="Tinder Logo"
+              width={32}
+              height={32}
+              className="flex-shrink-0"
+            />
             <span style={{ fontSize: "20px", fontWeight: 800, color: "#FF5E78", letterSpacing: "-0.03em" }}>tinder</span>
           </div>
           <span style={{ fontSize: "13px", color: "#9CA3AF", fontWeight: 600 }}>{t.experienceSurvey}</span>
