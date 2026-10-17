@@ -1,0 +1,17 @@
+{
+  "name": "Tinder Experience Survey",
+  "short_name": "Tinder Survey",
+  "description": "Help us improve your Tinder experience",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#FFFFFF",
+  "theme_color": "#FF6B6B",
+  "icons": [
+    {
+      "src": "/tinder.png",
+      "sizes": "any",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
