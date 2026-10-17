@@ -241,7 +241,7 @@ export default function Home() {
                   storeReward(newReward);
                 }}
                 className={`relative px-8 py-4 rounded-2xl font-bold text-lg transition-all duration-300 shadow-lg hover:shadow-xl hover:scale-105 animate-subtle-pulse ${selectedReward === 'gold'
-                  ? 'bg-gradient-to-r from-amber-400 to-yellow-500 text-white'
+                  ? 'bg-gradient-to-r from-yellow-500 via-amber-500 to-yellow-600 text-white'
                   : 'bg-gradient-to-r from-green-500 to-emerald-600 text-white'
                   }`}
               >
