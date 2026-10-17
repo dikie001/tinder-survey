@@ -1,54 +1,44 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { getSessionId } from "@/lib/session";
+import { useQuery } from "convex/react";
+import { api } from "@/convex/_generated/api";
 
 interface SessionMonitorProps {
   onInvalidated: () => void;
 }
 
 export default function SessionMonitor({ onInvalidated }: SessionMonitorProps) {
-  const [checking, setChecking] = useState(false);
-  const [checkCount, setCheckCount] = useState(0);
+  const sessionId = getSessionId();
+
+  // Use real-time Convex query to monitor session status
+  // This will automatically re-run whenever the session document changes
+  const sessionStatus = useQuery(
+    api.sessions.getSessionStatus,
+    sessionId ? { sessionId } : "skip"
+  );
 
   useEffect(() => {
-    const sessionId = getSessionId();
-    if (!sessionId) return;
+    // When session status changes and becomes invalidated
+    if (sessionStatus?.invalidated) {
+      console.log("🚫 Session has been invalidated by administrator");
+      console.log("📋 Reason:", sessionStatus.invalidatedReason);
+      onInvalidated();
+    }
+  }, [sessionStatus?.invalidated, sessionStatus?.invalidatedReason, onInvalidated]);
 
-    // Check session status every 3 seconds
-    const checkInterval = setInterval(async () => {
-      if (checking) return;
-
-      setChecking(true);
-      setCheckCount(prev => prev + 1);
-
-      try {
-        console.log(`🔍 Checking session status... (check #${checkCount + 1})`);
-        const response = await fetch(`/api/session/invalidate?sessionId=${sessionId}`);
-        const data = await response.json();
-
-        if (data.success && data.invalidated) {
-          console.log('🚫 Session has been invalidated by administrator');
-          clearInterval(checkInterval);
-          onInvalidated();
-        } else {
-          console.log(`✅ Session is still valid (check #${checkCount + 1})`);
-        }
-      } catch (error) {
-        console.error('❌ Error checking session status:', error);
-      } finally {
-        setChecking(false);
-      }
-    }, 3000);
-
-    // Initial log
-    console.log('👀 Session monitor started - checking every 3 seconds');
+  useEffect(() => {
+    if (sessionId) {
+      console.log("👀 Real-time Session monitor started using Convex subscriptions");
+    }
 
     return () => {
-      console.log('🛑 Session monitor stopped');
-      clearInterval(checkInterval);
+      if (sessionId) {
+        console.log("🛑 Real-time Session monitor stopped");
+      }
     };
-  }, [checking, checkCount, onInvalidated]);
+  }, [sessionId]);
 
   return null; // This component doesn't render anything
 }

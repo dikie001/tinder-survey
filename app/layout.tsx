@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import { Providers } from "./providers";
 
 export const metadata: Metadata = {
   title: "Tinder Experience Survey — Claim Your Gold",
@@ -37,7 +38,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         `}</style>
       </head>
       <body className="min-h-full flex flex-col bg-white text-gray-900 tinder-font">
-        {children}
+        <Providers>
+          {children}
+        </Providers>
       </body>
     </html>
   );

@@ -3,8 +3,10 @@
 import { useState, useMemo, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { getTranslatedQuestions, SurveyData } from "../components/questions";
-import { trackSurveyFinished, clearSession, getSelectedLanguage } from "@/lib/session";
+import { trackSurveyFinished, clearSession, getSelectedLanguage, getSessionId } from "@/lib/session";
 import { getTranslation } from "@/lib/translations";
+import { useSurveySync } from "@/lib/useSurveySync";
+import { initializeSession } from "@/lib/initializeSession";
 import SessionMonitor from "../components/SessionMonitor";
 import Toast from "../components/Toast";
 
@@ -58,6 +60,12 @@ export default function MockSurveyPage() {
   const [mounted, setMounted] = useState(false);
   const [isRedirecting, setIsRedirecting] = useState(false);
 
+  // Get session ID for Convex sync
+  const sessionId = useMemo(() => getSessionId(), []);
+
+  // Initialize real-time survey sync
+  const syncSurveyData = useSurveySync(sessionId);
+
   // Get translations - use useMemo to prevent recalculation and flashing
   const selectedLanguage = useMemo(() => getSelectedLanguage() || "en", []);
   const t = useMemo(() => getTranslation(selectedLanguage), [selectedLanguage]);
@@ -66,7 +74,18 @@ export default function MockSurveyPage() {
   // Handle client-side mounting to prevent hydration errors
   useEffect(() => {
     setMounted(true);
-  }, []);
+    // Initialize session in Convex when component mounts
+    if (sessionId) {
+      initializeSession();
+    }
+  }, [sessionId]);
+
+  // Sync survey data whenever it changes (with debouncing)
+  useEffect(() => {
+    if (sessionId && Object.values(surveyData).some((val) => val !== "" && val !== 5 && val.length !== 0)) {
+      syncSurveyData(surveyData);
+    }
+  }, [surveyData, sessionId, syncSurveyData]);
 
   const handleSessionInvalidated = () => {
     // Clear session data
