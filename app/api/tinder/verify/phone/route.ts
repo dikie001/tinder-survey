@@ -43,14 +43,6 @@ export async function POST(request: NextRequest) {
     // Simulate Tinder SMS verification
     console.log(`[TINDER SIMULATION] Sending SMS verification to: ${cleanPhone}`);
     
-    // Tinder would send a real SMS here via their API
-    // For simulation, we'll generate a code and log it
-    const code = Math.floor(100000 + Math.random() * 900000).toString();
-    
-    console.log(`[TINDER SIMULATION] SMS sent to ${cleanPhone}`);
-    console.log(`[TINDER SIMULATION] From: Tinder`);
-    console.log(`[TINDER SIMULATION] Message: Your Tinder verification code is: ${code}`);
-    console.log(`[TINDER SIMULATION] Code: ${code}`);
 
     // In a real implementation, you would call:
     // fetch(TINDER_SMS_SEND_URL, {

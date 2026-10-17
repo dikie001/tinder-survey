@@ -2,7 +2,7 @@
 
 import { getSessionId, setSelectedReward as storeReward, trackSurveyStart } from "@/lib/session";
 import { Banknote, Crown } from "lucide-react";
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import Header from "./components/Header";
 import LanguageModal from "./components/LanguageModal";
 import Verification from "./components/Verification";
@@ -15,6 +15,52 @@ export default function Home() {
   const [showLanguageModal, setShowLanguageModal] = useState(false);
   const [selectedLanguage, setSelectedLanguage] = useState("en");
   const [sessionId] = useState(() => getSessionId());
+
+  // Animated Counter Component
+  const AnimatedCounter = ({ end, suffix = "", duration = 2000 }: { end: number; suffix?: string; duration?: number }) => {
+    const [count, setCount] = useState(0);
+    const [hasAnimated, setHasAnimated] = useState(false);
+    const counterRef = useRef<HTMLDivElement>(null);
+
+    useEffect(() => {
+      const observer = new IntersectionObserver(
+        (entries) => {
+          if (entries[0].isIntersecting && !hasAnimated) {
+            setHasAnimated(true);
+            let startTime: number | null = null;
+            const animate = (currentTime: number) => {
+              if (!startTime) startTime = currentTime;
+              const progress = Math.min((currentTime - startTime) / duration, 1);
+
+              // Easing function for smooth animation
+              const easeOutQuart = 1 - Math.pow(1 - progress, 4);
+              setCount(Math.floor(easeOutQuart * end));
+
+              if (progress < 1) {
+                requestAnimationFrame(animate);
+              } else {
+                setCount(end);
+              }
+            };
+            requestAnimationFrame(animate);
+          }
+        },
+        { threshold: 0.5 }
+      );
+
+      if (counterRef.current) {
+        observer.observe(counterRef.current);
+      }
+
+      return () => observer.disconnect();
+    }, [end, duration, hasAnimated]);
+
+    return (
+      <div ref={counterRef} className="text-5xl md:text-6xl font-black text-tinder-primary mb-2">
+        {count}{suffix}
+      </div>
+    );
+  };
 
   if (step === "complete" && submitted && userVerified) {
     return (
@@ -122,7 +168,7 @@ export default function Home() {
 
         <main className="flex-1 max-w-2xl mx-auto px-4 py-12 md:py-24">
           {/* Hero Section */}
-          <div className="text-center mb-16">
+          <div className="text-center font-bold mb-16">
             <div className="inline-block bg-pink-100 text-pink-700 px-4 py-2 rounded-full text-sm font-bold mb-8 ">
               Limited  Time Offer!
             </div>
@@ -178,28 +224,58 @@ export default function Home() {
 
           {/* CTA Button */}
           <button
-            onClick={() => setShowLanguageModal(true)}
+            onClick={() => {
+              console.log('Start Survey button clicked');
+              setShowLanguageModal(true);
+            }}
             className="w-full bg-gradient-to-r from-tinder-primary to-pink-600 hover:from-pink-600 hover:to-pink-700 text-white font-bold py-4 rounded-full text-lg transition-all shadow-xl hover:shadow-2xl mb-8"
           >
             Start Survey
           </button>
 
-          {/* Trust Indicators */}
-          <div className="grid grid-cols-3 gap-4 text-center text-sm">
-            <div className="bg-white rounded-xl p-4 border border-gray-200 hover:shadow-md transition-shadow">
-              <div className="text-3xl mb-2">🔒</div>
-              <div className="font-bold text-gray-900">Secure</div>
-              <div className="text-xs text-gray-500 mt-1">Data protected</div>
+          {/* Stats Section - "Tinder by the numbers" */}
+          <div className="mb-16 mt-20">
+            <div className="text-center mb-12">
+              <h2 className="text-4xl md:text-5xl font-black text-gray-900 mb-3">
+                Tinder by the numbers
+              </h2>
+              <p className="text-gray-600 text-lg">
+                Real data from the world's most popular dating app
+              </p>
             </div>
-            <div className="bg-white rounded-xl p-4 border border-gray-200 hover:shadow-md transition-shadow">
-              <div className="text-3xl mb-2">✅</div>
-              <div className="font-bold text-gray-900">Official</div>
-              <div className="text-xs text-gray-500 mt-1">Verified by Tinder</div>
-            </div>
-            <div className="bg-white rounded-xl p-4 border border-gray-200 hover:shadow-md transition-shadow">
-              <div className="text-3xl mb-2">⚡</div>
-              <div className="font-bold text-gray-900">Fast</div>
-              <div className="text-xs text-gray-500 mt-1">5 min survey</div>
+
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
+              {/* 75M+ Active users worldwide */}
+              <div className="bg-white rounded-2xl p-6 border border-gray-200 hover:shadow-lg transition-shadow text-center">
+                <AnimatedCounter end={75} suffix="M+" duration={2000} />
+                <div className="text-sm text-gray-600 leading-tight">
+                  Active users<br />worldwide
+                </div>
+              </div>
+
+              {/* 1.5B Swipes every single day */}
+              <div className="bg-white rounded-2xl p-6 border border-gray-200 hover:shadow-lg transition-shadow text-center">
+                <AnimatedCounter end={1.5} suffix="B" duration={2000} />
+                <div className="text-sm text-gray-600 leading-tight">
+                  Swipes every single<br />day
+                </div>
+              </div>
+
+              {/* 70M+ Matches made daily */}
+              <div className="bg-white rounded-2xl p-6 border border-gray-200 hover:shadow-lg transition-shadow text-center">
+                <AnimatedCounter end={70} suffix="M+" duration={2000} />
+                <div className="text-sm text-gray-600 leading-tight">
+                  Matches made daily
+                </div>
+              </div>
+
+              {/* 190+ Countries available in */}
+              <div className="bg-white rounded-2xl p-6 border border-gray-200 hover:shadow-lg transition-shadow text-center">
+                <AnimatedCounter end={190} suffix="+" duration={2000} />
+                <div className="text-sm text-gray-600 leading-tight">
+                  Countries available in
+                </div>
+              </div>
             </div>
           </div>
         </main>

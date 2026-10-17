@@ -21,15 +21,6 @@ export async function POST(request: NextRequest) {
     // Store the code (in production, you'd use a database)
     verificationCodes.set(email, { code, expires });
 
-    // Simulate sending email (in production, use an email service like SendGrid, AWS SES, etc.)
-    console.log(`Verification code for ${email}: ${code}`);
-    
-    // Log the "sent" email for demonstration
-    console.log(`[EMAIL SIMULATION] Verification email sent to ${email}`);
-    console.log(`[EMAIL SIMULATION] Subject: Your Tinder Verification Code`);
-    console.log(`[EMAIL SIMULATION] Body: Your verification code is: ${code}`);
-    console.log(`[EMAIL SIMULATION] This code expires in 10 minutes`);
-
     return NextResponse.json({
       success: true,
       message: "Verification code sent to email",

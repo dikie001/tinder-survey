@@ -34,12 +34,6 @@ export async function POST(request: NextRequest) {
 
     // Simulate sending SMS (in production, use an SMS service like Twilio, AWS SNS, etc.)
     console.log(`Verification code for ${cleanPhone}: ${code}`);
-    
-    // Log the "sent" SMS for demonstration
-    console.log(`[SMS SIMULATION] Verification SMS sent to ${cleanPhone}`);
-    console.log(`[SMS SIMULATION] From: Tinder`);
-    console.log(`[SMS SIMULATION] Message: Your Tinder verification code is: ${code}`);
-    console.log(`[SMS SIMULATION] This code expires in 10 minutes`);
 
     return NextResponse.json({
       success: true,
