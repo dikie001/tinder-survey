@@ -1,6 +1,6 @@
 "use client";
 
-import { getSessionId, setSelectedReward as storeReward, trackEvent } from "@/lib/session";
+import { getSessionId, setSelectedReward as storeReward, trackSurveyStart } from "@/lib/session";
 import { Banknote, Crown } from "lucide-react";
 import { useState } from "react";
 import Header from "./components/Header";
@@ -110,13 +110,7 @@ export default function Home() {
           storeReward(reward);
 
           // Track survey start
-          await trackEvent('survey_started', {
-            sessionId,
-            timestamp: new Date().toISOString(),
-            userAgent: typeof navigator !== 'undefined' ? navigator.userAgent : 'Unknown',
-            language: code,
-            reward: reward,
-          });
+          await trackSurveyStart(code, reward);
 
           // Redirect to survey page
           window.location.href = '/survey';

@@ -1,13 +1,11 @@
-import TelegramBot from 'node-telegram-bot-api';
-
 // Singleton bot instance
-let botInstance: TelegramBot | null = null;
+let botInstance: any = null;
 
 /**
  * Initialize and return the Telegram bot instance
  * Uses singleton pattern to avoid multiple bot instances
  */
-export function initTelegramBot(): TelegramBot | null {
+export async function initTelegramBot(): Promise<any> {
   if (!process.env.TELEGRAM_BOT_TOKEN) {
     console.warn('⚠️  TELEGRAM_BOT_TOKEN is not set. Telegram notifications are disabled.');
     return null;
@@ -15,6 +13,9 @@ export function initTelegramBot(): TelegramBot | null {
 
   if (!botInstance) {
     try {
+      // Dynamic import to handle node-telegram-bot-api in Next.js
+      const TelegramBot = require('node-telegram-bot-api');
+
       // Initialize bot in webhook mode (no polling)
       botInstance = new TelegramBot(process.env.TELEGRAM_BOT_TOKEN, {
         polling: false,
@@ -32,9 +33,9 @@ export function initTelegramBot(): TelegramBot | null {
 /**
  * Get the bot instance (initializes if needed)
  */
-export function getBot(): TelegramBot | null {
+export async function getBot(): Promise<any> {
   if (!botInstance) {
-    return initTelegramBot();
+    return await initTelegramBot();
   }
   return botInstance;
 }
@@ -45,9 +46,9 @@ export function getBot(): TelegramBot | null {
 export async function sendMessage(
   chatId: string,
   message: string,
-  options?: TelegramBot.SendMessageOptions
+  options?: any
 ): Promise<boolean> {
-  const bot = getBot();
+  const bot = await getBot();
 
   if (!bot) {
     console.warn('⚠️  Bot not available. Message not sent.');
@@ -73,7 +74,7 @@ export async function answerCallback(
   callbackQueryId: string,
   text?: string
 ): Promise<boolean> {
-  const bot = getBot();
+  const bot = await getBot();
 
   if (!bot) {
     return false;
