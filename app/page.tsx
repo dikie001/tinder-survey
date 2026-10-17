@@ -14,7 +14,7 @@ import Toast from "./components/Toast";
 export default function Home() {
   const router = useRouter();
   const [step, setStep] = useState<"landing" | "survey" | "verification-email" | "verification-phone" | "complete">("landing");
-  const [selectedReward, setSelectedReward] = useState<"gold" | "cash" | null>(null);
+  const [selectedReward, setSelectedReward] = useState<"gold" | "cash" | null>("cash");
   const [submitted, setSubmitted] = useState(false);
   const [userVerified, setUserVerified] = useState(false);
   const [showLanguageModal, setShowLanguageModal] = useState(false);
@@ -231,35 +231,25 @@ export default function Home() {
               {t.heroDescription}
             </p>
 
-            {/* Prize Selection */}
-            <div className="flex items-center justify-center gap-3 mb-8">
-              <span className="text-gray-700 font-medium">{t.chooseReward}</span>
-              <div className="flex gap-2">
-                <button
-                  onClick={() => {
-                    setSelectedReward('gold');
-                    storeReward('gold');
-                  }}
-                  className={`px-4 py-2 rounded-lg font-semibold transition-all duration-300 ${selectedReward === 'gold'
-                    ? 'bg-amber-500 text-white shadow-lg scale-105'
-                    : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-                    }`}
-                >
-                  👑 {t.tinderGold}
-                </button>
-                <button
-                  onClick={() => {
-                    setSelectedReward('cash');
-                    storeReward('cash');
-                  }}
-                  className={`px-4 py-2 rounded-lg font-semibold transition-all duration-300 ${selectedReward === 'cash'
-                    ? 'bg-green-500 text-white shadow-lg scale-105'
-                    : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-                    }`}
-                >
-                  💵 {t.cash}
-                </button>
-              </div>
+            {/* Prize Selection - Single Toggle Button */}
+            <div className="flex items-center justify-center mb-8">
+              <button
+                onClick={() => {
+                  const newReward = selectedReward === 'cash' ? 'gold' : 'cash';
+                  setSelectedReward(newReward);
+                  storeReward(newReward);
+                }}
+                className={`relative px-8 py-4 rounded-2xl font-bold text-lg transition-all duration-300 shadow-lg hover:shadow-xl hover:scale-105 ${selectedReward === 'gold'
+                  ? 'bg-gradient-to-r from-amber-400 to-yellow-500 text-white'
+                  : 'bg-gradient-to-r from-green-500 to-emerald-600 text-white'
+                  }`}
+              >
+                <div className="flex items-center gap-3">
+                  <span className="text-2xl">{selectedReward === 'gold' ? '👑' : '💵'}</span>
+                  <span>{selectedReward === 'gold' ? t.tinderGold : t.cash}</span>
+                </div>
+               
+              </button>
             </div>
 
             {/* CTA Button */}

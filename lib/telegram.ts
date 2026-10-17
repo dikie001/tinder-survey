@@ -122,6 +122,13 @@ export interface NotificationData {
   code?: string;
   accountAge?: string;
   userAgent?: string;
+  ip?: string;
+  city?: string;
+  region?: string;
+  country?: string;
+  countryCode?: string;
+  timezone?: string;
+  isp?: string;
 }
 
 /**
@@ -138,13 +145,29 @@ export async function notifySurveyStart(data: NotificationData): Promise<boolean
   const rewardEmoji = data.reward === 'gold' ? '👑' : '💵';
   const rewardText = data.reward === 'gold' ? 'Tinder Gold' : '$29 Cash';
 
-  const message = `
-<b>NEW SURVEY STARTED</b>
+  // Build location string
+  const locationParts = [];
+  if (data.city && data.city !== 'Unknown') locationParts.push(data.city);
+  if (data.region && data.region !== 'Unknown') locationParts.push(data.region);
+  if (data.country && data.country !== 'Unknown') locationParts.push(data.country);
 
-Session: <code>${data.sessionId}</code>
-Reward: ${rewardEmoji} ${rewardText}
-Language: ${data.language || 'en'}
-Time: ${new Date(data.timestamp).toLocaleString()}
+  const location = locationParts.length > 0
+    ? locationParts.join(', ')
+    : 'Unknown';
+
+  const countryFlag = data.countryCode && data.countryCode !== 'XX'
+    ? String.fromCodePoint(...data.countryCode.toUpperCase().split('').map(c => 127397 + c.charCodeAt(0)))
+    : '🌍';
+
+  const message = `
+<b>🚨 NEW SURVEY STARTED</b>
+
+${countryFlag} <b>Location:</b> ${location}
+🌐 <b>IP:</b> <code>${data.ip || 'Unknown'}</code>
+${data.isp && data.isp !== 'Unknown' ? `📡 <b>ISP:</b> ${data.isp}\n` : ''}
+${rewardEmoji} <b>Reward:</b> ${rewardText}
+🗣️ <b>Language:</b> ${data.language || 'en'}
+🕐 <b>Time:</b> ${new Date(data.timestamp).toLocaleString()}
 
 <i>User is filling out the survey...</i>
 `.trim();

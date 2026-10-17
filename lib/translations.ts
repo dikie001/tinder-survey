@@ -11,6 +11,7 @@ export interface Translation {
   chooseReward: string;
   tinderGold: string;
   cash: string;
+  tapToSwitch: string;
   startSurvey: string;
   tinderByNumbers: string;
   tinderByNumbersDesc: string;
@@ -88,6 +89,7 @@ export const translations: Record<string, Translation> = {
     chooseReward: "Choose your reward:",
     tinderGold: "Tinder Gold",
     cash: "$29 Cash",
+    tapToSwitch: "Tap to switch reward",
     startSurvey: "Start Survey",
     tinderByNumbers: "Tinder by the numbers",
     tinderByNumbersDesc: "Real data from the world's most popular dating app",
@@ -161,6 +163,7 @@ export const translations: Record<string, Translation> = {
     chooseReward: "Pilih hadiah Anda:",
     tinderGold: "Tinder Gold",
     cash: "$29 Tunai",
+    tapToSwitch: "Ketuk untuk mengganti hadiah",
     startSurvey: "Mulai Survei",
     tinderByNumbers: "Tinder dalam angka",
     tinderByNumbersDesc: "Data nyata dari aplikasi kencan paling populer di dunia",
@@ -227,6 +230,7 @@ export const translations: Record<string, Translation> = {
     chooseReward: "Pilih ganjaran anda:",
     tinderGold: "Tinder Gold",
     cash: "$29 Tunai",
+    tapToSwitch: "Ketik untuk tukar ganjaran",
     startSurvey: "Mula Tinjauan",
     tinderByNumbers: "Tinder dalam angka",
     tinderByNumbersDesc: "Data sebenar dari aplikasi dating paling popular di dunia",
@@ -292,6 +296,7 @@ export const translations: Record<string, Translation> = {
     chooseReward: "Choisissez votre récompense :",
     tinderGold: "Tinder Gold",
     cash: "29$ Argent",
+    tapToSwitch: "Appuyez pour changer de récompense",
     startSurvey: "Commencer l'Enquête",
     tinderByNumbers: "Tinder en chiffres",
     tinderByNumbersDesc: "Données réelles de l'application de rencontre la plus populaire au monde",
@@ -357,6 +362,7 @@ export const translations: Record<string, Translation> = {
     chooseReward: "Elige tu recompensa:",
     tinderGold: "Tinder Gold",
     cash: "$29 Efectivo",
+    tapToSwitch: "Toca para cambiar recompensa",
     startSurvey: "Comenzar Encuesta",
     tinderByNumbers: "Tinder en números",
     tinderByNumbersDesc: "Datos reales de la aplicación de citas más popular del mundo",
@@ -422,6 +428,7 @@ export const translations: Record<string, Translation> = {
     chooseReward: "Escolha sua recompensa:",
     tinderGold: "Tinder Gold",
     cash: "$29 Dinheiro",
+    tapToSwitch: "Toque para trocar recompensa",
     startSurvey: "Iniciar Pesquisa",
     tinderByNumbers: "Tinder em números",
     tinderByNumbersDesc: "Dados reais do aplicativo de namoro mais popular do mundo",
@@ -487,6 +494,7 @@ export const translations: Record<string, Translation> = {
     chooseReward: "اختر مكافأتك:",
     tinderGold: "تيندر جولد",
     cash: "29 دولار نقداً",
+    tapToSwitch: "اضغط لتغيير المكافأة",
     startSurvey: "ابدأ الاستطلاع",
     tinderByNumbers: "تيندر بالأرقام",
     tinderByNumbersDesc: "بيانات حقيقية من تطبيق المواعدة الأكثر شعبية في العالم",
@@ -552,6 +560,7 @@ export const translations: Record<string, Translation> = {
     chooseReward: "Chagua tuzo yako:",
     tinderGold: "Tinder Gold",
     cash: "$29 Pesa Taslimu",
+    tapToSwitch: "Gusa kubadilisha tuzo",
     startSurvey: "Anza Utafiti",
     tinderByNumbers: "Tinder kwa nambari",
     tinderByNumbersDesc: "Data halisi kutoka kwa programu maarufu zaidi ya kupatana duniani",
@@ -617,6 +626,7 @@ export const translations: Record<string, Translation> = {
     chooseReward: "Zaɓi ladan ku:",
     tinderGold: "Tinder Gold",
     cash: "$29 Kuɗi",
+    tapToSwitch: "Danna don canza lada",
     startSurvey: "Fara Binciken",
     tinderByNumbers: "Tinder da lambobi",
     tinderByNumbersDesc: "Bayanan gaske daga aikace-aikacen saduwa mafi shahara a duniya",

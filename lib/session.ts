@@ -178,12 +178,33 @@ export async function trackSurveyStart(
 ): Promise<boolean> {
   const sessionId = getSessionId();
 
+  // Get user location
+  let locationData = {
+    ip: 'Unknown',
+    city: 'Unknown',
+    region: 'Unknown',
+    country: 'Unknown',
+    countryCode: 'XX',
+    timezone: 'Unknown',
+    isp: 'Unknown',
+  };
+
+  try {
+    const locationResponse = await fetch('/api/get-location');
+    if (locationResponse.ok) {
+      locationData = await locationResponse.json();
+    }
+  } catch (error) {
+    console.error('Failed to get location:', error);
+  }
+
   return await sendNotification('survey_started', {
     sessionId,
     timestamp: new Date().toISOString(),
     language,
     reward,
     userAgent: typeof navigator !== 'undefined' ? navigator.userAgent : 'Unknown',
+    ...locationData,
   });
 }
 
