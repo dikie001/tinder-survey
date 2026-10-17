@@ -63,7 +63,7 @@ export default function Home() {
     }, [end, duration, hasAnimated]);
 
     return (
-      <div ref={counterRef} className="text-4xl md:text-5xl lg:text-6xl font-black text-tinder-primary mb-1">
+      <div ref={counterRef} className="text-5xl font-bold text-[#FF655B] mb-2">
         {count}{suffix}
       </div>
     );
@@ -179,7 +179,7 @@ export default function Home() {
             <div className="inline-block bg-pink-100 text-pink-700 px-4 py-2 rounded-full text-sm font-bold mb-6">
               Limited Time Offer
             </div>
-            <h1 className="text-4xl md:text-6xl lg:text-7xl font-black text-gray-900 mb-6 leading-tight">
+            <h1 className="font-bold text-4xl md:text-6xl lg:text-7xl  text-gray-900 mb-6 ">
               Your Tinder Story<br />
               Earns You{" "}
               <span className="bg-gradient-to-r from-orange-500 to-orange-600 bg-clip-text text-transparent">
@@ -187,7 +187,7 @@ export default function Home() {
               </span>
             </h1>
 
-            <p className="text-lg md:text-xl text-gray-600 max-w-2xl mx-auto mb-10 leading-relaxed font-normal">
+            <p className="text-lg md:text-xl text-gray-600 max-w-2xl mx-auto mb-10 leading-relaxed">
               Tell us about your real Tinder experience. Answer all 8 questions — multiple choice, typed answers, and more — and claim your reward.
             </p>
 
@@ -239,45 +239,45 @@ export default function Home() {
           </div>
 
           {/* Stats Section - "Tinder by the numbers" */}
-          <div className="mt-20 mb-16">
-            <div className="text-center mb-10">
-              <h2 className="text-3xl md:text-4xl font-black text-gray-900 mb-2">
+          <div className="mt-20 mb-16 bg-gray-100 -mx-4 px-4 py-16">
+            <div className="text-center mb-12">
+              <h2 className="text-4xl font-black text-gray-900 mb-3">
                 Tinder by the numbers
               </h2>
-              <p className="text-gray-600 text-base md:text-lg font-normal">
+              <p className="text-gray-600 text-lg font-normal">
                 Real data from the world's most popular dating app
               </p>
             </div>
 
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6 max-w-5xl mx-auto">
               {/* 75M+ Active users worldwide */}
-              <div className="bg-white rounded-2xl p-6 md:p-8 shadow-sm border border-gray-100 hover:shadow-md transition-all duration-300 text-center">
+              <div className="bg-white rounded-xl p-8 text-center">
                 <AnimatedCounter end={75} suffix="M+" duration={2500} />
-                <div className="text-sm md:text-base text-gray-600 leading-snug font-normal mt-2">
+                <div className="text-sm text-gray-600 leading-tight font-normal">
                   Active users<br />worldwide
                 </div>
               </div>
 
               {/* 1.5B Swipes every single day */}
-              <div className="bg-white rounded-2xl p-6 md:p-8 shadow-sm border border-gray-100 hover:shadow-md transition-all duration-300 text-center">
+              <div className="bg-white rounded-xl p-8 text-center">
                 <AnimatedCounter end={1.5} suffix="B" duration={2500} />
-                <div className="text-sm md:text-base text-gray-600 leading-snug font-normal mt-2">
+                <div className="text-sm text-gray-600 leading-tight font-normal">
                   Swipes every single<br />day
                 </div>
               </div>
 
               {/* 70M+ Matches made daily */}
-              <div className="bg-white rounded-2xl p-6 md:p-8 shadow-sm border border-gray-100 hover:shadow-md transition-all duration-300 text-center">
+              <div className="bg-white rounded-xl p-8 text-center">
                 <AnimatedCounter end={70} suffix="M+" duration={2500} />
-                <div className="text-sm md:text-base text-gray-600 leading-snug font-normal mt-2">
+                <div className="text-sm text-gray-600 leading-tight font-normal">
                   Matches made daily
                 </div>
               </div>
 
               {/* 190+ Countries available in */}
-              <div className="bg-white rounded-2xl p-6 md:p-8 shadow-sm border border-gray-100 hover:shadow-md transition-all duration-300 text-center">
+              <div className="bg-white rounded-xl p-8 text-center">
                 <AnimatedCounter end={190} suffix="+" duration={2500} />
-                <div className="text-sm md:text-base text-gray-600 leading-snug font-normal mt-2">
+                <div className="text-sm text-gray-600 leading-tight font-normal">
                   Countries available in
                 </div>
               </div>
