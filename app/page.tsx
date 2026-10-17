@@ -322,7 +322,7 @@ export default function Home() {
 
         <footer className="border-t border-gray-200 bg-white mt-auto">
           <div className="max-w-7xl mx-auto px-4 md:px-6 py-8 text-center text-sm text-gray-600">
-            <p>© 2026 Tinder. <a href="#" className="text-tinder-primary hover:text-pink-700 font-medium">{t.privacyPolicy}</a> • <a href="#" className="text-tinder-primary hover:text-pink-700 font-medium">{t.terms}</a></p>
+            <p>© 2026 Tinder. <a href="/privacy-policy" className="text-tinder-primary hover:text-pink-700 font-medium">{t.privacyPolicy}</a> • <a href="/terms" className="text-tinder-primary hover:text-pink-700 font-medium">{t.terms}</a></p>
             <p className="mt-2 text-xs text-gray-500">{t.officialSurvey}</p>
           </div>
         </footer>
