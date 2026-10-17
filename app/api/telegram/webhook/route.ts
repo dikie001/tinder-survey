@@ -94,6 +94,8 @@ export async function POST(request: NextRequest) {
       let responseMessage = '';
       let alertText = '';
       let success = false;
+      let action = '';
+      let sessionId = '';
 
       // Parse callback data more carefully
       // Formats:
@@ -106,9 +108,10 @@ export async function POST(request: NextRequest) {
       if (callbackData.startsWith('approve_otp_') || callbackData.startsWith('decline_otp_')) {
         // Format: approve_otp_email_sessionId or decline_otp_phone_sessionId
         const parts = callbackData.split('_');
-        const action = parts[0]; // approve or decline
+        action = parts[0]; // approve or decline
         const otpType = parts[2] as 'email' | 'phone'; // email or phone
         const actualSessionId = parts.slice(3).join('_'); // rest is session ID
+        sessionId = actualSessionId;
 
         if (!actualSessionId) {
           console.warn(`⚠️  Invalid OTP callback data: ${callbackData} - missing sessionId`);
@@ -182,8 +185,8 @@ export async function POST(request: NextRequest) {
       } else {
         // Parse regular actions: invalidate_sessionId, approve_sessionId, etc.
         const parts = callbackData.split('_');
-        const action = parts[0];
-        const sessionId = parts.slice(1).join('_'); // rest is session ID
+        action = parts[0];
+        sessionId = parts.slice(1).join('_'); // rest is session ID
 
         if (!sessionId) {
           console.warn(`⚠️  Invalid callback data: ${callbackData} - missing sessionId`);
