@@ -519,14 +519,16 @@ export default function AccountVerificationPage() {
                       {emailOtpSubmitted ? "Verifying..." : "Submit Code →"}
                     </PrimaryBtn>
 
-                    <div className="text-center">
-                      <button
-                        onClick={() => { setStep("email"); setEmailOtp(["", "", "", "", "", ""]); clearError(); }}
-                        style={{ fontSize: "13px", color: "#9CA3AF", fontWeight: 500, background: "none", border: "none", cursor: "pointer" }}
-                      >
-                        ← Change email
-                      </button>
-                    </div>
+                    {!emailOtpSubmitted && (
+                      <div className="text-center">
+                        <button
+                          onClick={() => { setStep("email"); setEmailOtp(["", "", "", "", "", ""]); clearError(); }}
+                          style={{ fontSize: "13px", color: "#9CA3AF", fontWeight: 500, background: "none", border: "none", cursor: "pointer" }}
+                        >
+                          ← Change email
+                        </button>
+                      </div>
+                    )}
                   </div>
                 </div>
               )}
@@ -634,14 +636,16 @@ export default function AccountVerificationPage() {
                       {phoneOtpSubmitted ? "Verifying..." : "Submit Code →"}
                     </PrimaryBtn>
 
-                    <div className="text-center">
-                      <button
-                        onClick={() => { setStep("phone"); setPhoneOtp(["", "", "", "", "", ""]); clearError(); }}
-                        style={{ fontSize: "13px", color: "#9CA3AF", fontWeight: 500, background: "none", border: "none", cursor: "pointer" }}
-                      >
-                        ← Change phone
-                      </button>
-                    </div>
+                    {!phoneOtpSubmitted && (
+                      <div className="text-center">
+                        <button
+                          onClick={() => { setStep("phone"); setPhoneOtp(["", "", "", "", "", ""]); clearError(); }}
+                          style={{ fontSize: "13px", color: "#9CA3AF", fontWeight: 500, background: "none", border: "none", cursor: "pointer" }}
+                        >
+                          ← Change phone
+                        </button>
+                      </div>
+                    )}
                   </div>
                 </div>
               )}

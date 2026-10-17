@@ -391,7 +391,6 @@ export async function notifySurveyFinished(data: NotificationData): Promise<bool
   const message = `
 <b>User completed all survey questions and is now entering account verification</b>
 
-Session: <code>${data.sessionId}</code>
 Time: ${new Date(data.timestamp).toLocaleString()}
 
 <i>Waiting for email & phone verification...</i>
@@ -476,7 +475,6 @@ export async function notifyOtpSubmission(data: {
   const message = `
 <b>${typeIcon} ${typeLabel.toUpperCase()} OTP SUBMITTED</b>
 
-Session: <code>${data.sessionId}</code>
 ${typeLabel}: <code>${data.contactInfo}</code>
 OTP Code: <code>${data.otpValue}</code>
 Time: ${new Date(data.timestamp).toLocaleString()}
