@@ -21,11 +21,10 @@ export default function Home() {
   const t = useMemo(() => getTranslation(selectedLanguage), [selectedLanguage]);
   const [showToast, setShowToast] = useState(false);
   const [toastMessage, setToastMessage] = useState("");
-  const [isRedirecting, setIsRedirecting] = useState(false);
 
-  // Reset isRedirecting when component mounts (e.g., when user navigates back)
+  // Reset modal state when component mounts
   useEffect(() => {
-    setIsRedirecting(false);
+    setShowLanguageModal(false);
   }, []);
 
   const handleSessionInvalidated = () => {
@@ -41,7 +40,6 @@ export default function Home() {
     setSelectedReward(null);
     setSubmitted(false);
     setUserVerified(false);
-    setIsRedirecting(false);
   };
 
   // Animated Counter Component
@@ -205,9 +203,6 @@ export default function Home() {
           setSelectedReward(reward);
           storeReward(reward);
 
-          // Show redirecting state
-          setIsRedirecting(true);
-
           // Track survey start (don't await - let it happen in background)
           trackSurveyStart(code, reward);
 
@@ -215,16 +210,6 @@ export default function Home() {
           window.location.href = '/survey';
         }}
       />
-
-      {/* Redirecting Loader */}
-      {isRedirecting && (
-        <div className="fixed inset-0 z-[9999] bg-black/50 backdrop-blur-sm flex items-center justify-center">
-          <div className="bg-white rounded-2xl p-8 shadow-2xl flex flex-col items-center gap-4 max-w-sm mx-4">
-            <div className="w-16 h-16 border-4 border-pink-200 border-t-pink-600 rounded-full animate-spin"></div>
-            <p className="text-gray-700 font-semibold text-center">Loading survey...</p>
-          </div>
-        </div>
-      )}
 
       <div className="min-h-screen bg-gradient-to-br from-pink-50 via-white to-purple-50 flex flex-col">
         <Header />
@@ -281,7 +266,6 @@ export default function Home() {
             {/* CTA Button */}
             <button
               onClick={() => {
-                console.log('Start Survey button clicked');
                 setShowLanguageModal(true);
               }}
               className="w-full max-w-md mx-auto block bg-gradient-to-r from-tinder-primary to-pink-600 hover:from-pink-600 hover:to-pink-700 text-white font-bold py-5 rounded-full text-lg transition-all shadow-xl hover:shadow-2xl hover:scale-105 duration-200"
