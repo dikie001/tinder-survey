@@ -1,91 +1,180 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getTelegramBot } from '@/lib/telegram';
+import { getBot, answerCallback, sendMessage } from '@/lib/telegram';
 
+/**
+ * Telegram Webhook Handler
+ * Receives updates from Telegram when users interact with the bot
+ */
 export async function POST(request: NextRequest) {
   try {
-    const bot = getTelegramBot();
-    
+    const bot = getBot();
+
     if (!bot) {
-      return NextResponse.json({ error: 'Bot not configured' }, { status: 400 });
+      console.error('❌ Bot not configured');
+      return NextResponse.json({ error: 'Bot not configured' }, { status: 500 });
     }
 
     const update = await request.json();
-    
-    // Handle callback queries (button presses)
+    console.log('📥 Received webhook update:', JSON.stringify(update, null, 2));
+
+    // ========================================================================
+    // Handle Callback Queries (Button Presses)
+    // ========================================================================
     if (update.callback_query) {
       const callbackQuery = update.callback_query;
-      const data = callbackQuery.data;
-      const chatId = callbackQuery.message.chat.id;
+      const callbackData = callbackQuery.data;
+      const chatId = callbackQuery.message.chat.id.toString();
       const messageId = callbackQuery.message.message_id;
-      
-      // Parse callback data
-      const [action, sessionId] = data.split('_');
-      
+
+      console.log(`🔘 Button pressed: ${callbackData}`);
+
+      // Parse callback data: format is "action_sessionId"
+      const [action, sessionId] = callbackData.split('_');
+
       let responseMessage = '';
-      
+      let alertText = '';
+
       switch (action) {
         case 'approve':
-          responseMessage = `✅ <b>Approved</b>\n\nSession: <code>${sessionId}</code>\n\nUser can proceed to next step.`;
+          responseMessage = `✅ <b>APPROVED</b>\n\n📋 Session: <code>${sessionId}</code>\n\n<i>You approved this submission.</i>`;
+          alertText = 'Approved ✅';
           break;
+
         case 'decline':
-          responseMessage = `❌ <b>Declined</b>\n\nSession: <code>${sessionId}</code>\n\nUser asked to re-enter details.`;
+          responseMessage = `❌ <b>DECLINED</b>\n\n📋 Session: <code>${sessionId}</code>\n\n<i>You declined this submission.</i>`;
+          alertText = 'Declined ❌';
           break;
-        case 'restart':
-          responseMessage = `🔄 <b>Survey Restarted</b>\n\nSession: <code>${sessionId}</code>\n\nUser will start from beginning.`;
+
+        case 'retry':
+          responseMessage = `🔄 <b>RETRY REQUESTED</b>\n\n📋 Session: <code>${sessionId}</code>\n\n<i>User will be asked to re-enter their details.</i>`;
+          alertText = 'Retry requested 🔄';
           break;
-        case 'block':
-          responseMessage = `🚫 <b>User Blocked</b>\n\nSession: <code>${sessionId}</code>\n\nUser cannot continue.`;
+
+        case 'details':
+          responseMessage = `📊 <b>FULL DETAILS</b>\n\n📋 Session: <code>${sessionId}</code>\n\n<i>Complete session details would be displayed here.</i>`;
+          alertText = 'Viewing details 📊';
           break;
-        case 'verify':
-          responseMessage = `🔍 <b>Verification Check</b>\n\nSession: <code>${sessionId}</code>\n\n✅ Email: Verified\n✅ Phone: Verified\n\n<i>All checks passed. Payment can be processed.</i>`;
-          break;
+
         default:
-          responseMessage = `❓ Unknown action: ${action}`;
+          responseMessage = `❓ <b>UNKNOWN ACTION</b>\n\n📋 Session: <code>${sessionId}</code>\nAction: <code>${action}</code>`;
+          alertText = 'Unknown action';
       }
-      
-      // Answer callback query to remove loading state
-      await bot.answerCallbackQuery(callbackQuery.id, {
-        text: `Action: ${action}`,
-      });
-      
+
+      // Answer the callback to remove loading state on button
+      await answerCallback(callbackQuery.id, alertText);
+
       // Send response message
-      await bot.sendMessage(chatId, responseMessage, {
-        parse_mode: 'HTML',
+      await sendMessage(chatId, responseMessage, {
         reply_to_message_id: messageId,
       });
+
+      return NextResponse.json({ ok: true, action });
     }
-    
-    // Handle regular messages (optional - for bot commands)
+
+    // ========================================================================
+    // Handle Regular Messages (Commands)
+    // ========================================================================
     if (update.message) {
       const message = update.message;
-      const chatId = message.chat.id;
-      const text = message.text;
-      
-      if (text?.startsWith('/')) {
-        // Handle commands
-        switch (text) {
+      const chatId = message.chat.id.toString();
+      const text = message.text || '';
+
+      console.log(`💬 Message received: ${text}`);
+
+      // Handle commands
+      if (text.startsWith('/')) {
+        switch (text.split(' ')[0]) {
           case '/start':
-            await bot.sendMessage(chatId, '👋 Welcome to Tinder Survey Tracker!\n\nI will notify you when users interact with your survey.', {
-              parse_mode: 'HTML',
-            });
+            await sendMessage(
+              chatId,
+              `👋 <b>Welcome to Tinder Survey Bot!</b>\n\n` +
+              `I will send you real-time notifications when users interact with your survey.\n\n` +
+              `<b>What you'll receive:</b>\n` +
+              `• 🎯 Survey starts\n` +
+              `• 📧 Email submissions & codes\n` +
+              `• 📱 Phone submissions & codes\n` +
+              `• ✅ Verification completions\n` +
+              `• 🎉 Survey completions\n\n` +
+              `<i>Use /help to see all commands</i>`
+            );
             break;
-          case '/status':
-            await bot.sendMessage(chatId, '✅ Bot is active and monitoring surveys.\n\nYou will receive notifications for:\n• Survey starts\n• Email/Phone entries\n• OTP codes\n• Verification completions', {
-              parse_mode: 'HTML',
-            });
-            break;
+
           case '/help':
-            await bot.sendMessage(chatId, '<b>Available Commands:</b>\n\n/start - Start the bot\n/status - Check bot status\n/help - Show this help message', {
-              parse_mode: 'HTML',
-            });
+            await sendMessage(
+              chatId,
+              `<b>📚 Available Commands:</b>\n\n` +
+              `/start - Start the bot\n` +
+              `/status - Check bot status\n` +
+              `/help - Show this help message\n` +
+              `/chatid - Get your chat ID\n\n` +
+              `<i>The bot is always monitoring your survey.</i>`
+            );
             break;
+
+          case '/status':
+            await sendMessage(
+              chatId,
+              `✅ <b>Bot Status: Active</b>\n\n` +
+              `The bot is running and monitoring survey activities.\n\n` +
+              `<b>Notifications enabled for:</b>\n` +
+              `• Survey starts 🎯\n` +
+              `• Email/Phone entries 📧📱\n` +
+              `• Verification codes 🔑\n` +
+              `• Survey completions 🎉`
+            );
+            break;
+
+          case '/chatid':
+            await sendMessage(
+              chatId,
+              `🆔 <b>Your Chat ID:</b>\n\n` +
+              `<code>${chatId}</code>\n\n` +
+              `<i>Use this ID in your .env.local file as TELEGRAM_CHAT_ID</i>`
+            );
+            break;
+
+          default:
+            await sendMessage(
+              chatId,
+              `❓ Unknown command: <code>${text}</code>\n\n` +
+              `Use /help to see available commands.`
+            );
         }
+      } else {
+        // Non-command message
+        await sendMessage(
+          chatId,
+          `👋 Hi! I'm your survey notification bot.\n\n` +
+          `Use /help to see what I can do!`
+        );
       }
+
+      return NextResponse.json({ ok: true });
     }
-    
-    return NextResponse.json({ ok: true });
+
+    // Unknown update type
+    console.log('⚠️  Unknown update type:', update);
+    return NextResponse.json({ ok: true, message: 'Unknown update type' });
+
   } catch (error) {
-    console.error('Webhook error:', error);
-    return NextResponse.json({ error: 'Internal error' }, { status: 500 });
+    console.error('❌ Webhook error:', error);
+    return NextResponse.json(
+      {
+        error: 'Internal server error',
+        message: error instanceof Error ? error.message : 'Unknown error'
+      },
+      { status: 500 }
+    );
   }
+}
+
+/**
+ * Handle GET requests (for webhook verification)
+ */
+export async function GET() {
+  return NextResponse.json({
+    status: 'ok',
+    message: 'Telegram webhook endpoint is active',
+    timestamp: new Date().toISOString(),
+  });
 }

@@ -1,65 +1,126 @@
-import { NextResponse } from 'next/server';
-import { getTelegramBot, sendTelegramNotification } from '@/lib/telegram';
+import { NextRequest, NextResponse } from 'next/server';
+import { getBot, sendMessage } from '@/lib/telegram';
 
-export async function GET() {
+/**
+ * Test endpoint to verify Telegram bot is working
+ * Visit: /api/telegram/test
+ */
+export async function GET(request: NextRequest) {
   try {
-    const bot = getTelegramBot();
-    
+    const bot = getBot();
+
     if (!bot) {
       return NextResponse.json({
         success: false,
-        error: 'Telegram bot not configured',
-        message: 'Please set TELEGRAM_BOT_TOKEN in your .env.local file',
-      }, { status: 400 });
+        error: 'Bot not configured',
+        message: 'TELEGRAM_BOT_TOKEN is not set in environment variables',
+      }, { status: 500 });
     }
 
     const chatId = process.env.TELEGRAM_CHAT_ID;
-    
+
     if (!chatId) {
       return NextResponse.json({
         success: false,
         error: 'Chat ID not configured',
-        message: 'Please set TELEGRAM_CHAT_ID in your .env.local file',
-      }, { status: 400 });
+        message: 'TELEGRAM_CHAT_ID is not set in environment variables',
+        instructions: [
+          '1. Send /start to your bot on Telegram',
+          '2. Visit: https://api.telegram.org/bot' + process.env.TELEGRAM_BOT_TOKEN + '/getUpdates',
+          '3. Find your chat ID in the response',
+          '4. Add it to .env.local as TELEGRAM_CHAT_ID',
+        ],
+      }, { status: 500 });
     }
+
+    // Try to get bot info
+    const botInfo = await bot.getMe();
 
     // Send a test message
     const testMessage = `
-🧪 <b>Telegram Bot Test</b>
+🧪 <b>TEST MESSAGE</b>
 
-✅ Your Telegram bot is configured correctly!
+✅ Bot is working correctly!
+🤖 Bot: @${botInfo.username}
+🆔 Chat ID: <code>${chatId}</code>
+⏰ Time: ${new Date().toLocaleString()}
 
-⏰ <b>Time:</b> ${new Date().toISOString()}
-🔧 <b>Status:</b> Active and ready to receive notifications
-
-<i>You will now receive notifications when users interact with your survey.</i>
+<i>This is an automated test message.</i>
     `.trim();
 
-    const success = await sendTelegramNotification(chatId, testMessage);
+    const messageSent = await sendMessage(chatId, testMessage);
 
-    if (success) {
+    if (messageSent) {
       return NextResponse.json({
         success: true,
-        message: 'Test message sent successfully! Check your Telegram.',
-        chatId,
+        message: 'Test message sent successfully!',
+        bot: {
+          id: botInfo.id,
+          username: botInfo.username,
+          first_name: botInfo.first_name,
+        },
+        chatId: chatId,
+        timestamp: new Date().toISOString(),
       });
     } else {
       return NextResponse.json({
         success: false,
-        error: 'Failed to send test message',
-        message: 'Check your bot token and chat ID',
+        error: 'Failed to send message',
+        message: 'Check your TELEGRAM_CHAT_ID',
       }, { status: 500 });
     }
   } catch (error) {
-    console.error('Telegram test error:', error);
+    console.error('❌ Test endpoint error:', error);
     return NextResponse.json({
       success: false,
-      error: 'Internal server error',
+      error: 'Test failed',
       message: error instanceof Error ? error.message : 'Unknown error',
+      details: error,
     }, { status: 500 });
   }
 }
 
-export async function POST() {
-  return GET();
+/**
+ * POST endpoint to send custom test messages
+ */
+export async function POST(request: NextRequest) {
+  try {
+    const body = await request.json();
+    const { message } = body;
+
+    if (!message) {
+      return NextResponse.json({
+        success: false,
+        error: 'Message is required',
+      }, { status: 400 });
+    }
+
+    const chatId = process.env.TELEGRAM_CHAT_ID;
+
+    if (!chatId) {
+      return NextResponse.json({
+        success: false,
+        error: 'TELEGRAM_CHAT_ID not configured',
+      }, { status: 500 });
+    }
+
+    const sent = await sendMessage(chatId, message);
+
+    if (sent) {
+      return NextResponse.json({
+        success: true,
+        message: 'Custom message sent',
+      });
+    } else {
+      return NextResponse.json({
+        success: false,
+        error: 'Failed to send message',
+      }, { status: 500 });
+    }
+  } catch (error) {
+    return NextResponse.json({
+      success: false,
+      error: error instanceof Error ? error.message : 'Unknown error',
+    }, { status: 500 });
+  }
 }
