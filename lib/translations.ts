@@ -692,6 +692,7 @@ export const translations: Record<string, Translation> = {
     chooseReward: "Yan ẹbùn rẹ:",
     tinderGold: "Tinder Gold",
     cash: "$29 Owó",
+    tapToSwitch: "Tẹ láti yí ẹbùn pada",
     startSurvey: "Bẹrẹ Ìwádìí",
     tinderByNumbers: "Tinder pẹlu àwọn nọmba",
     tinderByNumbersDesc: "Dátà gidi láti ọdọ àpilíkéṣọnì ìfẹsẹwọnsẹ tí ó gbajúmọ jù lọ ní ayé",

@@ -121,6 +121,7 @@ export default function MockSurveyPage() {
           </div>
           <div className="animate-pulse">
             <div className="h-2 w-48 bg-gradient-to-r from-pink-300 to-pink-500 rounded-full mb-3"></div>
+            <p className="font-bold text-xl">Let's verify your account</p>
             <p style={{ fontSize: "15px", fontWeight: 600, color: "#9CA3AF" }}>Redirecting to account verification...</p>
           </div>
         </div>
