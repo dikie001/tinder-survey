@@ -3,12 +3,13 @@
 import { getSessionId, setSelectedReward as storeReward, setSelectedLanguage as storeLanguage, getSelectedLanguage, trackSurveyStart, clearSession } from "@/lib/session";
 import { getTranslation, type Translation } from "@/lib/translations";
 import { Banknote, Crown } from "lucide-react";
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useMemo } from "react";
 import Header from "./components/Header";
 import LanguageModal from "./components/LanguageModal";
 import Verification from "./components/Verification";
 import SessionMonitor from "./components/SessionMonitor";
 import Toast from "./components/Toast";
+import DebugPanel from "./components/DebugPanel";
 
 export default function Home() {
   const [step, setStep] = useState<"landing" | "survey" | "verification-email" | "verification-phone" | "complete">("landing");
@@ -18,7 +19,7 @@ export default function Home() {
   const [showLanguageModal, setShowLanguageModal] = useState(false);
   const [selectedLanguage, setSelectedLanguage] = useState(() => getSelectedLanguage() || "en");
   const [sessionId] = useState(() => getSessionId());
-  const t = getTranslation(selectedLanguage);
+  const t = useMemo(() => getTranslation(selectedLanguage), [selectedLanguage]);
   const [showToast, setShowToast] = useState(false);
   const [toastMessage, setToastMessage] = useState("");
   const [isRedirecting, setIsRedirecting] = useState(false);
@@ -36,6 +37,7 @@ export default function Home() {
     setSelectedReward(null);
     setSubmitted(false);
     setUserVerified(false);
+    setIsRedirecting(false);
   };
 
   // Animated Counter Component
@@ -172,6 +174,9 @@ export default function Home() {
   // Landing page
   return (
     <>
+      {/* Debug Panel */}
+      <DebugPanel />
+
       {/* Session Monitor */}
       <SessionMonitor onInvalidated={handleSessionInvalidated} />
 

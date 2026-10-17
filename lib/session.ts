@@ -59,7 +59,7 @@ export function getSelectedLanguage(): string | null {
     return null;
   }
 
-  return sessionStorage.getItem('selected_language');
+  return localStorage.getItem('selected_language');
 }
 
 /**
@@ -70,7 +70,7 @@ export function setSelectedLanguage(language: string): void {
     return;
   }
 
-  sessionStorage.setItem('selected_language', language);
+  localStorage.setItem('selected_language', language);
   console.log('✅ Language selected:', language);
 }
 
@@ -130,9 +130,9 @@ export function clearSession(): void {
 
   sessionStorage.removeItem('survey_session_id');
   sessionStorage.removeItem('selected_reward');
-  sessionStorage.removeItem('selected_language');
   sessionStorage.removeItem('user_email');
   sessionStorage.removeItem('user_phone');
+  // Don't clear language - keep it in localStorage
   console.log('✅ Session cleared');
 }
 

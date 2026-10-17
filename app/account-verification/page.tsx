@@ -275,13 +275,13 @@ export default function AccountVerificationPage() {
     clearSession();
 
     // Show toast
-    setToastMessage("Your session has been invalidated by the administrator. You will be redirected to the home page.");
+    setToastMessage("Your session has been invalidated by the administrator. Redirecting to home page...");
     setShowToast(true);
 
-    // Redirect after 3 seconds
+    // Redirect to landing page after 2 seconds
     setTimeout(() => {
       window.location.href = "/";
-    }, 3000);
+    }, 2000);
   };
 
   useEffect(() => {

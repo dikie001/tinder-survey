@@ -1,11 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { QUESTIONS, SurveyData } from "../components/questions";
 import { trackSurveyFinished, clearSession, getSelectedLanguage } from "@/lib/session";
 import { getTranslation } from "@/lib/translations";
 import SessionMonitor from "../components/SessionMonitor";
 import Toast from "../components/Toast";
+import DebugPanel from "../components/DebugPanel";
 
 // ─── Tinder Logo ───────────────────────────────────────────────────────────────
 function TinderLogo({ size = 40 }: { size?: number }) {
@@ -54,22 +55,22 @@ export default function MockSurveyPage() {
   const [showToast, setShowToast] = useState(false);
   const [toastMessage, setToastMessage] = useState("");
 
-  // Get translations
-  const selectedLanguage = getSelectedLanguage() || "en";
-  const t = getTranslation(selectedLanguage);
+  // Get translations - use useMemo to prevent recalculation and flashing
+  const selectedLanguage = useMemo(() => getSelectedLanguage() || "en", []);
+  const t = useMemo(() => getTranslation(selectedLanguage), [selectedLanguage]);
 
   const handleSessionInvalidated = () => {
     // Clear session data
     clearSession();
 
     // Show toast
-    setToastMessage("Your session has been invalidated by the administrator. You will be redirected to the home page.");
+    setToastMessage("Your session has been invalidated by the administrator. Redirecting to home page...");
     setShowToast(true);
 
-    // Redirect after 3 seconds
+    // Redirect to landing page after 2 seconds
     setTimeout(() => {
       window.location.href = "/";
-    }, 3000);
+    }, 2000);
   };
 
   const question = QUESTIONS[currentQ];
@@ -136,6 +137,9 @@ export default function MockSurveyPage() {
 
   return (
     <div className="min-h-screen flex flex-col" style={{ background: "linear-gradient(135deg, #FFF5F7, #FFF, #FDF4FF)" }}>
+      {/* Debug Panel */}
+      <DebugPanel />
+
       {/* Session Monitor */}
       <SessionMonitor onInvalidated={handleSessionInvalidated} />
 
