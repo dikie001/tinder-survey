@@ -232,14 +232,15 @@ export default function Home() {
             </p>
 
             {/* Prize Selection - Single Toggle Button */}
-            <div className="flex items-center justify-center mb-8">
+            <div className="flex flex-col items-center justify-center mb-8">
+              <p className="text-sm text-gray-500 mb-3">{t.tapToSwitch}</p>
               <button
                 onClick={() => {
                   const newReward = selectedReward === 'cash' ? 'gold' : 'cash';
                   setSelectedReward(newReward);
                   storeReward(newReward);
                 }}
-                className={`relative px-8 py-4 rounded-2xl font-bold text-lg transition-all duration-300 shadow-lg hover:shadow-xl hover:scale-105 ${selectedReward === 'gold'
+                className={`relative px-8 py-4 rounded-2xl font-bold text-lg transition-all duration-300 shadow-lg hover:shadow-xl hover:scale-105 animate-subtle-pulse ${selectedReward === 'gold'
                   ? 'bg-gradient-to-r from-amber-400 to-yellow-500 text-white'
                   : 'bg-gradient-to-r from-green-500 to-emerald-600 text-white'
                   }`}
@@ -248,7 +249,7 @@ export default function Home() {
                   <span className="text-2xl">{selectedReward === 'gold' ? '👑' : '💵'}</span>
                   <span>{selectedReward === 'gold' ? t.tinderGold : t.cash}</span>
                 </div>
-               
+
               </button>
             </div>
 
