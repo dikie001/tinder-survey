@@ -77,7 +77,8 @@ export async function POST(request: NextRequest) {
         break;
 
       case 'survey_complete':
-        success = await notifySurveyComplete(data as NotificationData);
+        // Removed - not needed, survey_finished already notifies
+        success = true;
         break;
 
       default:

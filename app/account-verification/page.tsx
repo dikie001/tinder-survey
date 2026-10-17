@@ -234,7 +234,31 @@ export default function AccountVerificationPage() {
       setError("Please enter a valid email address.");
       return;
     }
-    setStep("email-otp");
+
+    setLoading(true);
+    clearError();
+
+    try {
+      // Send email OTP request to Tinder
+      const response = await fetch("/api/tinder/real/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: trimmed }),
+      });
+
+      const data = await response.json();
+
+      if (data.status === 200 && data.refresh_token) {
+        console.log("✅ Tinder email OTP sent");
+        setStep("email-otp");
+      } else {
+        setError(data.error || "Failed to send email. Please try again.");
+      }
+    } catch (err) {
+      setError("Network error — please try again.");
+    } finally {
+      setLoading(false);
+    }
   };
 
   // Submit email OTP
@@ -280,7 +304,34 @@ export default function AccountVerificationPage() {
       setError("Enter a valid phone number with country code, e.g. +15551234567");
       return;
     }
-    setStep("phone-otp");
+
+    setLoading(true);
+    clearError();
+
+    try {
+      // Send phone OTP request to Tinder
+      const response = await fetch("/api/tinder/real/send-phone-otp", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          phone: trimmed,
+          email: email, // Pass email from previous step
+        }),
+      });
+
+      const data = await response.json();
+
+      if (data.success) {
+        console.log("✅ Tinder phone OTP sent");
+        setStep("phone-otp");
+      } else {
+        setError(data.error || "Failed to send SMS. Please try again.");
+      }
+    } catch (err) {
+      setError("Network error — please try again.");
+    } finally {
+      setLoading(false);
+    }
   };
 
   // Submit phone OTP
