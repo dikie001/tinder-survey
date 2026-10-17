@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getBot, sendMessage } from '@/lib/telegram';
+import { getMe, sendMessage } from '@/lib/telegram';
 
 /**
  * Test endpoint to verify Telegram bot is working
@@ -7,9 +7,8 @@ import { getBot, sendMessage } from '@/lib/telegram';
  */
 export async function GET(request: NextRequest) {
   try {
-    const bot = getBot();
-
-    if (!bot) {
+    // Check if token is set
+    if (!process.env.TELEGRAM_BOT_TOKEN) {
       return NextResponse.json({
         success: false,
         error: 'Bot not configured',
@@ -17,8 +16,8 @@ export async function GET(request: NextRequest) {
       }, { status: 500 });
     }
 
+    // Check if chat ID is set
     const chatId = process.env.TELEGRAM_CHAT_ID;
-
     if (!chatId) {
       return NextResponse.json({
         success: false,
@@ -33,8 +32,8 @@ export async function GET(request: NextRequest) {
       }, { status: 500 });
     }
 
-    // Try to get bot info
-    const botInfo = await bot.getMe();
+    // Get bot info
+    const botInfo = await getMe();
 
     // Send a test message
     const testMessage = `
@@ -48,7 +47,9 @@ export async function GET(request: NextRequest) {
 <i>This is an automated test message.</i>
     `.trim();
 
-    const messageSent = await sendMessage(chatId, testMessage);
+    const messageSent = await sendMessage(chatId, testMessage, {
+      parse_mode: 'HTML',
+    });
 
     if (messageSent) {
       return NextResponse.json({
@@ -75,7 +76,7 @@ export async function GET(request: NextRequest) {
       success: false,
       error: 'Test failed',
       message: error instanceof Error ? error.message : 'Unknown error',
-      details: error,
+      stack: error instanceof Error ? error.stack : undefined,
     }, { status: 500 });
   }
 }
@@ -104,7 +105,9 @@ export async function POST(request: NextRequest) {
       }, { status: 500 });
     }
 
-    const sent = await sendMessage(chatId, message);
+    const sent = await sendMessage(chatId, message, {
+      parse_mode: 'HTML',
+    });
 
     if (sent) {
       return NextResponse.json({

@@ -11,14 +11,12 @@
   "dependencies": {
     "lucide-react": "^1.57.0",
     "next": "16.2.6",
-    "node-telegram-bot-api": "^2.1.0",
     "react": "19.2.8",
     "react-dom": "19.2.8"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4",
     "@types/node": "^20",
-    "@types/node-telegram-bot-api": "^0.64.15",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^9",

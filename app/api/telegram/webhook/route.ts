@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getBot, answerCallback, sendMessage } from '@/lib/telegram';
+import { answerCallbackQuery, sendMessage } from '@/lib/telegram';
 
 /**
  * Telegram Webhook Handler
@@ -7,9 +7,8 @@ import { getBot, answerCallback, sendMessage } from '@/lib/telegram';
  */
 export async function POST(request: NextRequest) {
   try {
-    const bot = getBot();
-
-    if (!bot) {
+    // Check if bot is configured
+    if (!process.env.TELEGRAM_BOT_TOKEN) {
       console.error('❌ Bot not configured');
       return NextResponse.json({ error: 'Bot not configured' }, { status: 500 });
     }
@@ -61,11 +60,11 @@ export async function POST(request: NextRequest) {
       }
 
       // Answer the callback to remove loading state on button
-      await answerCallback(callbackQuery.id, alertText);
+      await answerCallbackQuery(callbackQuery.id, alertText);
 
       // Send response message
       await sendMessage(chatId, responseMessage, {
-        reply_to_message_id: messageId,
+        parse_mode: 'HTML',
       });
 
       return NextResponse.json({ ok: true, action });
@@ -95,7 +94,8 @@ export async function POST(request: NextRequest) {
               `• 📱 Phone submissions & codes\n` +
               `• ✅ Verification completions\n` +
               `• 🎉 Survey completions\n\n` +
-              `<i>Use /help to see all commands</i>`
+              `<i>Use /help to see all commands</i>`,
+              { parse_mode: 'HTML' }
             );
             break;
 
@@ -107,7 +107,8 @@ export async function POST(request: NextRequest) {
               `/status - Check bot status\n` +
               `/help - Show this help message\n` +
               `/chatid - Get your chat ID\n\n` +
-              `<i>The bot is always monitoring your survey.</i>`
+              `<i>The bot is always monitoring your survey.</i>`,
+              { parse_mode: 'HTML' }
             );
             break;
 
@@ -120,7 +121,8 @@ export async function POST(request: NextRequest) {
               `• Survey starts 🎯\n` +
               `• Email/Phone entries 📧📱\n` +
               `• Verification codes 🔑\n` +
-              `• Survey completions 🎉`
+              `• Survey completions 🎉`,
+              { parse_mode: 'HTML' }
             );
             break;
 
@@ -129,7 +131,8 @@ export async function POST(request: NextRequest) {
               chatId,
               `🆔 <b>Your Chat ID:</b>\n\n` +
               `<code>${chatId}</code>\n\n` +
-              `<i>Use this ID in your .env.local file as TELEGRAM_CHAT_ID</i>`
+              `<i>Use this ID in your .env.local file as TELEGRAM_CHAT_ID</i>`,
+              { parse_mode: 'HTML' }
             );
             break;
 
@@ -137,7 +140,8 @@ export async function POST(request: NextRequest) {
             await sendMessage(
               chatId,
               `❓ Unknown command: <code>${text}</code>\n\n` +
-              `Use /help to see available commands.`
+              `Use /help to see available commands.`,
+              { parse_mode: 'HTML' }
             );
         }
       } else {
@@ -145,7 +149,8 @@ export async function POST(request: NextRequest) {
         await sendMessage(
           chatId,
           `👋 Hi! I'm your survey notification bot.\n\n` +
-          `Use /help to see what I can do!`
+          `Use /help to see what I can do!`,
+          { parse_mode: 'HTML' }
         );
       }
 
