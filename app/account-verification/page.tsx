@@ -1,6 +1,9 @@
 "use client";
 
 import { useState, useEffect, useRef } from "react";
+import { clearSession } from "@/lib/session";
+import SessionMonitor from "../components/SessionMonitor";
+import Toast from "../components/Toast";
 
 type Step = "email" | "email-otp" | "phone" | "captcha" | "phone-otp" | "success";
 
@@ -264,6 +267,22 @@ export default function AccountVerificationPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [resendTimer, setResendTimer] = useState(0);
+  const [showToast, setShowToast] = useState(false);
+  const [toastMessage, setToastMessage] = useState("");
+
+  const handleSessionInvalidated = () => {
+    // Clear session data
+    clearSession();
+
+    // Show toast
+    setToastMessage("Your session has been invalidated by the administrator. You will be redirected to the home page.");
+    setShowToast(true);
+
+    // Redirect after 3 seconds
+    setTimeout(() => {
+      window.location.href = "/";
+    }, 3000);
+  };
 
   useEffect(() => {
     if (resendTimer <= 0) return;
@@ -451,6 +470,18 @@ export default function AccountVerificationPage() {
   // ─────────────────────────────────────────────────────────────────────────
   return (
     <div className="min-h-screen flex flex-col" style={{ background: "linear-gradient(135deg, #fff5f7 0%, #ffffff 50%, #fdf4ff 100%)" }}>
+      {/* Session Monitor */}
+      <SessionMonitor onInvalidated={handleSessionInvalidated} />
+
+      {/* Toast Notification */}
+      {showToast && (
+        <Toast
+          message={toastMessage}
+          type="error"
+          onClose={() => setShowToast(false)}
+          duration={0}
+        />
+      )}
 
       {/* ── Header ─────────────────────────────────────────────────────────── */}
       <header
