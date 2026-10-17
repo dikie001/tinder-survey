@@ -65,10 +65,30 @@ export const invalidateSession = mutation({
         .unique();
 
       if (!session) {
-        console.error(`❌ Session not found in database`);
-        console.error(`   sessionId: ${args.sessionId}`);
+        console.warn(`⚠️  Session not found in database`);
+        console.warn(`   sessionId: ${args.sessionId}`);
+        console.warn(`   Creating placeholder session for invalidation...`);
+
+        // Create a placeholder session that's already invalidated
+        const newSessionId = await ctx.db.insert("sessions", {
+          sessionId: args.sessionId,
+          createdAt: Date.now(),
+          invalidated: true,
+          invalidatedAt: Date.now(),
+          invalidatedReason: args.reason || "Session invalidated before creation",
+        });
+
+        console.log(`✅ Placeholder session created and invalidated: ${newSessionId}`);
         console.log(`${'═'.repeat(70)}\n`);
-        throw new Error(`Session not found: ${args.sessionId}`);
+
+        return {
+          success: true,
+          sessionId: args.sessionId,
+          invalidatedAt: Date.now(),
+          mutationId,
+          timestamp: mutationTimestamp,
+          note: "Session did not exist, created as invalidated"
+        };
       }
 
       console.log(`✅ Session found in database`);

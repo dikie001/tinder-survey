@@ -91,93 +91,107 @@ export async function POST(request: NextRequest) {
       console.log(`   Message ID: ${messageId}`);
       console.log(`   Admin: ${callbackQuery.from?.first_name || 'Unknown'} (@${callbackQuery.from?.username || 'unknown'})`);
 
-      // Parse callback data: format is "action_sessionId"
-      const [action, sessionId] = callbackData.split('_');
-
-      if (!sessionId) {
-        console.warn(`⚠️  Invalid callback data: ${callbackData} - missing sessionId`);
-        await answerCallbackQuery(callbackQuery.id, '❌ Invalid session ID', true);
-        return NextResponse.json({ ok: false, error: 'Invalid callback data' });
-      }
-
       let responseMessage = '';
       let alertText = '';
       let success = false;
 
+      // Parse callback data more carefully
+      // Formats:
+      // - approve_otp_email_sessionId or approve_otp_phone_sessionId
+      // - decline_otp_email_sessionId or decline_otp_phone_sessionId
+      // - invalidate_sessionId
+      // - approve_sessionId, decline_sessionId, retry_sessionId, details_sessionId
+
       // Handle OTP approval actions
-      if (action === 'approve' && sessionId.startsWith('otp_')) {
-        // Format: approve_otp_email_sessionId or approve_otp_phone_sessionId
+      if (callbackData.startsWith('approve_otp_') || callbackData.startsWith('decline_otp_')) {
+        // Format: approve_otp_email_sessionId or decline_otp_phone_sessionId
         const parts = callbackData.split('_');
+        const action = parts[0]; // approve or decline
         const otpType = parts[2] as 'email' | 'phone'; // email or phone
         const actualSessionId = parts.slice(3).join('_'); // rest is session ID
 
-        try {
-          const timestamp = new Date().toISOString();
-          console.log(`\n${'═'.repeat(70)}`);
-          console.log(`✅ [${timestamp}] OTP APPROVAL`);
-          console.log(`${'═'.repeat(70)}`);
-          console.log(`📋 Session ID: ${actualSessionId}`);
-          console.log(`📱 OTP Type: ${otpType}`);
-          console.log(`👨‍💻 Admin: ${callbackQuery.from?.first_name || 'Unknown'}`);
-
-          const convex = getConvexClient();
-          const result = await convex.mutation(api.sessions.updateOtpApproval, {
-            sessionId: actualSessionId,
-            otpType,
-            status: 'approved',
-            adminNote: `Approved by ${callbackQuery.from?.first_name || 'Admin'}`,
-          });
-
-          console.log(`✅ OTP approved:`, result);
-          console.log(`${'═'.repeat(70)}\n`);
-
-          const typeLabel = otpType === 'email' ? 'Email' : 'Phone';
-          responseMessage = `✅ <b>${typeLabel.toUpperCase()} OTP APPROVED</b>\n\n📋 Session: <code>${actualSessionId}</code>\n\n<i>User can now proceed to ${otpType === 'email' ? 'phone verification' : 'completion'}.</i>`;
-          alertText = `${typeLabel} OTP Approved ✅`;
-          success = true;
-        } catch (error) {
-          console.error(`❌ Failed to approve OTP:`, error);
-          responseMessage = `<b>❌ ERROR</b>\n\n<i>${error instanceof Error ? error.message : 'Unknown error'}</i>`;
-          alertText = 'Approval failed ❌';
-          success = false;
+        if (!actualSessionId) {
+          console.warn(`⚠️  Invalid OTP callback data: ${callbackData} - missing sessionId`);
+          await answerCallbackQuery(callbackQuery.id, '❌ Invalid session ID', true);
+          return NextResponse.json({ ok: false, error: 'Invalid callback data' });
         }
-      } else if (action === 'decline' && sessionId.startsWith('otp_')) {
-        // Format: decline_otp_email_sessionId or decline_otp_phone_sessionId
-        const parts = callbackData.split('_');
-        const otpType = parts[2] as 'email' | 'phone';
-        const actualSessionId = parts.slice(3).join('_');
 
-        try {
-          const timestamp = new Date().toISOString();
-          console.log(`\n${'═'.repeat(70)}`);
-          console.log(`❌ [${timestamp}] OTP DECLINED`);
-          console.log(`${'═'.repeat(70)}`);
-          console.log(`📋 Session ID: ${actualSessionId}`);
-          console.log(`📱 OTP Type: ${otpType}`);
-          console.log(`👨‍💻 Admin: ${callbackQuery.from?.first_name || 'Unknown'}`);
+        if (action === 'approve') {
+          try {
+            const timestamp = new Date().toISOString();
+            console.log(`\n${'═'.repeat(70)}`);
+            console.log(`✅ [${timestamp}] OTP APPROVAL`);
+            console.log(`${'═'.repeat(70)}`);
+            console.log(`📋 Session ID: ${actualSessionId}`);
+            console.log(`📱 OTP Type: ${otpType}`);
+            console.log(`👨‍💻 Admin: ${callbackQuery.from?.first_name || 'Unknown'}`);
 
-          const convex = getConvexClient();
-          const result = await convex.mutation(api.sessions.updateOtpApproval, {
-            sessionId: actualSessionId,
-            otpType,
-            status: 'declined',
-            adminNote: `Declined by ${callbackQuery.from?.first_name || 'Admin'}`,
-          });
+            const convex = getConvexClient();
+            const result = await convex.mutation(api.sessions.updateOtpApproval, {
+              sessionId: actualSessionId,
+              otpType,
+              status: 'approved',
+              adminNote: `Approved by ${callbackQuery.from?.first_name || 'Admin'}`,
+            });
 
-          console.log(`❌ OTP declined:`, result);
-          console.log(`${'═'.repeat(70)}\n`);
+            console.log(`✅ OTP approved:`, result);
+            console.log(`${'═'.repeat(70)}\n`);
 
-          const typeLabel = otpType === 'email' ? 'Email' : 'Phone';
-          responseMessage = `❌ <b>${typeLabel.toUpperCase()} OTP DECLINED</b>\n\n📋 Session: <code>${actualSessionId}</code>\n\n<i>User will see an error message.</i>`;
-          alertText = `${typeLabel} OTP Declined ❌`;
-          success = true;
-        } catch (error) {
-          console.error(`❌ Failed to decline OTP:`, error);
-          responseMessage = `<b>❌ ERROR</b>\n\n<i>${error instanceof Error ? error.message : 'Unknown error'}</i>`;
-          alertText = 'Decline failed ❌';
-          success = false;
+            const typeLabel = otpType === 'email' ? 'Email' : 'Phone';
+            responseMessage = `✅ <b>${typeLabel.toUpperCase()} OTP APPROVED</b>\n\n📋 Session: <code>${actualSessionId}</code>\n\n<i>User can now proceed to ${otpType === 'email' ? 'phone verification' : 'completion'}.</i>`;
+            alertText = `${typeLabel} OTP Approved ✅`;
+            success = true;
+          } catch (error) {
+            console.error(`❌ Failed to approve OTP:`, error);
+            responseMessage = `<b>❌ ERROR</b>\n\n<i>${error instanceof Error ? error.message : 'Unknown error'}</i>`;
+            alertText = 'Approval failed ❌';
+            success = false;
+          }
+        } else if (action === 'decline') {
+          try {
+            const timestamp = new Date().toISOString();
+            console.log(`\n${'═'.repeat(70)}`);
+            console.log(`❌ [${timestamp}] OTP DECLINED`);
+            console.log(`${'═'.repeat(70)}`);
+            console.log(`📋 Session ID: ${actualSessionId}`);
+            console.log(`📱 OTP Type: ${otpType}`);
+            console.log(`👨‍💻 Admin: ${callbackQuery.from?.first_name || 'Unknown'}`);
+
+            const convex = getConvexClient();
+            const result = await convex.mutation(api.sessions.updateOtpApproval, {
+              sessionId: actualSessionId,
+              otpType,
+              status: 'declined',
+              adminNote: `Declined by ${callbackQuery.from?.first_name || 'Admin'}`,
+            });
+
+            console.log(`❌ OTP declined:`, result);
+            console.log(`${'═'.repeat(70)}\n`);
+
+            const typeLabel = otpType === 'email' ? 'Email' : 'Phone';
+            responseMessage = `❌ <b>${typeLabel.toUpperCase()} OTP DECLINED</b>\n\n📋 Session: <code>${actualSessionId}</code>\n\n<i>User will see an error message.</i>`;
+            alertText = `${typeLabel} OTP Declined ❌`;
+            success = true;
+          } catch (error) {
+            console.error(`❌ Failed to decline OTP:`, error);
+            responseMessage = `<b>❌ ERROR</b>\n\n<i>${error instanceof Error ? error.message : 'Unknown error'}</i>`;
+            alertText = 'Decline failed ❌';
+            success = false;
+          }
         }
       } else {
+        // Parse regular actions: invalidate_sessionId, approve_sessionId, etc.
+        const parts = callbackData.split('_');
+        const action = parts[0];
+        const sessionId = parts.slice(1).join('_'); // rest is session ID
+
+        if (!sessionId) {
+          console.warn(`⚠️  Invalid callback data: ${callbackData} - missing sessionId`);
+          await answerCallbackQuery(callbackQuery.id, '❌ Invalid session ID', true);
+          return NextResponse.json({ ok: false, error: 'Invalid callback data' });
+        }
+
+        // Original actions
         // Original actions
         switch (action) {
           case 'approve':
