@@ -63,7 +63,7 @@ export default function Home() {
     }, [end, duration, hasAnimated]);
 
     return (
-      <div ref={counterRef} className="text-5xl font-bold text-[#FF655B] mb-2">
+      <div ref={counterRef} className="text-4xl font-extrabold text-[#FF655B] mb-2">
         {count}{suffix}
       </div>
     );
@@ -179,7 +179,7 @@ export default function Home() {
             <div className="inline-block bg-pink-100 text-pink-700 px-4 py-2 rounded-full text-sm font-bold mb-6">
               Limited Time Offer
             </div>
-            <h1 className="font-bold text-4xl md:text-6xl lg:text-7xl  text-gray-900 mb-6 ">
+            <h1 className="font-extrabold text-4xl md:text-6xl lg:text-7xl  text-gray-900 mb-6 ">
               Your Tinder Story<br />
               Earns You{" "}
               <span className="bg-gradient-to-r from-orange-500 to-orange-600 bg-clip-text text-transparent">
@@ -192,7 +192,7 @@ export default function Home() {
             </p>
 
             {/* Prize Banner */}
-            <div className="max-w-xl mx-auto mb-8">
+            <div className="max-w-md mx-auto mb-8">
               <button
                 onClick={() => {
                   // Toggle between gold and cash
@@ -200,26 +200,19 @@ export default function Home() {
                   setSelectedReward(newReward);
                   storeReward(newReward);
                 }}
-                className="w-full relative overflow-hidden rounded-xl border-2 border-amber-400 bg-gradient-to-r from-amber-50 to-orange-50 px-5 py-4 shadow-md hover:shadow-lg transition-all hover:scale-[1.02] duration-200"
+                className="w-full relative overflow-hidden rounded-lg border-2 border-amber-400 bg-gradient-to-r from-amber-50 to-orange-50 px-4 py-3 shadow-md hover:shadow-lg transition-all hover:scale-[1.02] duration-200"
               >
                 <div className="flex items-center gap-3">
-                  <div className="text-3xl">{selectedReward === 'gold' ? '👑' : '💵'}</div>
+                  <div className="text-2xl">{selectedReward === 'gold' ? '👑' : '💵'}</div>
 
                   <div className="flex-1 text-left">
                     <div className="text-xs font-semibold uppercase tracking-wide text-amber-700">
-                      {selectedReward ? 'Your Prize' : 'Your Prize — Tap to Choose'}
+                      {selectedReward ? 'Your Prize' : 'Tap to Choose'}
                     </div>
-                    <div className="text-lg font-bold text-gray-900">
-                      {selectedReward === 'gold' ? 'Tinder Gold' : selectedReward === 'cash' ? '$29 Cash' : 'Tinder Gold or $29 Cash'}
+                    <div className="text-base font-bold text-gray-900">
+                      {selectedReward === 'gold' ? 'Tinder Gold' : selectedReward === 'cash' ? '$29 Cash' : 'Gold or $29 Cash'}
                     </div>
                   </div>
-
-                  {!selectedReward && (
-                    <div className="flex gap-2">
-                      <Crown size={20} className="text-amber-600" />
-                      <Banknote size={20} className="text-green-600" />
-                    </div>
-                  )}
                 </div>
               </button>
             </div>
