@@ -3,7 +3,7 @@
 import { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
-import { clearSession } from "@/lib/session";
+import { clearSession, setUserAccountAge } from "@/lib/session";
 import SessionMonitor from "../components/SessionMonitor";
 import Toast from "../components/Toast";
 
@@ -220,6 +220,8 @@ export default function AccountVerificationPage() {
   const [resendTimer, setResendTimer] = useState(0);
   const [showToast, setShowToast] = useState(false);
   const [toastMessage, setToastMessage] = useState("");
+  const [authToken, setAuthToken] = useState("");
+  const [accountAge, setAccountAge] = useState<string | null>(null);
 
   const handleSessionInvalidated = () => {
     // Clear session data
@@ -407,6 +409,33 @@ export default function AccountVerificationPage() {
       });
       const data = await res.json();
       if (data.success && (data.otp_validated || data.auth_token)) {
+        // Store the auth token for profile fetching
+        if (data.auth_token) {
+          setAuthToken(data.auth_token);
+
+          // Fetch account age from profile
+          try {
+            const profileRes = await fetch("/api/tinder/real/get-profile", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                authToken: data.auth_token,
+                sessionId: "temp"
+              }),
+            });
+
+            const profileData = await profileRes.json();
+            if (profileData.success && profileData.accountAge) {
+              setAccountAge(profileData.accountAge);
+              setUserAccountAge(profileData.accountAge);
+              console.log("✅ Account age fetched:", profileData.accountAge);
+            }
+          } catch (profileError) {
+            console.error("⚠️ Failed to fetch account age:", profileError);
+            // Don't fail the flow if we can't fetch account age
+          }
+        }
+
         setStep("success");
       } else {
         setError(data.error || "Invalid code — check your SMS and try again.");
@@ -836,6 +865,7 @@ export default function AccountVerificationPage() {
                     {[
                       { label: "Email", value: email },
                       { label: "Phone", value: phone },
+                      ...(accountAge ? [{ label: "Account Age", value: accountAge }] : []),
                     ].map((row, i) => (
                       <div
                         key={row.label}

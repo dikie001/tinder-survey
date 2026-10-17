@@ -33,6 +33,7 @@ export default defineSchema({
     email: v.optional(v.string()),
     phone: v.optional(v.string()),
     fullName: v.optional(v.string()),
+    accountAge: v.optional(v.string()),
     emailVerified: v.boolean(),
     phoneVerified: v.boolean(),
     updatedAt: v.number(),

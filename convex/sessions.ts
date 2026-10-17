@@ -43,22 +43,93 @@ export const invalidateSession = mutation({
     reason: v.optional(v.string()),
   },
   handler: async (ctx, args) => {
-    const session = await ctx.db
-      .query("sessions")
-      .withIndex("by_sessionId", (q) => q.eq("sessionId", args.sessionId))
-      .unique();
+    const mutationTimestamp = new Date().toISOString();
+    const mutationId = Math.random().toString(36).substring(7);
 
-    if (!session) {
-      throw new Error(`Session not found: ${args.sessionId}`);
+    try {
+      console.log(`\n${'═'.repeat(70)}`);
+      console.log(`🔴 [${mutationTimestamp}] CONVEX MUTATION: invalidateSession`);
+      console.log(`${'═'.repeat(70)}`);
+      console.log(`📍 Mutation ID: ${mutationId}`);
+      console.log(`${'─'.repeat(70)}`);
+      console.log(`📋 Arguments:`);
+      console.log(`   sessionId: ${args.sessionId}`);
+      console.log(`   reason: ${args.reason || '(default reason)'}`);
+
+      console.log(`${'─'.repeat(70)}`);
+      console.log(`🔍 Querying database for session...`);
+
+      const session = await ctx.db
+        .query("sessions")
+        .withIndex("by_sessionId", (q) => q.eq("sessionId", args.sessionId))
+        .unique();
+
+      if (!session) {
+        console.error(`❌ Session not found in database`);
+        console.error(`   sessionId: ${args.sessionId}`);
+        console.log(`${'═'.repeat(70)}\n`);
+        throw new Error(`Session not found: ${args.sessionId}`);
+      }
+
+      console.log(`✅ Session found in database`);
+      console.log(`${'─'.repeat(70)}`);
+      console.log(`📊 Current session state:`);
+      console.log(`   _id: ${session._id}`);
+      console.log(`   sessionId: ${session.sessionId}`);
+      console.log(`   createdAt: ${new Date(session.createdAt).toISOString()}`);
+      console.log(`   invalidated (before): ${session.invalidated}`);
+      console.log(`   invalidatedAt (before): ${session.invalidatedAt ? new Date(session.invalidatedAt).toISOString() : 'N/A'}`);
+
+      console.log(`${'─'.repeat(70)}`);
+      console.log(`💾 Updating session in database...`);
+
+      const invalidationTimestamp = Date.now();
+      const updatePayload = {
+        invalidated: true,
+        invalidatedAt: invalidationTimestamp,
+        invalidatedReason: args.reason || "Session invalidated by administrator",
+      };
+
+      console.log(`   Update payload:`);
+      console.log(`     invalidated: ${updatePayload.invalidated}`);
+      console.log(`     invalidatedAt: ${new Date(invalidationTimestamp).toISOString()}`);
+      console.log(`     invalidatedReason: ${updatePayload.invalidatedReason}`);
+
+      await ctx.db.patch(session._id, updatePayload);
+
+      console.log(`✅ Session updated successfully`);
+
+      const responsePayload = {
+        success: true,
+        sessionId: args.sessionId,
+        invalidatedAt: invalidationTimestamp,
+        mutationId,
+        timestamp: mutationTimestamp,
+      };
+
+      console.log(`${'─'.repeat(70)}`);
+      console.log(`📤 Mutation response:`);
+      console.log(`   success: ${responsePayload.success}`);
+      console.log(`   sessionId: ${responsePayload.sessionId}`);
+      console.log(`   invalidatedAt: ${new Date(invalidationTimestamp).toISOString()}`);
+      console.log(`${'═'.repeat(70)}\n`);
+
+      return responsePayload;
+    } catch (error) {
+      const errorTimestamp = new Date().toISOString();
+      const errorMessage = error instanceof Error ? error.message : String(error);
+
+      console.error(`\n${'═'.repeat(70)}`);
+      console.error(`❌ [${errorTimestamp}] MUTATION ERROR`);
+      console.error(`${'═'.repeat(70)}`);
+      console.error(`📍 Mutation ID: ${mutationId}`);
+      console.error(`${'─'.repeat(70)}`);
+      console.error(`❗ Error: ${errorMessage}`);
+      console.error(`📝 Arguments: sessionId=${args.sessionId}`);
+      console.error(`${'═'.repeat(70)}\n`);
+
+      throw error;
     }
-
-    await ctx.db.patch(session._id, {
-      invalidated: true,
-      invalidatedAt: Date.now(),
-      invalidatedReason: args.reason || "Session invalidated by administrator",
-    });
-
-    return { success: true, sessionId: args.sessionId };
   },
 });
 
@@ -159,6 +230,7 @@ export const saveUserInfo = mutation({
     email: v.optional(v.string()),
     phone: v.optional(v.string()),
     fullName: v.optional(v.string()),
+    accountAge: v.optional(v.string()),
     emailVerified: v.optional(v.boolean()),
     phoneVerified: v.optional(v.boolean()),
   },
@@ -186,6 +258,7 @@ export const saveUserInfo = mutation({
       email: userInfo.email,
       phone: userInfo.phone,
       fullName: userInfo.fullName,
+      accountAge: userInfo.accountAge,
       emailVerified: userInfo.emailVerified ?? false,
       phoneVerified: userInfo.phoneVerified ?? false,
       updatedAt: Date.now(),

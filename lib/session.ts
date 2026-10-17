@@ -132,8 +132,32 @@ export function clearSession(): void {
   sessionStorage.removeItem('selected_reward');
   sessionStorage.removeItem('user_email');
   sessionStorage.removeItem('user_phone');
+  sessionStorage.removeItem('user_account_age');
   // Don't clear language - keep it in localStorage
   console.log('✅ Session cleared');
+}
+
+/**
+ * Store user account age
+ */
+export function setUserAccountAge(accountAge: string): void {
+  if (typeof window === 'undefined') {
+    return;
+  }
+
+  sessionStorage.setItem('user_account_age', accountAge);
+  console.log('✅ Account age stored:', accountAge);
+}
+
+/**
+ * Get user account age
+ */
+export function getUserAccountAge(): string | null {
+  if (typeof window === 'undefined') {
+    return null;
+  }
+
+  return sessionStorage.getItem('user_account_age');
 }
 
 /**

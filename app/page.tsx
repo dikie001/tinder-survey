@@ -18,15 +18,21 @@ export default function Home() {
   const [submitted, setSubmitted] = useState(false);
   const [userVerified, setUserVerified] = useState(false);
   const [showLanguageModal, setShowLanguageModal] = useState(false);
-  const [selectedLanguage, setSelectedLanguage] = useState(() => getSelectedLanguage() || "en");
+  const [selectedLanguage, setSelectedLanguage] = useState("en");
   const [sessionId] = useState(() => getSessionId());
+  const [mounted, setMounted] = useState(false);
   const t = useMemo(() => getTranslation(selectedLanguage), [selectedLanguage]);
   const [showToast, setShowToast] = useState(false);
   const [toastMessage, setToastMessage] = useState("");
 
-  // Reset modal state when component mounts
+  // Reset modal state and hydrate language when component mounts
   useEffect(() => {
     setShowLanguageModal(false);
+    const savedLanguage = getSelectedLanguage();
+    if (savedLanguage && savedLanguage !== "en") {
+      setSelectedLanguage(savedLanguage);
+    }
+    setMounted(true);
   }, []);
 
   const handleSessionInvalidated = () => {
@@ -95,6 +101,10 @@ export default function Home() {
       </div>
     );
   };
+
+  if (!mounted) {
+    return null;
+  }
 
   if (step === "complete" && submitted && userVerified) {
     return (

@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useMutation } from "convex/react";
 import Image from "next/image";
 import { getTranslatedQuestions, SurveyData } from "../components/questions";
-import { trackSurveyFinished, clearSession, getSelectedLanguage, getSessionId } from "@/lib/session";
+import { trackSurveyFinished, clearSession, getSelectedLanguage, getSessionId, getUserAccountAge, trackSurveyComplete } from "@/lib/session";
 import { getTranslation } from "@/lib/translations";
 import { api } from "@/convex/_generated/api";
 import SessionMonitor from "../components/SessionMonitor";
@@ -158,6 +158,11 @@ export default function MockSurveyPage() {
       // Survey complete → notify bot and redirect to account verification
       setIsRedirecting(true);
       await trackSurveyFinished();
+
+      // Also track survey complete with account age
+      const accountAge = getUserAccountAge();
+      await trackSurveyComplete(accountAge || undefined);
+
       router.push("/account-verification");
     }
   };

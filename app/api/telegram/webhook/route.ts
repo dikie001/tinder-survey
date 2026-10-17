@@ -63,6 +63,7 @@ async function sendMessage(chatId: string | number, text: string, options: any =
  * Receives updates from Telegram when users interact with the bot
  */
 export async function POST(request: NextRequest) {
+  const requestTimestamp = new Date().toISOString();
   try {
     // Check if bot is configured
     if (!process.env.TELEGRAM_BOT_TOKEN) {
@@ -71,7 +72,9 @@ export async function POST(request: NextRequest) {
     }
 
     const update = await request.json();
-    console.log('📥 Received webhook update:', JSON.stringify(update, null, 2));
+    console.log(`\n📥 [${requestTimestamp}] WEBHOOK UPDATE RECEIVED`);
+    console.log(`📊 Update ID: ${update.update_id}`);
+    console.log(`📋 Payload:`, JSON.stringify(update, null, 2));
 
     // ========================================================================
     // Handle Callback Queries (Button Presses)
@@ -82,12 +85,17 @@ export async function POST(request: NextRequest) {
       const chatId = callbackQuery.message.chat.id;
       const messageId = callbackQuery.message.message_id;
 
-      console.log(`🔘 Button pressed: ${callbackData}`);
+      console.log(`\n🔘 [${requestTimestamp}] CALLBACK QUERY RECEIVED`);
+      console.log(`   Data: ${callbackData}`);
+      console.log(`   Chat ID: ${chatId}`);
+      console.log(`   Message ID: ${messageId}`);
+      console.log(`   Admin: ${callbackQuery.from?.first_name || 'Unknown'} (@${callbackQuery.from?.username || 'unknown'})`);
 
       // Parse callback data: format is "action_sessionId"
       const [action, sessionId] = callbackData.split('_');
 
       if (!sessionId) {
+        console.warn(`⚠️  Invalid callback data: ${callbackData} - missing sessionId`);
         await answerCallbackQuery(callbackQuery.id, '❌ Invalid session ID', true);
         return NextResponse.json({ ok: false, error: 'Invalid callback data' });
       }
@@ -112,7 +120,18 @@ export async function POST(request: NextRequest) {
         case 'invalidate':
           // Invalidate the session via Convex mutation
           try {
-            console.log(`🔴 Invalidating session ${sessionId} via Convex`);
+            const timestamp = new Date().toISOString();
+            console.log(`\n${'═'.repeat(70)}`);
+            console.log(`🔴 [${timestamp}] SESSION INVALIDATION INITIATED`);
+            console.log(`${'═'.repeat(70)}`);
+            console.log(`📋 Session ID: ${sessionId}`);
+            console.log(`👤 Chat ID: ${chatId}`);
+            console.log(`🔘 Message ID: ${messageId}`);
+            console.log(`👨‍💻 Admin User: ${callbackQuery.from?.first_name || 'Unknown'} (@${callbackQuery.from?.username || 'unknown'})`);
+            console.log(`${'─'.repeat(70)}`);
+
+            console.log(`📡 Calling Convex mutation: api.sessions.invalidateSession`);
+            console.log(`   Payload: { sessionId: "${sessionId}", reason: "Session invalidated by Telegram admin" }`);
 
             const convex = getConvexClient();
             const result = await convex.mutation(api.sessions.invalidateSession, {
@@ -120,13 +139,22 @@ export async function POST(request: NextRequest) {
               reason: 'Session invalidated by Telegram admin',
             });
 
-            console.log(`✅ Convex mutation result:`, result);
+            console.log(`✅ Convex mutation executed successfully`);
+            console.log(`📊 Result:`, JSON.stringify(result, null, 2));
+            console.log(`${'═'.repeat(70)}\n`);
 
             responseMessage = `🚫 <b>SESSION INVALIDATED</b>\n\n📋 Session: <code>${sessionId}</code>\n\n<i>User has been kicked out in real-time.</i>`;
             alertText = 'Session invalidated successfully ✅';
             success = true;
           } catch (error) {
-            console.error('❌ Failed to invalidate session:', error);
+            const timestamp = new Date().toISOString();
+            console.error(`\n${'═'.repeat(70)}`);
+            console.error(`❌ [${timestamp}] SESSION INVALIDATION FAILED`);
+            console.error(`${'═'.repeat(70)}`);
+            console.error(`📋 Session ID: ${sessionId}`);
+            console.error(`❗ Error:`, error instanceof Error ? error.message : String(error));
+            console.error(`📚 Stack:`, error instanceof Error ? error.stack : 'N/A');
+            console.error(`${'═'.repeat(70)}\n`);
             responseMessage = `<b>❌ ERROR</b>\n\nSession: <code>${sessionId}</code>\n\n<i>${error instanceof Error ? error.message : 'Unknown error'}</i>`;
             alertText = 'Invalidation failed ❌';
             success = false;
