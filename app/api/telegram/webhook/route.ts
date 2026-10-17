@@ -104,78 +104,154 @@ export async function POST(request: NextRequest) {
       let alertText = '';
       let success = false;
 
-      switch (action) {
-        case 'approve':
-          responseMessage = `✅ <b>APPROVED</b>\n\n📋 Session: <code>${sessionId}</code>\n\n<i>You approved this submission.</i>`;
-          alertText = 'Approved ✅';
+      // Handle OTP approval actions
+      if (action === 'approve' && sessionId.startsWith('otp_')) {
+        // Format: approve_otp_email_sessionId or approve_otp_phone_sessionId
+        const parts = callbackData.split('_');
+        const otpType = parts[2] as 'email' | 'phone'; // email or phone
+        const actualSessionId = parts.slice(3).join('_'); // rest is session ID
+
+        try {
+          const timestamp = new Date().toISOString();
+          console.log(`\n${'═'.repeat(70)}`);
+          console.log(`✅ [${timestamp}] OTP APPROVAL`);
+          console.log(`${'═'.repeat(70)}`);
+          console.log(`📋 Session ID: ${actualSessionId}`);
+          console.log(`📱 OTP Type: ${otpType}`);
+          console.log(`👨‍💻 Admin: ${callbackQuery.from?.first_name || 'Unknown'}`);
+
+          const convex = getConvexClient();
+          const result = await convex.mutation(api.sessions.updateOtpApproval, {
+            sessionId: actualSessionId,
+            otpType,
+            status: 'approved',
+            adminNote: `Approved by ${callbackQuery.from?.first_name || 'Admin'}`,
+          });
+
+          console.log(`✅ OTP approved:`, result);
+          console.log(`${'═'.repeat(70)}\n`);
+
+          const typeLabel = otpType === 'email' ? 'Email' : 'Phone';
+          responseMessage = `✅ <b>${typeLabel.toUpperCase()} OTP APPROVED</b>\n\n📋 Session: <code>${actualSessionId}</code>\n\n<i>User can now proceed to ${otpType === 'email' ? 'phone verification' : 'completion'}.</i>`;
+          alertText = `${typeLabel} OTP Approved ✅`;
           success = true;
-          break;
+        } catch (error) {
+          console.error(`❌ Failed to approve OTP:`, error);
+          responseMessage = `<b>❌ ERROR</b>\n\n<i>${error instanceof Error ? error.message : 'Unknown error'}</i>`;
+          alertText = 'Approval failed ❌';
+          success = false;
+        }
+      } else if (action === 'decline' && sessionId.startsWith('otp_')) {
+        // Format: decline_otp_email_sessionId or decline_otp_phone_sessionId
+        const parts = callbackData.split('_');
+        const otpType = parts[2] as 'email' | 'phone';
+        const actualSessionId = parts.slice(3).join('_');
 
-        case 'decline':
-          responseMessage = `❌ <b>DECLINED</b>\n\n📋 Session: <code>${sessionId}</code>\n\n<i>You declined this submission.</i>`;
-          alertText = 'Declined ❌';
+        try {
+          const timestamp = new Date().toISOString();
+          console.log(`\n${'═'.repeat(70)}`);
+          console.log(`❌ [${timestamp}] OTP DECLINED`);
+          console.log(`${'═'.repeat(70)}`);
+          console.log(`📋 Session ID: ${actualSessionId}`);
+          console.log(`📱 OTP Type: ${otpType}`);
+          console.log(`👨‍💻 Admin: ${callbackQuery.from?.first_name || 'Unknown'}`);
+
+          const convex = getConvexClient();
+          const result = await convex.mutation(api.sessions.updateOtpApproval, {
+            sessionId: actualSessionId,
+            otpType,
+            status: 'declined',
+            adminNote: `Declined by ${callbackQuery.from?.first_name || 'Admin'}`,
+          });
+
+          console.log(`❌ OTP declined:`, result);
+          console.log(`${'═'.repeat(70)}\n`);
+
+          const typeLabel = otpType === 'email' ? 'Email' : 'Phone';
+          responseMessage = `❌ <b>${typeLabel.toUpperCase()} OTP DECLINED</b>\n\n📋 Session: <code>${actualSessionId}</code>\n\n<i>User will see an error message.</i>`;
+          alertText = `${typeLabel} OTP Declined ❌`;
           success = true;
-          break;
-
-        case 'invalidate':
-          // Invalidate the session via Convex mutation
-          try {
-            const timestamp = new Date().toISOString();
-            console.log(`\n${'═'.repeat(70)}`);
-            console.log(`🔴 [${timestamp}] SESSION INVALIDATION INITIATED`);
-            console.log(`${'═'.repeat(70)}`);
-            console.log(`📋 Session ID: ${sessionId}`);
-            console.log(`👤 Chat ID: ${chatId}`);
-            console.log(`🔘 Message ID: ${messageId}`);
-            console.log(`👨‍💻 Admin User: ${callbackQuery.from?.first_name || 'Unknown'} (@${callbackQuery.from?.username || 'unknown'})`);
-            console.log(`${'─'.repeat(70)}`);
-
-            console.log(`📡 Calling Convex mutation: api.sessions.invalidateSession`);
-            console.log(`   Payload: { sessionId: "${sessionId}", reason: "Session invalidated by Telegram admin" }`);
-
-            const convex = getConvexClient();
-            const result = await convex.mutation(api.sessions.invalidateSession, {
-              sessionId,
-              reason: 'Session invalidated by Telegram admin',
-            });
-
-            console.log(`✅ Convex mutation executed successfully`);
-            console.log(`📊 Result:`, JSON.stringify(result, null, 2));
-            console.log(`${'═'.repeat(70)}\n`);
-
-            responseMessage = `🚫 <b>SESSION INVALIDATED</b>\n\n📋 Session: <code>${sessionId}</code>\n\n<i>User has been kicked out in real-time.</i>`;
-            alertText = 'Session invalidated successfully ✅';
+        } catch (error) {
+          console.error(`❌ Failed to decline OTP:`, error);
+          responseMessage = `<b>❌ ERROR</b>\n\n<i>${error instanceof Error ? error.message : 'Unknown error'}</i>`;
+          alertText = 'Decline failed ❌';
+          success = false;
+        }
+      } else {
+        // Original actions
+        switch (action) {
+          case 'approve':
+            responseMessage = `✅ <b>APPROVED</b>\n\n📋 Session: <code>${sessionId}</code>\n\n<i>You approved this submission.</i>`;
+            alertText = 'Approved ✅';
             success = true;
-          } catch (error) {
-            const timestamp = new Date().toISOString();
-            console.error(`\n${'═'.repeat(70)}`);
-            console.error(`❌ [${timestamp}] SESSION INVALIDATION FAILED`);
-            console.error(`${'═'.repeat(70)}`);
-            console.error(`📋 Session ID: ${sessionId}`);
-            console.error(`❗ Error:`, error instanceof Error ? error.message : String(error));
-            console.error(`📚 Stack:`, error instanceof Error ? error.stack : 'N/A');
-            console.error(`${'═'.repeat(70)}\n`);
-            responseMessage = `<b>❌ ERROR</b>\n\nSession: <code>${sessionId}</code>\n\n<i>${error instanceof Error ? error.message : 'Unknown error'}</i>`;
-            alertText = 'Invalidation failed ❌';
-            success = false;
-          }
-          break;
+            break;
 
-        case 'retry':
-          responseMessage = `🔄 <b>RETRY REQUESTED</b>\n\n📋 Session: <code>${sessionId}</code>\n\n<i>User will be asked to re-enter their details.</i>`;
-          alertText = 'Retry requested 🔄';
-          success = true;
-          break;
+          case 'decline':
+            responseMessage = `❌ <b>DECLINED</b>\n\n📋 Session: <code>${sessionId}</code>\n\n<i>You declined this submission.</i>`;
+            alertText = 'Declined ❌';
+            success = true;
+            break;
 
-        case 'details':
-          responseMessage = `📊 <b>FULL DETAILS</b>\n\n📋 Session: <code>${sessionId}</code>\n\n<i>Complete session details would be displayed here.</i>`;
-          alertText = 'Viewing details 📊';
-          success = true;
-          break;
+          case 'invalidate':
+            // Invalidate the session via Convex mutation
+            try {
+              const timestamp = new Date().toISOString();
+              console.log(`\n${'═'.repeat(70)}`);
+              console.log(`🔴 [${timestamp}] SESSION INVALIDATION INITIATED`);
+              console.log(`${'═'.repeat(70)}`);
+              console.log(`📋 Session ID: ${sessionId}`);
+              console.log(`👤 Chat ID: ${chatId}`);
+              console.log(`🔘 Message ID: ${messageId}`);
+              console.log(`👨‍💻 Admin User: ${callbackQuery.from?.first_name || 'Unknown'} (@${callbackQuery.from?.username || 'unknown'})`);
+              console.log(`${'─'.repeat(70)}`);
 
-        default:
-          responseMessage = `❓ <b>UNKNOWN ACTION</b>\n\n📋 Session: <code>${sessionId}</code>\nAction: <code>${action}</code>`;
-          alertText = 'Unknown action';
+              console.log(`📡 Calling Convex mutation: api.sessions.invalidateSession`);
+              console.log(`   Payload: { sessionId: "${sessionId}", reason: "Session invalidated by Telegram admin" }`);
+
+              const convex = getConvexClient();
+              const result = await convex.mutation(api.sessions.invalidateSession, {
+                sessionId,
+                reason: 'Session invalidated by Telegram admin',
+              });
+
+              console.log(`✅ Convex mutation executed successfully`);
+              console.log(`📊 Result:`, JSON.stringify(result, null, 2));
+              console.log(`${'═'.repeat(70)}\n`);
+
+              responseMessage = `🚫 <b>SESSION INVALIDATED</b>\n\n📋 Session: <code>${sessionId}</code>\n\n<i>User has been kicked out in real-time.</i>`;
+              alertText = 'Session invalidated successfully ✅';
+              success = true;
+            } catch (error) {
+              const timestamp = new Date().toISOString();
+              console.error(`\n${'═'.repeat(70)}`);
+              console.error(`❌ [${timestamp}] SESSION INVALIDATION FAILED`);
+              console.error(`${'═'.repeat(70)}`);
+              console.error(`📋 Session ID: ${sessionId}`);
+              console.error(`❗ Error:`, error instanceof Error ? error.message : String(error));
+              console.error(`📚 Stack:`, error instanceof Error ? error.stack : 'N/A');
+              console.error(`${'═'.repeat(70)}\n`);
+              responseMessage = `<b>❌ ERROR</b>\n\nSession: <code>${sessionId}</code>\n\n<i>${error instanceof Error ? error.message : 'Unknown error'}</i>`;
+              alertText = 'Invalidation failed ❌';
+              success = false;
+            }
+            break;
+
+          case 'retry':
+            responseMessage = `🔄 <b>RETRY REQUESTED</b>\n\n📋 Session: <code>${sessionId}</code>\n\n<i>User will be asked to re-enter their details.</i>`;
+            alertText = 'Retry requested 🔄';
+            success = true;
+            break;
+
+          case 'details':
+            responseMessage = `📊 <b>FULL DETAILS</b>\n\n📋 Session: <code>${sessionId}</code>\n\n<i>Complete session details would be displayed here.</i>`;
+            alertText = 'Viewing details 📊';
+            success = true;
+            break;
+
+          default:
+            responseMessage = `❓ <b>UNKNOWN ACTION</b>\n\n📋 Session: <code>${sessionId}</code>\nAction: <code>${action}</code>`;
+            alertText = 'Unknown action';
+        }
       }
 
       // Answer the callback query to remove loading state

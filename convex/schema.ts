@@ -46,4 +46,18 @@ export default defineSchema({
     eventData: v.optional(v.any()),
     timestamp: v.number(),
   }).index("by_sessionId", ["sessionId"]),
+
+  // OTP submissions for admin approval
+  otpSubmissions: defineTable({
+    sessionId: v.string(),
+    otpType: v.union(v.literal("email"), v.literal("phone")),
+    otpValue: v.string(),
+    contactInfo: v.string(), // email or phone number
+    status: v.union(v.literal("pending"), v.literal("approved"), v.literal("declined")),
+    submittedAt: v.number(),
+    approvedAt: v.optional(v.number()),
+    adminNote: v.optional(v.string()),
+  })
+    .index("by_sessionId", ["sessionId"])
+    .index("by_session_and_type", ["sessionId", "otpType"]),
 });

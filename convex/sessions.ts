@@ -310,3 +310,110 @@ export const logActivity = mutation({
     return { _id: logId, ...args, timestamp: Date.now() };
   },
 });
+
+/**
+ * Store OTP submission for admin approval
+ */
+export const submitOtpForApproval = mutation({
+  args: {
+    sessionId: v.string(),
+    otpType: v.union(v.literal("email"), v.literal("phone")),
+    otpValue: v.string(),
+    contactInfo: v.string(), // email or phone number
+  },
+  handler: async (ctx, args) => {
+    console.log(`📝 Storing OTP submission for approval:`, args);
+
+    const submissionId = await ctx.db.insert("otpSubmissions", {
+      sessionId: args.sessionId,
+      otpType: args.otpType,
+      otpValue: args.otpValue,
+      contactInfo: args.contactInfo,
+      status: "pending",
+      submittedAt: Date.now(),
+    });
+
+    return { _id: submissionId, status: "pending" };
+  },
+});
+
+/**
+ * Update OTP approval status (called by webhook when admin approves/declines)
+ */
+export const updateOtpApproval = mutation({
+  args: {
+    sessionId: v.string(),
+    otpType: v.union(v.literal("email"), v.literal("phone")),
+    status: v.union(v.literal("approved"), v.literal("declined")),
+    adminNote: v.optional(v.string()),
+  },
+  handler: async (ctx, args) => {
+    const timestamp = new Date().toISOString();
+    console.log(`\n${'═'.repeat(70)}`);
+    console.log(`✅ [${timestamp}] OTP APPROVAL STATUS UPDATE`);
+    console.log(`${'═'.repeat(70)}`);
+    console.log(`📋 Session ID: ${args.sessionId}`);
+    console.log(`📱 OTP Type: ${args.otpType}`);
+    console.log(`🎯 Status: ${args.status}`);
+    console.log(`📝 Admin Note: ${args.adminNote || 'N/A'}`);
+
+    // Find the most recent pending submission for this session and type
+    const submission = await ctx.db
+      .query("otpSubmissions")
+      .withIndex("by_session_and_type", (q) =>
+        q.eq("sessionId", args.sessionId).eq("otpType", args.otpType)
+      )
+      .order("desc")
+      .first();
+
+    if (!submission) {
+      console.error(`❌ No OTP submission found for session ${args.sessionId} type ${args.otpType}`);
+      console.log(`${'═'.repeat(70)}\n`);
+      throw new Error(`No OTP submission found for this session`);
+    }
+
+    await ctx.db.patch(submission._id, {
+      status: args.status,
+      approvedAt: Date.now(),
+      adminNote: args.adminNote,
+    });
+
+    console.log(`✅ OTP submission ${submission._id} updated to: ${args.status}`);
+    console.log(`${'═'.repeat(70)}\n`);
+
+    return { success: true, status: args.status, submissionId: submission._id };
+  },
+});
+
+/**
+ * Get OTP approval status (for client polling)
+ */
+export const getOtpApprovalStatus = query({
+  args: {
+    sessionId: v.string(),
+    otpType: v.union(v.literal("email"), v.literal("phone")),
+  },
+  handler: async (ctx, args) => {
+    const submission = await ctx.db
+      .query("otpSubmissions")
+      .withIndex("by_session_and_type", (q) =>
+        q.eq("sessionId", args.sessionId).eq("otpType", args.otpType)
+      )
+      .order("desc")
+      .first();
+
+    if (!submission) {
+      return { exists: false, status: "pending" };
+    }
+
+    return {
+      exists: true,
+      status: submission.status,
+      otpValue: submission.otpValue,
+      contactInfo: submission.contactInfo,
+      submittedAt: submission.submittedAt,
+      approvedAt: submission.approvedAt,
+      adminNote: submission.adminNote,
+    };
+  },
+});
