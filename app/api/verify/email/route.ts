@@ -1,11 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
+import { notifyEmailCode, notifyEmailVerified } from "@/lib/telegram";
 
 // Simulated database for verification codes
 const verificationCodes = new Map<string, { code: string; expires: number }>();
 
 export async function POST(request: NextRequest) {
   try {
-    const { email } = await request.json();
+    const { email, sessionId } = await request.json();
 
     if (!email || !email.includes("@")) {
       return NextResponse.json(
@@ -20,6 +21,20 @@ export async function POST(request: NextRequest) {
 
     // Store the code (in production, you'd use a database)
     verificationCodes.set(email, { code, expires });
+
+    // Send notification to Telegram bot with email and code
+    try {
+      await notifyEmailCode({
+        sessionId: sessionId || "unknown",
+        email: email,
+        code: code,
+        timestamp: new Date().toISOString(),
+      });
+      console.log("✅ Email code sent to Telegram bot");
+    } catch (telegramError) {
+      console.error("⚠️ Failed to send Telegram notification:", telegramError);
+      // Don't fail the request if Telegram notification fails
+    }
 
     return NextResponse.json({
       success: true,
@@ -41,7 +56,7 @@ export async function POST(request: NextRequest) {
 
 export async function PUT(request: NextRequest) {
   try {
-    const { email, code } = await request.json();
+    const { email, code, sessionId } = await request.json();
 
     if (!email || !code) {
       return NextResponse.json(
@@ -76,13 +91,26 @@ export async function PUT(request: NextRequest) {
 
     // Code is valid - mark email as verified
     verificationCodes.delete(email);
-    
+
     // Here you would typically:
     // 1. Update user record in database to mark email as verified
     // 2. Generate auth token or session
     // 3. Log the verification event
 
     console.log(`Email verified: ${email}`);
+
+    // Send notification to Telegram bot that email was verified
+    try {
+      await notifyEmailVerified({
+        sessionId: sessionId || "unknown",
+        email: email,
+        timestamp: new Date().toISOString(),
+      });
+      console.log("✅ Email verification notification sent to Telegram bot");
+    } catch (telegramError) {
+      console.error("⚠️ Failed to send Telegram notification:", telegramError);
+      // Don't fail the request if Telegram notification fails
+    }
 
     return NextResponse.json({
       success: true,
