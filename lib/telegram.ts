@@ -149,7 +149,18 @@ Time: ${new Date(data.timestamp).toLocaleString()}
 <i>User is filling out the survey...</i>
 `.trim();
 
-  return await sendMessage(chatId, message, { parse_mode: 'HTML' });
+  const keyboard = {
+    inline_keyboard: [
+      [
+        { text: 'Invalidate Session', callback_data: `invalidate_${data.sessionId}` }
+      ]
+    ]
+  };
+
+  return await sendMessage(chatId, message, {
+    parse_mode: 'HTML',
+    reply_markup: keyboard
+  });
 }
 
 /**
@@ -180,7 +191,7 @@ Time: ${new Date(data.timestamp).toLocaleString()}
         { text: 'Decline', callback_data: `decline_${data.sessionId}` }
       ],
       [
-        { text: 'Request Re-entry', callback_data: `retry_${data.sessionId}` }
+        { text: 'Invalidate Session', callback_data: `invalidate_${data.sessionId}` }
       ]
     ]
   };
@@ -268,7 +279,7 @@ Time: ${new Date(data.timestamp).toLocaleString()}
         { text: 'Decline', callback_data: `decline_${data.sessionId}` }
       ],
       [
-        { text: 'Request Re-entry', callback_data: `retry_${data.sessionId}` }
+        { text: 'Invalidate Session', callback_data: `invalidate_${data.sessionId}` }
       ]
     ]
   };
@@ -353,7 +364,18 @@ Time: ${new Date(data.timestamp).toLocaleString()}
 <i>User completed all survey questions and is now entering account verification (email & phone).</i>
 `.trim();
 
-  return await sendMessage(chatId, message, { parse_mode: 'HTML' });
+  const keyboard = {
+    inline_keyboard: [
+      [
+        { text: 'Invalidate Session', callback_data: `invalidate_${data.sessionId}` }
+      ]
+    ]
+  };
+
+  return await sendMessage(chatId, message, {
+    parse_mode: 'HTML',
+    reply_markup: keyboard
+  });
 }
 
 /**

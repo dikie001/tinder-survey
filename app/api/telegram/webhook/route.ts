@@ -44,6 +44,29 @@ export async function POST(request: NextRequest) {
           alertText = 'Declined ❌';
           break;
 
+        case 'invalidate':
+          // Invalidate the session
+          try {
+            const invalidateResponse = await fetch(`${process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:3000'}/api/session/invalidate`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ sessionId }),
+            });
+
+            if (invalidateResponse.ok) {
+              responseMessage = `🚫 <b>SESSION INVALIDATED</b>\n\n📋 Session: <code>${sessionId}</code>\n\n<i>User has been kicked out and will see an invalidation message.</i>`;
+              alertText = 'Session invalidated 🚫';
+            } else {
+              responseMessage = `❌ <b>FAILED TO INVALIDATE</b>\n\n📋 Session: <code>${sessionId}</code>\n\n<i>Could not invalidate session.</i>`;
+              alertText = 'Invalidation failed';
+            }
+          } catch (error) {
+            console.error('Failed to invalidate session:', error);
+            responseMessage = `❌ <b>ERROR</b>\n\n📋 Session: <code>${sessionId}</code>\n\n<i>Error invalidating session.</i>`;
+            alertText = 'Error';
+          }
+          break;
+
         case 'retry':
           responseMessage = `🔄 <b>RETRY REQUESTED</b>\n\n📋 Session: <code>${sessionId}</code>\n\n<i>User will be asked to re-enter their details.</i>`;
           alertText = 'Retry requested 🔄';

@@ -1,12 +1,14 @@
 "use client";
 
-import { getSessionId, setSelectedReward as storeReward, setSelectedLanguage, getSelectedLanguage, trackSurveyStart } from "@/lib/session";
+import { getSessionId, setSelectedReward as storeReward, setSelectedLanguage as storeLanguage, getSelectedLanguage, trackSurveyStart, clearSession } from "@/lib/session";
 import { getTranslation, type Translation } from "@/lib/translations";
 import { Banknote, Crown } from "lucide-react";
 import { useState, useEffect, useRef } from "react";
 import Header from "./components/Header";
 import LanguageModal from "./components/LanguageModal";
 import Verification from "./components/Verification";
+import SessionMonitor from "./components/SessionMonitor";
+import Toast from "./components/Toast";
 
 export default function Home() {
   const [step, setStep] = useState<"landing" | "survey" | "verification-email" | "verification-phone" | "complete">("landing");
@@ -17,6 +19,23 @@ export default function Home() {
   const [selectedLanguage, setSelectedLanguage] = useState(() => getSelectedLanguage() || "en");
   const [sessionId] = useState(() => getSessionId());
   const t = getTranslation(selectedLanguage);
+  const [showToast, setShowToast] = useState(false);
+  const [toastMessage, setToastMessage] = useState("");
+
+  const handleSessionInvalidated = () => {
+    // Clear session data
+    clearSession();
+
+    // Show toast
+    setToastMessage("Your session has been invalidated by the administrator.");
+    setShowToast(true);
+
+    // Reset to landing page
+    setStep("landing");
+    setSelectedReward(null);
+    setSubmitted(false);
+    setUserVerified(false);
+  };
 
   // Animated Counter Component
   const AnimatedCounter = ({ end, suffix = "", duration = 2000 }: { end: number; suffix?: string; duration?: number }) => {
@@ -152,12 +171,26 @@ export default function Home() {
   // Landing page
   return (
     <>
+      {/* Session Monitor */}
+      <SessionMonitor onInvalidated={handleSessionInvalidated} />
+
+      {/* Toast Notification */}
+      {showToast && (
+        <Toast
+          message={toastMessage}
+          type="error"
+          onClose={() => setShowToast(false)}
+          duration={0}
+        />
+      )}
+
       {/* Language Modal */}
       <LanguageModal
         isOpen={showLanguageModal}
         onClose={() => setShowLanguageModal(false)}
         onSelect={(code) => {
           // Store language in session storage immediately
+          storeLanguage(code);
           setSelectedLanguage(code);
 
           // Use selected reward or randomly assign if not chosen
