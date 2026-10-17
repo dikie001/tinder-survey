@@ -156,8 +156,8 @@ export default function Home() {
         onClose={() => setShowLanguageModal(false)}
         onSelect={async (code) => {
           setSelectedLanguage(code);
-          // Randomly assign reward (consistent between calls)
-          const reward = Math.random() > 0.5 ? "gold" : "cash";
+          // Use selected reward or randomly assign if not chosen
+          const reward = selectedReward || (Math.random() > 0.5 ? "gold" : "cash");
           setSelectedReward(reward);
           // Store reward in session storage
           storeReward(reward);
@@ -192,38 +192,36 @@ export default function Home() {
             </p>
 
             {/* Prize Banner */}
-            <div className="max-w-2xl mx-auto mb-10">
-              <div
-                className="relative overflow-hidden rounded-2xl border-2 border-amber-400 bg-gradient-to-r from-amber-50 to-orange-50 px-6 py-5 shadow-lg hover:shadow-xl transition-shadow"
-                style={{
-                  animation: 'pulse 2s ease-in-out infinite'
+            <div className="max-w-xl mx-auto mb-8">
+              <button
+                onClick={() => {
+                  // Toggle between gold and cash
+                  const newReward = selectedReward === 'gold' ? 'cash' : 'gold';
+                  setSelectedReward(newReward);
+                  storeReward(newReward);
                 }}
+                className="w-full relative overflow-hidden rounded-xl border-2 border-amber-400 bg-gradient-to-r from-amber-50 to-orange-50 px-5 py-4 shadow-md hover:shadow-lg transition-all hover:scale-[1.02] duration-200"
               >
-                <style jsx>{`
-                  @keyframes pulse {
-                    0%, 100% { transform: scale(1); }
-                    50% { transform: scale(1.02); }
-                  }
-                `}</style>
-
-                <div className="flex items-center gap-4">
-                  <div className="text-4xl">🏆</div>
+                <div className="flex items-center gap-3">
+                  <div className="text-3xl">{selectedReward === 'gold' ? '👑' : '💵'}</div>
 
                   <div className="flex-1 text-left">
-                    <div className="text-xs font-bold uppercase tracking-wider text-amber-700 mb-1">
-                      Your Prize — Tap to Choose
+                    <div className="text-xs font-semibold uppercase tracking-wide text-amber-700">
+                      {selectedReward ? 'Your Prize' : 'Your Prize — Tap to Choose'}
                     </div>
-                    <div className="text-xl md:text-2xl font-black text-transparent bg-clip-text bg-gradient-to-r from-amber-600 to-orange-600">
-                      Tinder Gold <span className="text-gray-600 font-bold">or</span> $29 Cash
+                    <div className="text-lg font-bold text-gray-900">
+                      {selectedReward === 'gold' ? 'Tinder Gold' : selectedReward === 'cash' ? '$29 Cash' : 'Tinder Gold or $29 Cash'}
                     </div>
                   </div>
 
-                  <div className="flex gap-2">
-                    <Crown size={24} className="text-amber-600" />
-                    <Banknote size={24} className="text-green-600" />
-                  </div>
+                  {!selectedReward && (
+                    <div className="flex gap-2">
+                      <Crown size={20} className="text-amber-600" />
+                      <Banknote size={20} className="text-green-600" />
+                    </div>
+                  )}
                 </div>
-              </div>
+              </button>
             </div>
 
             {/* CTA Button */}
