@@ -199,12 +199,12 @@ export default function AccountVerificationPage() {
     console.log("📧 Email approval status:", emailApprovalStatus);
 
     if (emailApprovalStatus.status === "approved") {
-      console.log("✅ Email OTP approved! Moving to phone step...");
+      console.log("Email OTP approved! Moving to phone step...");
       setEmailOtpSubmitted(false);
       setLoading(false); // Reset loading state
 
       // Show success toast
-      setToastMessage("✅ Email verified successfully!");
+      setToastMessage("Email verified successfully!");
       setToastType("success");
       setShowToast(true);
       setTimeout(() => setShowToast(false), 3000);
@@ -212,7 +212,7 @@ export default function AccountVerificationPage() {
       setStep("phone");
     } else if (emailApprovalStatus.status === "declined") {
       console.log("❌ Email OTP declined!");
-      setError("Your email OTP was declined by the administrator. Please try again.");
+      setError("You entered a wrong OTP. Please try again.");
       setEmailOtpSubmitted(false);
       setLoading(false);
     }
