@@ -9,16 +9,16 @@ interface LanguageModalProps {
 }
 
 const LANGUAGES = [
-  { code: "id", name: "Bahasa Indonesia" },
-  { code: "ms", name: "Bahasa Malaysia" },
-  { code: "en", name: "English" },
-  { code: "fr", name: "Français" },
-  { code: "es", name: "Español" },
-  { code: "pt", name: "Português" },
-  { code: "ar", name: "العربية" },
-  { code: "sw", name: "Kiswahili" },
-  { code: "ha", name: "Hausa" },
-  { code: "yo", name: "Yorùbá" },
+  { code: "id", name: "Bahasa Indonesia", flag: "🇮🇩" },
+  { code: "ms", name: "Bahasa Malaysia", flag: "🇲🇾" },
+  { code: "en", name: "English", flag: "🇺🇸" },
+  { code: "fr", name: "Français", flag: "🇫🇷" },
+  { code: "es", name: "Español", flag: "🇪🇸" },
+  { code: "pt", name: "Português", flag: "🇵🇹" },
+  { code: "ar", name: "العربية", flag: "🇸🇦" },
+  { code: "sw", name: "Kiswahili", flag: "🇰🇪" },
+  { code: "ha", name: "Hausa", flag: "🇳🇬" },
+  { code: "yo", name: "Yorùbá", flag: "🇳🇬" },
 ];
 
 export default function LanguageModal({ isOpen, onClose, onSelect }: LanguageModalProps) {
@@ -85,7 +85,11 @@ export default function LanguageModal({ isOpen, onClose, onSelect }: LanguageMod
                 <span className="font-medium text-gray-900 group-hover:text-pink-600 transition-colors text-sm">
                   {lang.name}
                 </span>
-                <span className="text-xs text-gray-400 group-hover:text-pink-400 transition-colors font-semibold">
+                {/* Show flag on mobile, code on desktop */}
+                <span className="md:hidden text-2xl ml-3" role="img" aria-label={`${lang.name} flag`}>
+                  {lang.flag}
+                </span>
+                <span className="hidden md:inline text-xs text-gray-400 group-hover:text-pink-400 transition-colors font-semibold">
                   {lang.code.toUpperCase()}
                 </span>
               </button>
