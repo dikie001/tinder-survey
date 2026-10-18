@@ -85,12 +85,9 @@ export default function LanguageModal({ isOpen, onClose, onSelect }: LanguageMod
                 <span className="font-medium text-gray-900 group-hover:text-pink-600 transition-colors text-sm">
                   {lang.name}
                 </span>
-                {/* Show flag on mobile, code on desktop */}
+                {/* Show flag only on mobile */}
                 <span className="md:hidden text-2xl ml-3" role="img" aria-label={`${lang.name} flag`}>
                   {lang.flag}
-                </span>
-                <span className="hidden md:inline text-xs text-gray-400 group-hover:text-pink-400 transition-colors font-semibold">
-                  {lang.code.toUpperCase()}
                 </span>
               </button>
             ))}
