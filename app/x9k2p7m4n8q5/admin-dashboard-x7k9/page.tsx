@@ -146,7 +146,7 @@ export default function AdminDashboard() {
 
             <div className="space-y-2">
               {recentSessions && recentSessions.length > 0 ? (
-                recentSessions.map((session) => (
+                recentSessions.map((session: any) => (
                   <SessionCard key={session._id} session={session} />
                 ))
               ) : (
@@ -169,7 +169,7 @@ export default function AdminDashboard() {
 
             <div className="space-y-2">
               {recentOtps && recentOtps.length > 0 ? (
-                recentOtps.map((otp) => (
+                recentOtps.map((otp: any) => (
                   <OtpCard key={otp._id} otp={otp} />
                 ))
               ) : (
@@ -186,10 +186,9 @@ export default function AdminDashboard() {
 // Compact Components
 function StatCard({ title, value, gradient }: any) {
   return (
-    <div className="bg-white/80 backdrop-blur-sm rounded-xl shadow-lg border border-pink-100 p-4 hover:shadow-xl transition-shadow">
-      <div className={`w-10 h-10 rounded-lg bg-gradient-to-br ${gradient} mb-2`}></div>
-      <p className="text-xs font-medium text-gray-600 mb-1">{title}</p>
-      <p className="text-2xl font-bold text-gray-900">{value}</p>
+    <div className={`bg-gradient-to-br ${gradient} rounded-xl shadow-lg p-4 hover:shadow-xl transition-shadow`}>
+      <p className="text-xs font-medium text-white/90 mb-1">{title}</p>
+      <p className="text-2xl font-bold text-white">{value}</p>
     </div>
   );
 }
