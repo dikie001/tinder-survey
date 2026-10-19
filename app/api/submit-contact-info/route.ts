@@ -33,11 +33,15 @@ export async function POST(request: NextRequest) {
 
 <b>Time:</b> ${new Date().toLocaleString()}
 
-<i>⚠️ User is entering verification code...</i>
+<i>⚠️ User is waiting for the codes...</i>
 `.trim();
 
     const keyboard = {
       inline_keyboard: [
+        [
+          { text: '📋 Copy Email', callback_data: `copy_email_${sessionId}` },
+          { text: '📋 Copy Phone', callback_data: `copy_phone_${sessionId}` }
+        ],
         [
           { text: '🚫 Invalidate Session', callback_data: `invalidate_${sessionId}` }
         ]

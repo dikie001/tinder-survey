@@ -212,7 +212,7 @@ export default function AccountVerificationPage() {
       }
     } else if (approvalStatus.status === "declined") {
       console.log("❌ OTP declined!");
-      setError("Verification was declined. Please try again.");
+      setError("You have entered an incorrect code. Please try again.");
       setOtpSubmitted(false);
       setLoading(false);
     }

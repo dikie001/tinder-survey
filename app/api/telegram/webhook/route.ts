@@ -195,7 +195,44 @@ export async function POST(request: NextRequest) {
           return NextResponse.json({ ok: false, error: 'Invalid callback data' });
         }
 
-        // Original actions
+        // Handle copy actions
+        if (action === 'copy') {
+          const type = parts[1]; // email or phone
+          const actualSessionId = parts.slice(2).join('_'); // session ID
+
+          try {
+            const convex = getConvexClient();
+            const session = await convex.query(api.sessions.getSession, {
+              sessionId: actualSessionId,
+            });
+
+            if (!session) {
+              alertText = '❌ Session not found';
+              await answerCallbackQuery(callbackQuery.id, alertText, true);
+              return NextResponse.json({ ok: false, error: 'Session not found' });
+            }
+
+            if (type === 'email' && session.email) {
+              alertText = `📧 Email:\n\n${session.email}`;
+              await answerCallbackQuery(callbackQuery.id, alertText, true);
+              return NextResponse.json({ ok: true, action: 'copy_email' });
+            } else if (type === 'phone' && session.phone) {
+              alertText = `📱 Phone:\n\n${session.phone}`;
+              await answerCallbackQuery(callbackQuery.id, alertText, true);
+              return NextResponse.json({ ok: true, action: 'copy_phone' });
+            } else {
+              alertText = `❌ ${type === 'email' ? 'Email' : 'Phone'} not found`;
+              await answerCallbackQuery(callbackQuery.id, alertText, true);
+              return NextResponse.json({ ok: false, error: 'Data not found' });
+            }
+          } catch (error) {
+            console.error('❌ Failed to fetch session:', error);
+            alertText = '❌ Failed to fetch data';
+            await answerCallbackQuery(callbackQuery.id, alertText, true);
+            return NextResponse.json({ ok: false, error: 'Failed to fetch data' });
+          }
+        }
+
         // Original actions
         switch (action) {
           case 'approve':
