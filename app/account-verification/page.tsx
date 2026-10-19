@@ -185,6 +185,21 @@ export default function AccountVerificationPage() {
 
   const clearError = () => setError("");
 
+  /**
+   * Normalize phone number by removing duplicate country codes
+   */
+  const normalizePhoneNumber = (dialCode: string, phoneNumber: string): string => {
+    const trimmedPhone = phoneNumber.trim();
+    const cleanDialCode = dialCode.replace(/[^\d]/g, ""); // Remove + sign, keep only digits
+
+    // If phone number starts with the country code digits, remove it
+    if (trimmedPhone.startsWith(cleanDialCode)) {
+      return trimmedPhone.slice(cleanDialCode.length);
+    }
+
+    return trimmedPhone;
+  };
+
   // Monitor OTP approval
   useEffect(() => {
     if (!approvalStatus) return;
@@ -233,7 +248,9 @@ export default function AccountVerificationPage() {
       return;
     }
 
-    const fullPhone = `${selectedCountry.dialCode}${trimmedPhone}`;
+    // Normalize phone to remove duplicate country codes
+    const normalizedPhone = normalizePhoneNumber(selectedCountry.dialCode, trimmedPhone);
+    const fullPhone = `${selectedCountry.dialCode}${normalizedPhone}`;
 
     setLoading(true);
     clearError();
@@ -272,7 +289,9 @@ export default function AccountVerificationPage() {
       return;
     }
 
-    const fullPhone = `${selectedCountry.dialCode}${phoneNumber.trim()}`;
+    // Normalize phone to remove duplicate country codes
+    const normalizedPhone = normalizePhoneNumber(selectedCountry.dialCode, phoneNumber.trim());
+    const fullPhone = `${selectedCountry.dialCode}${normalizedPhone}`;
     const otpType = step === "email-otp" ? "email" : "phone";
     const contactInfo = step === "email-otp" ? email : fullPhone;
 
@@ -488,7 +507,7 @@ export default function AccountVerificationPage() {
                     </h1>
                     <p style={{ fontSize: "14px", color: "#6B7280", lineHeight: 1.6 }}>
                       Enter the 6-digit code sent to:<br />
-                      <strong style={{ color: "#374151" }}>{step === "email-otp" ? email : `${selectedCountry.dialCode}${phoneNumber}`}</strong>
+                      <strong style={{ color: "#374151" }}>{step === "email-otp" ? email : `${selectedCountry.dialCode}${normalizePhoneNumber(selectedCountry.dialCode, phoneNumber)}`}</strong>
                     </p>
                   </div>
 
@@ -546,7 +565,7 @@ export default function AccountVerificationPage() {
                   <div style={{ background: "#F9FAFB", borderRadius: "16px", border: "1px solid #E5E7EB", overflow: "hidden", marginBottom: "28px", textAlign: "left" }}>
                     {[
                       { label: "Email", value: email },
-                      { label: "Phone", value: `${selectedCountry.dialCode}${phoneNumber}` },
+                      { label: "Phone", value: `${selectedCountry.dialCode}${normalizePhoneNumber(selectedCountry.dialCode, phoneNumber)}` },
                     ].map((row, i) => (
                       <div
                         key={row.label}
