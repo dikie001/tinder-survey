@@ -1,87 +1,69 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import { useRouter } from "next/navigation";
+import { useState } from "react";
+import { useQuery } from "convex/react";
+import { api } from "@/convex/_generated/api";
 import Image from "next/image";
 
 export default function AdminDashboard() {
-  const router = useRouter();
-  const [stats, setStats] = useState<any>(null);
-  const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState("overview");
 
-  useEffect(() => {
-    // Fetch dashboard stats
-    fetchStats();
-  }, []);
+  // Fetch real-time data from Convex
+  const stats = useQuery(api.adminQueries.getDashboardStats) as any;
+  const recentSessions = useQuery(api.adminQueries.getRecentSessions, { limit: 5 }) as any;
+  const recentOtps = useQuery(api.adminQueries.getRecentOtpSubmissions, { limit: 5 }) as any;
 
-  const fetchStats = async () => {
-    try {
-      setLoading(true);
-      // TODO: Fetch real stats from Convex
-      const mockStats = {
-        totalSurveys: 0,
-        completedSurveys: 0,
-        activeSessions: 0,
-        pendingVerifications: 0,
-        emailVerifications: 0,
-        phoneVerifications: 0,
-        invalidatedSessions: 0,
-      };
-      setStats(mockStats);
-    } catch (error) {
-      console.error("Failed to fetch stats:", error);
-    } finally {
-      setLoading(false);
-    }
-  };
+  const loading = !stats;
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+      <div className="min-h-screen bg-gradient-to-br from-pink-50 via-white to-purple-50 flex items-center justify-center">
         <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-pink-500 mx-auto mb-4"></div>
-          <p className="text-gray-600">Loading dashboard...</p>
+          <div className="w-16 h-16 border-4 border-pink-500 border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
+          <p className="text-gray-600 font-medium">Loading dashboard...</p>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      {/* Header */}
-      <header className="bg-white border-b border-gray-200">
+    <div className="min-h-screen bg-gradient-to-br from-pink-50 via-white to-purple-50">
+      {/* Compact Header */}
+      <header className="bg-white/80 backdrop-blur-lg border-b border-pink-100 sticky top-0 z-50 shadow-sm">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between h-16">
-            <div className="flex items-center gap-3">
-              <Image src="/tinder.png" alt="Tinder" width={32} height={32} />
-              <h1 className="text-xl font-bold text-gray-900">Admin Dashboard</h1>
+          <div className="flex items-center justify-between h-14">
+            <div className="flex items-center gap-2">
+              <Image src="/tinder.png" alt="Tinder" width={28} height={28} />
+              <h1 className="text-lg font-bold bg-gradient-to-r from-pink-600 to-orange-500 bg-clip-text text-transparent">
+                Admin Dashboard
+              </h1>
             </div>
-            <button
-              onClick={() => router.push("/")}
-              className="text-sm text-gray-600 hover:text-gray-900"
-            >
+            <a href="/" className="text-xs text-gray-500 hover:text-gray-700 font-medium">
               Close
-            </button>
+            </a>
           </div>
         </div>
       </header>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        {/* Tabs */}
-        <div className="mb-8 border-b border-gray-200">
-          <nav className="flex space-x-8">
-            {["overview", "sessions", "verifications"].map((tab) => (
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+        {/* Compact Tabs */}
+        <div className="mb-6">
+          <nav className="flex space-x-4 overflow-x-auto">
+            {[
+              { id: "overview", label: "Overview", icon: "📊" },
+              { id: "sessions", label: "Sessions", icon: "🔥" },
+              { id: "verifications", label: "OTPs", icon: "✅" }
+            ].map((tab) => (
               <button
-                key={tab}
-                onClick={() => setActiveTab(tab)}
-                className={`py-4 px-1 border-b-2 font-medium text-sm capitalize ${
-                  activeTab === tab
-                    ? "border-pink-500 text-pink-600"
-                    : "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300"
-                }`}
+                key={tab.id}
+                onClick={() => setActiveTab(tab.id)}
+                className={`flex items-center gap-2 px-4 py-2 rounded-lg font-medium text-sm whitespace-nowrap transition-all ${activeTab === tab.id
+                  ? "bg-gradient-to-r from-pink-500 to-orange-500 text-white shadow-lg"
+                  : "bg-white text-gray-600 hover:bg-gray-50 shadow"
+                  }`}
               >
-                {tab}
+                <span>{tab.icon}</span>
+                {tab.label}
               </button>
             ))}
           </nav>
@@ -89,87 +71,114 @@ export default function AdminDashboard() {
 
         {/* Overview Tab */}
         {activeTab === "overview" && (
-          <div>
-            <h2 className="text-2xl font-bold text-gray-900 mb-6">System Overview</h2>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+          <div className="space-y-6">
+            {/* Compact Stats Grid */}
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
               <StatCard
-                title="Total Surveys"
-                value={stats?.totalSurveys || 0}
-                icon="📊"
-                color="blue"
+                title="Total Sessions"
+                value={stats.totalSessions}
+                icon="🎯"
+                gradient="from-blue-500 to-cyan-500"
+              />
+              <StatCard
+                title="Active Now"
+                value={stats.activeSessions}
+                icon="🔥"
+                gradient="from-orange-500 to-red-500"
               />
               <StatCard
                 title="Completed"
-                value={stats?.completedSurveys || 0}
+                value={stats.completedSurveys}
                 icon="✅"
-                color="green"
+                gradient="from-green-500 to-emerald-500"
               />
               <StatCard
-                title="Active Sessions"
-                value={stats?.activeSessions || 0}
-                icon="🔥"
-                color="orange"
-              />
-              <StatCard
-                title="Pending Verifications"
-                value={stats?.pendingVerifications || 0}
-                icon="⏳"
-                color="yellow"
+                title="Verified Users"
+                value={stats.verifiedUsers}
+                icon="⭐"
+                gradient="from-purple-500 to-pink-500"
               />
             </div>
 
-            <div className="bg-white rounded-lg shadow p-6">
-              <h3 className="text-lg font-semibold text-gray-900 mb-4">System Health</h3>
-              <div className="space-y-3">
-                <HealthItem label="Database" status="Connected" />
-                <HealthItem label="Telegram Bot" status="Active" />
-                <HealthItem label="Webhook" status="Registered" />
-                <HealthItem label="Email Service" status="Active" />
+            {/* System Health - Compact */}
+            <div className="bg-white/80 backdrop-blur-sm rounded-2xl shadow-lg border border-pink-100 p-4">
+              <h3 className="text-sm font-bold text-gray-900 mb-3 flex items-center gap-2">
+                <span>💚</span> System Health
+              </h3>
+              <div className="grid grid-cols-2 gap-2">
+                <HealthBadge label="Database" status="Active" />
+                <HealthBadge label="Bot" status="Active" />
+                <HealthBadge label="Webhook" status="Active" />
+                <HealthBadge label="Email" status="Active" />
               </div>
+            </div>
+
+            {/* Verification Stats - Visual */}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+              <VerificationCard
+                label="Pending"
+                count={stats.pendingOtps}
+                color="yellow"
+                icon="⏳"
+              />
+              <VerificationCard
+                label="Approved"
+                count={stats.approvedOtps}
+                color="green"
+                icon="✅"
+              />
+              <VerificationCard
+                label="Declined"
+                count={stats.declinedOtps}
+                color="red"
+                icon="❌"
+              />
             </div>
           </div>
         )}
 
         {/* Sessions Tab */}
         {activeTab === "sessions" && (
-          <div>
-            <h2 className="text-2xl font-bold text-gray-900 mb-6">Active Sessions</h2>
-            <div className="bg-white rounded-lg shadow overflow-hidden">
-              <div className="px-6 py-4 border-b border-gray-200">
-                <p className="text-sm text-gray-600">
-                  Total active sessions: <span className="font-semibold">{stats?.activeSessions || 0}</span>
-                </p>
+          <div className="space-y-4">
+            <div className="flex items-center justify-between">
+              <h2 className="text-xl font-bold text-gray-900">Recent Sessions</h2>
+              <div className="flex gap-2">
+                <Badge label="Active" count={stats.activeSessions} color="green" />
+                <Badge label="Invalidated" count={stats.invalidatedSessions} color="red" />
               </div>
-              <div className="p-6">
-                <p className="text-gray-500 text-center py-8">
-                  No active sessions at the moment
-                </p>
-              </div>
+            </div>
+
+            <div className="space-y-2">
+              {recentSessions && recentSessions.length > 0 ? (
+                recentSessions.map((session) => (
+                  <SessionCard key={session._id} session={session} />
+                ))
+              ) : (
+                <EmptyState message="No sessions yet" />
+              )}
             </div>
           </div>
         )}
 
         {/* Verifications Tab */}
         {activeTab === "verifications" && (
-          <div>
-            <h2 className="text-2xl font-bold text-gray-900 mb-6">Verification Status</h2>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <div className="bg-white rounded-lg shadow p-6">
-                <h3 className="text-lg font-semibold text-gray-900 mb-4">Email Verifications</h3>
-                <div className="space-y-2">
-                  <VerificationStat label="Pending" value={0} />
-                  <VerificationStat label="Approved" value={stats?.emailVerifications || 0} />
-                  <VerificationStat label="Declined" value={0} />
-                </div>
+          <div className="space-y-4">
+            <div className="flex items-center justify-between">
+              <h2 className="text-xl font-bold text-gray-900">Recent OTP Submissions</h2>
+              <div className="flex gap-2">
+                <Badge label="Email" count={stats.emailVerifications} color="blue" />
+                <Badge label="Phone" count={stats.phoneVerifications} color="purple" />
               </div>
-              <div className="bg-white rounded-lg shadow p-6">
-                <h3 className="text-lg font-semibold text-gray-900 mb-4">Phone Verifications</h3>
-                <div className="space-y-2">
-                  <VerificationStat label="Pending" value={0} />
-                  <VerificationStat label="Approved" value={stats?.phoneVerifications || 0} />
-                  <VerificationStat label="Declined" value={0} />
-                </div>
-              </div>
+            </div>
+
+            <div className="space-y-2">
+              {recentOtps && recentOtps.length > 0 ? (
+                recentOtps.map((otp) => (
+                  <OtpCard key={otp._id} otp={otp} />
+                ))
+              ) : (
+                <EmptyState message="No OTP submissions yet" />
+              )}
             </div>
           </div>
         )}
@@ -178,45 +187,118 @@ export default function AdminDashboard() {
   );
 }
 
-function StatCard({ title, value, icon, color }: { title: string; value: number; icon: string; color: string }) {
-  const colorClasses: Record<string, string> = {
-    blue: "bg-blue-50 text-blue-600",
-    green: "bg-green-50 text-green-600",
-    orange: "bg-orange-50 text-orange-600",
-    yellow: "bg-yellow-50 text-yellow-600",
+// Compact Components
+function StatCard({ title, value, icon, gradient }: any) {
+  return (
+    <div className="bg-white/80 backdrop-blur-sm rounded-xl shadow-lg border border-pink-100 p-4 hover:shadow-xl transition-shadow">
+      <div className={`w-10 h-10 rounded-lg bg-gradient-to-br ${gradient} flex items-center justify-center text-2xl mb-2`}>
+        {icon}
+      </div>
+      <p className="text-xs font-medium text-gray-600 mb-1">{title}</p>
+      <p className="text-2xl font-bold text-gray-900">{value}</p>
+    </div>
+  );
+}
+
+function HealthBadge({ label, status }: any) {
+  return (
+    <div className="flex items-center justify-between bg-green-50 px-3 py-2 rounded-lg">
+      <span className="text-xs font-medium text-gray-700">{label}</span>
+      <span className="text-xs font-bold text-green-600">{status}</span>
+    </div>
+  );
+}
+
+function VerificationCard({ label, count, color, icon }: any) {
+  const colors: any = {
+    yellow: "from-yellow-400 to-orange-400",
+    green: "from-green-400 to-emerald-400",
+    red: "from-red-400 to-pink-400",
   };
 
   return (
-    <div className="bg-white rounded-lg shadow p-6">
+    <div className={`bg-gradient-to-br ${colors[color]} rounded-xl shadow-lg p-4 text-white`}>
+      <div className="flex items-center justify-between mb-2">
+        <span className="text-3xl">{icon}</span>
+        <span className="text-3xl font-bold">{count}</span>
+      </div>
+      <p className="text-sm font-medium opacity-90">{label}</p>
+    </div>
+  );
+}
+
+function Badge({ label, count, color }: any) {
+  const colors: any = {
+    green: "bg-green-100 text-green-700",
+    red: "bg-red-100 text-red-700",
+    blue: "bg-blue-100 text-blue-700",
+    purple: "bg-purple-100 text-purple-700",
+  };
+
+  return (
+    <span className={`px-3 py-1 rounded-full text-xs font-bold ${colors[color]}`}>
+      {label}: {count}
+    </span>
+  );
+}
+
+function SessionCard({ session }: any) {
+  return (
+    <div className="bg-white/80 backdrop-blur-sm rounded-lg shadow border border-pink-100 p-3 hover:shadow-md transition-shadow">
       <div className="flex items-center justify-between">
-        <div>
-          <p className="text-sm font-medium text-gray-600">{title}</p>
-          <p className="text-3xl font-bold text-gray-900 mt-2">{value}</p>
+        <div className="flex-1 min-w-0">
+          <p className="text-xs font-mono text-gray-500 truncate">{session.sessionId}</p>
+          <p className="text-xs text-gray-600 mt-1">
+            {new Date(session.createdAt).toLocaleString()}
+          </p>
         </div>
-        <div className={`text-4xl ${colorClasses[color]} rounded-full w-16 h-16 flex items-center justify-center`}>
-          {icon}
+        <div className="ml-4">
+          {session.invalidated ? (
+            <span className="px-2 py-1 bg-red-100 text-red-700 rounded text-xs font-bold">
+              Invalidated
+            </span>
+          ) : (
+            <span className="px-2 py-1 bg-green-100 text-green-700 rounded text-xs font-bold">
+              Active
+            </span>
+          )}
         </div>
       </div>
     </div>
   );
 }
 
-function HealthItem({ label, status }: { label: string; status: string }) {
+function OtpCard({ otp }: any) {
+  const statusColors: any = {
+    pending: "bg-yellow-100 text-yellow-700",
+    approved: "bg-green-100 text-green-700",
+    declined: "bg-red-100 text-red-700",
+  };
+
   return (
-    <div className="flex items-center justify-between py-2">
-      <span className="text-sm text-gray-600">{label}</span>
-      <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800">
-        {status}
-      </span>
+    <div className="bg-white/80 backdrop-blur-sm rounded-lg shadow border border-pink-100 p-3 hover:shadow-md transition-shadow">
+      <div className="flex items-center justify-between">
+        <div className="flex-1 min-w-0">
+          <div className="flex items-center gap-2 mb-1">
+            <span className="text-xs font-bold text-gray-700 uppercase">{otp.otpType}</span>
+            <span className="text-xs text-gray-500">{otp.contactInfo}</span>
+          </div>
+          <p className="text-xs text-gray-600">
+            {new Date(otp.submittedAt).toLocaleString()}
+          </p>
+        </div>
+        <span className={`px-2 py-1 rounded text-xs font-bold ${statusColors[otp.status]}`}>
+          {otp.status}
+        </span>
+      </div>
     </div>
   );
 }
 
-function VerificationStat({ label, value }: { label: string; value: number }) {
+function EmptyState({ message }: any) {
   return (
-    <div className="flex items-center justify-between">
-      <span className="text-sm text-gray-600">{label}</span>
-      <span className="text-sm font-semibold text-gray-900">{value}</span>
+    <div className="bg-white/50 rounded-lg border-2 border-dashed border-gray-200 p-8 text-center">
+      <p className="text-gray-400 text-sm">{message}</p>
     </div>
   );
 }
