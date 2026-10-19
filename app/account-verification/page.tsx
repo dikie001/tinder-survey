@@ -10,7 +10,7 @@ import SessionMonitor from "../components/SessionMonitor";
 import Toast from "../components/Toast";
 import CountrySelector, { countries, type Country } from "../components/CountrySelector";
 
-type Step = "contact-info" | "verification" | "success";
+type Step = "contact-info" | "email-otp" | "phone-otp" | "success";
 
 // ─── Square OTP boxes ─────────────────────────────────────────────────────────
 function OtpInput({

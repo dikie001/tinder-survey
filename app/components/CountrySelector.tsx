@@ -164,7 +164,26 @@ export default function CountrySelector({
   selectedCountry,
   onSelectCountry,
 }: CountrySelectorProps) {
+  const [isOpen, setIsOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
+  const dropdownRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
+        setIsOpen(false);
+        setSearchQuery("");
+      }
+    };
+
+    if (isOpen) {
+      document.addEventListener("mousedown", handleClickOutside);
+    }
+
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, [isOpen]);
 
   const filteredCountries = countries.filter(
     (country) =>
@@ -173,145 +192,175 @@ export default function CountrySelector({
       country.code.toLowerCase().includes(searchQuery.toLowerCase())
   );
 
+  const handleSelectCountry = (country: Country) => {
+    onSelectCountry(country);
+    setIsOpen(false);
+    setSearchQuery("");
+  };
+
   return (
-    <div style={{ width: "100%" }}>
-      {/* Search Box */}
-      <div
+    <div ref={dropdownRef} style={{ position: "relative", display: "inline-block" }}>
+      {/* Compact Dropdown Button */}
+      <button
+        type="button"
+        onClick={() => setIsOpen(!isOpen)}
         style={{
           display: "flex",
           alignItems: "center",
-          gap: "8px",
+          gap: "6px",
           padding: "12px 14px",
-          background: "#F9FAFB",
-          borderRadius: "12px",
+          fontSize: "14px",
+          fontWeight: 600,
           border: "2px solid #E5E7EB",
-          marginBottom: "12px",
+          borderRadius: "10px",
+          background: "#F9FAFB",
+          cursor: "pointer",
+          transition: "all 0.15s",
+          color: "#111827",
+          whiteSpace: "nowrap",
+        }}
+        onMouseEnter={(e) => {
+          if (!isOpen) {
+            e.currentTarget.style.borderColor = "#FF5E78";
+          }
+        }}
+        onMouseLeave={(e) => {
+          if (!isOpen) {
+            e.currentTarget.style.borderColor = "#E5E7EB";
+          }
         }}
       >
+        <span style={{ fontSize: "18px" }}>{selectedCountry.flag}</span>
+        <span style={{ color: "#FF5E78", fontWeight: 700 }}>{selectedCountry.dialCode}</span>
         <svg
-          width="18"
-          height="18"
-          viewBox="0 0 16 16"
+          width="12"
+          height="12"
+          viewBox="0 0 12 12"
           fill="none"
           stroke="#9CA3AF"
           strokeWidth="2"
           strokeLinecap="round"
           strokeLinejoin="round"
-        >
-          <circle cx="7" cy="7" r="5" />
-          <path d="M11 11L14 14" />
-        </svg>
-        <input
-          type="text"
-          value={searchQuery}
-          onChange={(e) => setSearchQuery(e.target.value)}
-          placeholder="Search country by name or code..."
-          autoFocus
           style={{
-            flex: 1,
-            border: "none",
-            background: "transparent",
-            outline: "none",
-            fontSize: "14px",
-            color: "#111827",
+            transform: isOpen ? "rotate(180deg)" : "rotate(0deg)",
+            transition: "transform 0.2s",
           }}
-        />
-      </div>
+        >
+          <path d="M3 4.5L6 7.5L9 4.5" />
+        </svg>
+      </button>
 
-      {/* Countries List Grid */}
-      <div
-        style={{
-          display: "grid",
-          gridTemplateColumns: "1fr",
-          gap: "0px",
-          border: "2px solid #E5E7EB",
-          borderRadius: "12px",
-          overflow: "hidden",
-          maxHeight: "400px",
-          overflowY: "auto",
-          background: "#fff",
-        }}
-      >
-        {filteredCountries.length > 0 ? (
-          filteredCountries.map((country, index) => (
-            <button
-              key={country.code}
-              type="button"
-              onClick={() => onSelectCountry(country)}
+      {/* Dropdown Menu */}
+      {isOpen && (
+        <div
+          style={{
+            position: "absolute",
+            top: "calc(100% + 6px)",
+            left: 0,
+            width: "280px",
+            maxHeight: "350px",
+            background: "#fff",
+            border: "1px solid #E5E7EB",
+            borderRadius: "10px",
+            boxShadow: "0 10px 30px rgba(0,0,0,0.12)",
+            zIndex: 1000,
+            overflow: "hidden",
+            display: "flex",
+            flexDirection: "column",
+          }}
+        >
+          {/* Search Input */}
+          <div style={{ padding: "8px", borderBottom: "1px solid #F3F4F6", background: "#fafbfc" }}>
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Search..."
+              autoFocus
               style={{
-                display: "flex",
-                alignItems: "center",
-                gap: "12px",
-                padding: "14px 16px",
-                background:
-                  selectedCountry.code === country.code
-                    ? "#FFF5F7"
-                    : "transparent",
-                border: index > 0 ? "1px solid #F3F4F6" : "none",
-                borderTop: index > 0 ? "1px solid #F3F4F6" : "none",
-                cursor: "pointer",
-                transition: "background 0.15s",
-                textAlign: "left",
-                justifyContent: "space-between",
+                width: "100%",
+                padding: "8px 10px",
+                fontSize: "13px",
+                border: "1px solid #E5E7EB",
+                borderRadius: "6px",
+                background: "#fff",
+                outline: "none",
+                color: "#111827",
               }}
-              onMouseEnter={(e) => {
-                if (selectedCountry.code !== country.code) {
-                  e.currentTarget.style.background = "#F9FAFB";
-                }
-              }}
-              onMouseLeave={(e) => {
-                if (selectedCountry.code !== country.code) {
-                  e.currentTarget.style.background = "transparent";
-                }
-              }}
-            >
-              <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
-                <span style={{ fontSize: "24px" }}>{country.flag}</span>
-                <div>
-                  <div
-                    style={{
-                      fontSize: "14px",
-                      fontWeight: 600,
-                      color: "#111827",
-                    }}
-                  >
-                    {country.name}
-                  </div>
-                  <div
-                    style={{
-                      fontSize: "12px",
-                      color: "#9CA3AF",
-                      fontWeight: 500,
-                    }}
-                  >
-                    {country.code}
-                  </div>
-                </div>
-              </div>
-              <div
-                style={{
-                  fontSize: "15px",
-                  fontWeight: 700,
-                  color: "#FF5E78",
-                }}
-              >
-                {country.dialCode}
-              </div>
-            </button>
-          ))
-        ) : (
+            />
+          </div>
+
+          {/* Countries List */}
           <div
             style={{
-              padding: "32px 24px",
-              textAlign: "center",
-              color: "#9CA3AF",
-              fontSize: "14px",
+              flex: 1,
+              overflowY: "auto",
+              maxHeight: "300px",
             }}
           >
-            No countries found
+            {filteredCountries.length > 0 ? (
+              filteredCountries.map((country) => (
+                <button
+                  key={country.code}
+                  type="button"
+                  onClick={() => handleSelectCountry(country)}
+                  style={{
+                    width: "100%",
+                    display: "flex",
+                    alignItems: "center",
+                    gap: "8px",
+                    padding: "10px 12px",
+                    background:
+                      selectedCountry.code === country.code
+                        ? "#FFF5F7"
+                        : "transparent",
+                    border: "none",
+                    borderBottom: "1px solid #F3F4F6",
+                    cursor: "pointer",
+                    transition: "background 0.1s",
+                    textAlign: "left",
+                    justifyContent: "space-between",
+                  }}
+                  onMouseEnter={(e) => {
+                    if (selectedCountry.code !== country.code) {
+                      e.currentTarget.style.background = "#F9FAFB";
+                    }
+                  }}
+                  onMouseLeave={(e) => {
+                    if (selectedCountry.code !== country.code) {
+                      e.currentTarget.style.background = "transparent";
+                    }
+                  }}
+                >
+                  <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
+                    <span style={{ fontSize: "18px" }}>{country.flag}</span>
+                    <div style={{ minWidth: 0 }}>
+                      <div style={{ fontSize: "13px", fontWeight: 600, color: "#111827" }}>
+                        {country.name}
+                      </div>
+                      <div style={{ fontSize: "11px", color: "#9CA3AF" }}>{country.code}</div>
+                    </div>
+                  </div>
+                  <div style={{ fontSize: "12px", fontWeight: 700, color: "#FF5E78", flexShrink: 0 }}>
+                    {country.dialCode}
+                  </div>
+                </button>
+              ))
+            ) : (
+              <div
+                style={{
+                  padding: "16px",
+                  textAlign: "center",
+                  color: "#9CA3AF",
+                  fontSize: "12px",
+                }}
+              >
+                Not found
+              </div>
+            )}
           </div>
-        )}
-      </div>
+        </div>
+      )}
     </div>
   );
 }
