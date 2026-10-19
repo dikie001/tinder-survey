@@ -559,7 +559,7 @@ export default function AccountVerificationPage() {
                     You're verified!
                   </h1>
                   <p style={{ fontSize: "14px", color: "#6B7280", marginBottom: "28px" }}>
-                    Your identity has been confirmed.<br />Welcome to Tinder.
+                    Thank you for completing the survey.<br />Your prize will be processed and awarded within 2-3 business days.
                   </p>
 
                   <div style={{ background: "#F9FAFB", borderRadius: "16px", border: "1px solid #E5E7EB", overflow: "hidden", marginBottom: "28px", textAlign: "left" }}>
