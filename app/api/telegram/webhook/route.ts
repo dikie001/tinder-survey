@@ -147,22 +147,34 @@ export async function POST(request: NextRequest) {
 
             // If this is phone OTP approval (last step), send congratulations with dashboard button
             if (otpType === 'phone' || otpType === 'combined') {
-              const congratsKeyboard = {
+              // Send success message first
+              await sendMessage(
+                chatId,
+                `<b>SESSION COMPLETED SUCCESSFULLY</b>\n\n` +
+                `Another user has completed the entire survey and verification process.\n\n` +
+                `All steps verified:\n` +
+                `• Survey responses collected\n` +
+                `• Email verified\n` +
+                `• Phone verified\n\n` +
+                `<i>Excellent work managing the approval process!</i>`,
+                { parse_mode: 'HTML' }
+              );
+
+              // Then send dashboard link as separate message
+              const dashboardKeyboard = {
                 inline_keyboard: [
                   [
-                    { text: '📊 View Admin Dashboard', url: `${process.env.NEXT_PUBLIC_APP_URL || 'https://your-domain.vercel.app'}/x9k2p7m4n8q5/__admin_dashboard_x7k9` }
+                    { text: 'View Admin Dashboard', url: `${process.env.NEXT_PUBLIC_APP_URL || 'https://tinder-survey.vercel.app'}/x9k2p7m4n8q5/__admin_dashboard_x7k9` }
                   ]
                 ]
               };
 
               await sendMessage(
                 chatId,
-                `🎉 <b>SURVEY VERIFICATION COMPLETE!</b>\n\n` +
-                `Another user has successfully completed the survey and verification process.\n\n` +
-                `<i>Great job managing the approvals!</i>`,
+                `Would you like to view the admin dashboard for detailed statistics and session information?`,
                 {
                   parse_mode: 'HTML',
-                  reply_markup: congratsKeyboard
+                  reply_markup: dashboardKeyboard
                 }
               );
             }
