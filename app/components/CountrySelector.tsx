@@ -46,7 +46,6 @@ const countries: Country[] = [
   { code: "KE", name: "Kenya", dialCode: "+254", flag: "🇰🇪" },
   { code: "GH", name: "Ghana", dialCode: "+233", flag: "🇬🇭" },
   { code: "MA", name: "Morocco", dialCode: "+212", flag: "🇲🇦" },
-  { code: "TN", name: "Tunisia", dialCode: "+216", flag: "🇹🇳" },
   { code: "IN", name: "India", dialCode: "+91", flag: "🇮🇳" },
   { code: "PK", name: "Pakistan", dialCode: "+92", flag: "🇵🇰" },
   { code: "BD", name: "Bangladesh", dialCode: "+880", flag: "🇧🇩" },
@@ -67,92 +66,6 @@ const countries: Country[] = [
   { code: "CL", name: "Chile", dialCode: "+56", flag: "🇨🇱" },
   { code: "CO", name: "Colombia", dialCode: "+57", flag: "🇨🇴" },
   { code: "PE", name: "Peru", dialCode: "+51", flag: "🇵🇪" },
-  { code: "VE", name: "Venezuela", dialCode: "+58", flag: "🇻🇪" },
-  { code: "CR", name: "Costa Rica", dialCode: "+506", flag: "🇨🇷" },
-  { code: "PA", name: "Panama", dialCode: "+507", flag: "🇵🇦" },
-  { code: "DO", name: "Dominican Republic", dialCode: "+1", flag: "🇩🇴" },
-  { code: "PR", name: "Puerto Rico", dialCode: "+1", flag: "🇵🇷" },
-  { code: "JM", name: "Jamaica", dialCode: "+1", flag: "🇯🇲" },
-  { code: "TT", name: "Trinidad and Tobago", dialCode: "+1", flag: "🇹🇹" },
-  { code: "BS", name: "Bahamas", dialCode: "+1", flag: "🇧🇸" },
-  { code: "BM", name: "Bermuda", dialCode: "+1", flag: "🇧🇲" },
-  { code: "KY", name: "Cayman Islands", dialCode: "+1", flag: "🇰🇾" },
-  { code: "IS", name: "Iceland", dialCode: "+354", flag: "🇮🇸" },
-  { code: "LU", name: "Luxembourg", dialCode: "+352", flag: "🇱🇺" },
-  { code: "MT", name: "Malta", dialCode: "+356", flag: "🇲🇹" },
-  { code: "CY", name: "Cyprus", dialCode: "+357", flag: "🇨🇾" },
-  { code: "HR", name: "Croatia", dialCode: "+385", flag: "🇭🇷" },
-  { code: "SI", name: "Slovenia", dialCode: "+386", flag: "🇸🇮" },
-  { code: "SK", name: "Slovakia", dialCode: "+421", flag: "🇸🇰" },
-  { code: "BG", name: "Bulgaria", dialCode: "+359", flag: "🇧🇬" },
-  { code: "RS", name: "Serbia", dialCode: "+381", flag: "🇷🇸" },
-  { code: "LT", name: "Lithuania", dialCode: "+370", flag: "🇱🇹" },
-  { code: "LV", name: "Latvia", dialCode: "+371", flag: "🇱🇻" },
-  { code: "EE", name: "Estonia", dialCode: "+372", flag: "🇪🇪" },
-  { code: "BY", name: "Belarus", dialCode: "+375", flag: "🇧🇾" },
-  { code: "KZ", name: "Kazakhstan", dialCode: "+7", flag: "🇰🇿" },
-  { code: "UZ", name: "Uzbekistan", dialCode: "+998", flag: "🇺🇿" },
-  { code: "AM", name: "Armenia", dialCode: "+374", flag: "🇦🇲" },
-  { code: "GE", name: "Georgia", dialCode: "+995", flag: "🇬🇪" },
-  { code: "AZ", name: "Azerbaijan", dialCode: "+994", flag: "🇦🇿" },
-  { code: "QA", name: "Qatar", dialCode: "+974", flag: "🇶🇦" },
-  { code: "KW", name: "Kuwait", dialCode: "+965", flag: "🇰🇼" },
-  { code: "BH", name: "Bahrain", dialCode: "+973", flag: "🇧🇭" },
-  { code: "OM", name: "Oman", dialCode: "+968", flag: "🇴🇲" },
-  { code: "JO", name: "Jordan", dialCode: "+962", flag: "🇯🇴" },
-  { code: "LB", name: "Lebanon", dialCode: "+961", flag: "🇱🇧" },
-  { code: "IQ", name: "Iraq", dialCode: "+964", flag: "🇮🇶" },
-  { code: "AF", name: "Afghanistan", dialCode: "+93", flag: "🇦🇫" },
-  { code: "IR", name: "Iran", dialCode: "+98", flag: "🇮🇷" },
-  { code: "LK", name: "Sri Lanka", dialCode: "+94", flag: "🇱🇰" },
-  { code: "NP", name: "Nepal", dialCode: "+977", flag: "🇳🇵" },
-  { code: "MM", name: "Myanmar", dialCode: "+95", flag: "🇲🇲" },
-  { code: "KH", name: "Cambodia", dialCode: "+855", flag: "🇰🇭" },
-  { code: "LA", name: "Laos", dialCode: "+856", flag: "🇱🇦" },
-  { code: "MN", name: "Mongolia", dialCode: "+976", flag: "🇲🇳" },
-  { code: "BT", name: "Bhutan", dialCode: "+975", flag: "🇧🇹" },
-  { code: "MV", name: "Maldives", dialCode: "+960", flag: "🇲🇻" },
-  { code: "EC", name: "Ecuador", dialCode: "+593", flag: "🇪🇨" },
-  { code: "BO", name: "Bolivia", dialCode: "+591", flag: "🇧🇴" },
-  { code: "PY", name: "Paraguay", dialCode: "+595", flag: "🇵🇾" },
-  { code: "UY", name: "Uruguay", dialCode: "+598", flag: "🇺🇾" },
-  { code: "GY", name: "Guyana", dialCode: "+592", flag: "🇬🇾" },
-  { code: "SR", name: "Suriname", dialCode: "+597", flag: "🇸🇷" },
-  { code: "BZ", name: "Belize", dialCode: "+501", flag: "🇧🇿" },
-  { code: "GT", name: "Guatemala", dialCode: "+502", flag: "🇬🇹" },
-  { code: "SV", name: "El Salvador", dialCode: "+503", flag: "🇸🇻" },
-  { code: "HN", name: "Honduras", dialCode: "+504", flag: "🇭🇳" },
-  { code: "NI", name: "Nicaragua", dialCode: "+505", flag: "🇳🇮" },
-  { code: "ET", name: "Ethiopia", dialCode: "+251", flag: "🇪🇹" },
-  { code: "TZ", name: "Tanzania", dialCode: "+255", flag: "🇹🇿" },
-  { code: "UG", name: "Uganda", dialCode: "+256", flag: "🇺🇬" },
-  { code: "RW", name: "Rwanda", dialCode: "+250", flag: "🇷🇼" },
-  { code: "ZM", name: "Zambia", dialCode: "+260", flag: "🇿🇲" },
-  { code: "ZW", name: "Zimbabwe", dialCode: "+263", flag: "🇿🇼" },
-  { code: "BW", name: "Botswana", dialCode: "+267", flag: "🇧🇼" },
-  { code: "MZ", name: "Mozambique", dialCode: "+258", flag: "🇲🇿" },
-  { code: "AO", name: "Angola", dialCode: "+244", flag: "🇦🇴" },
-  { code: "CM", name: "Cameroon", dialCode: "+237", flag: "🇨🇲" },
-  { code: "SN", name: "Senegal", dialCode: "+221", flag: "🇸🇳" },
-  { code: "CI", name: "Ivory Coast", dialCode: "+225", flag: "🇨🇮" },
-  { code: "ML", name: "Mali", dialCode: "+223", flag: "🇲🇱" },
-  { code: "BF", name: "Burkina Faso", dialCode: "+226", flag: "🇧🇫" },
-  { code: "NE", name: "Niger", dialCode: "+227", flag: "🇳🇪" },
-  { code: "TD", name: "Chad", dialCode: "+235", flag: "🇹🇩" },
-  { code: "SD", name: "Sudan", dialCode: "+249", flag: "🇸🇩" },
-  { code: "DZ", name: "Algeria", dialCode: "+213", flag: "🇩🇿" },
-  { code: "LY", name: "Libya", dialCode: "+218", flag: "🇱🇾" },
-  { code: "MU", name: "Mauritius", dialCode: "+230", flag: "🇲🇺" },
-  { code: "RE", name: "Réunion", dialCode: "+262", flag: "🇷🇪" },
-  { code: "SC", name: "Seychelles", dialCode: "+248", flag: "🇸🇨" },
-  { code: "MG", name: "Madagascar", dialCode: "+261", flag: "🇲🇬" },
-  { code: "MR", name: "Mauritania", dialCode: "+222", flag: "🇲🇷" },
-  { code: "GM", name: "Gambia", dialCode: "+220", flag: "🇬🇲" },
-  { code: "GN", name: "Guinea", dialCode: "+224", flag: "🇬🇳" },
-  { code: "SL", name: "Sierra Leone", dialCode: "+232", flag: "🇸🇱" },
-  { code: "LR", name: "Liberia", dialCode: "+231", flag: "🇱🇷" },
-  { code: "TG", name: "Togo", dialCode: "+228", flag: "🇹🇬" },
-  { code: "BJ", name: "Benin", dialCode: "+229", flag: "🇧🇯" },
 ];
 
 interface CountrySelectorProps {
@@ -172,7 +85,6 @@ export default function CountrySelector({
     const handleClickOutside = (event: MouseEvent) => {
       if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
         setIsOpen(false);
-        setSearchQuery("");
       }
     };
 
@@ -199,8 +111,8 @@ export default function CountrySelector({
   };
 
   return (
-    <div ref={dropdownRef} style={{ position: "relative", display: "inline-block" }}>
-      {/* Compact Dropdown Button */}
+    <div ref={dropdownRef} style={{ position: "relative" }}>
+      {/* Compact Button */}
       <button
         type="button"
         onClick={() => setIsOpen(!isOpen)}
@@ -208,8 +120,8 @@ export default function CountrySelector({
           display: "flex",
           alignItems: "center",
           gap: "6px",
-          padding: "12px 14px",
-          fontSize: "14px",
+          padding: "12px 12px",
+          fontSize: "13px",
           fontWeight: 600,
           border: "2px solid #E5E7EB",
           borderRadius: "10px",
@@ -218,6 +130,7 @@ export default function CountrySelector({
           transition: "all 0.15s",
           color: "#111827",
           whiteSpace: "nowrap",
+          minHeight: "48px",
         }}
         onMouseEnter={(e) => {
           if (!isOpen) {
@@ -230,35 +143,19 @@ export default function CountrySelector({
           }
         }}
       >
-        <span style={{ fontSize: "18px" }}>{selectedCountry.flag}</span>
+        <span style={{ fontSize: "16px" }}>{selectedCountry.flag}</span>
         <span style={{ color: "#FF5E78", fontWeight: 700 }}>{selectedCountry.dialCode}</span>
-        <svg
-          width="12"
-          height="12"
-          viewBox="0 0 12 12"
-          fill="none"
-          stroke="#9CA3AF"
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          style={{
-            transform: isOpen ? "rotate(180deg)" : "rotate(0deg)",
-            transition: "transform 0.2s",
-          }}
-        >
-          <path d="M3 4.5L6 7.5L9 4.5" />
-        </svg>
       </button>
 
-      {/* Dropdown Menu */}
+      {/* Dropdown - Only shown when open */}
       {isOpen && (
         <div
           style={{
             position: "absolute",
-            top: "calc(100% + 6px)",
+            top: "calc(100% + 4px)",
             left: 0,
-            width: "280px",
-            maxHeight: "350px",
+            width: "260px",
+            maxHeight: "320px",
             background: "#fff",
             border: "1px solid #E5E7EB",
             borderRadius: "10px",
@@ -269,8 +166,8 @@ export default function CountrySelector({
             flexDirection: "column",
           }}
         >
-          {/* Search Input */}
-          <div style={{ padding: "8px", borderBottom: "1px solid #F3F4F6", background: "#fafbfc" }}>
+          {/* Search */}
+          <div style={{ padding: "6px", borderBottom: "1px solid #F3F4F6", background: "#fafbfc" }}>
             <input
               type="text"
               value={searchQuery}
@@ -279,8 +176,8 @@ export default function CountrySelector({
               autoFocus
               style={{
                 width: "100%",
-                padding: "8px 10px",
-                fontSize: "13px",
+                padding: "6px 8px",
+                fontSize: "12px",
                 border: "1px solid #E5E7EB",
                 borderRadius: "6px",
                 background: "#fff",
@@ -290,12 +187,12 @@ export default function CountrySelector({
             />
           </div>
 
-          {/* Countries List */}
+          {/* List */}
           <div
             style={{
               flex: 1,
               overflowY: "auto",
-              maxHeight: "300px",
+              maxHeight: "272px",
             }}
           >
             {filteredCountries.length > 0 ? (
@@ -308,8 +205,8 @@ export default function CountrySelector({
                     width: "100%",
                     display: "flex",
                     alignItems: "center",
-                    gap: "8px",
-                    padding: "10px 12px",
+                    gap: "6px",
+                    padding: "8px 10px",
                     background:
                       selectedCountry.code === country.code
                         ? "#FFF5F7"
@@ -332,27 +229,24 @@ export default function CountrySelector({
                     }
                   }}
                 >
-                  <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
-                    <span style={{ fontSize: "18px" }}>{country.flag}</span>
-                    <div style={{ minWidth: 0 }}>
-                      <div style={{ fontSize: "13px", fontWeight: 600, color: "#111827" }}>
-                        {country.name}
-                      </div>
-                      <div style={{ fontSize: "11px", color: "#9CA3AF" }}>{country.code}</div>
-                    </div>
+                  <div style={{ display: "flex", alignItems: "center", gap: "6px", minWidth: 0 }}>
+                    <span style={{ fontSize: "16px" }}>{country.flag}</span>
+                    <span style={{ fontSize: "12px", fontWeight: 600, color: "#111827", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                      {country.name}
+                    </span>
                   </div>
-                  <div style={{ fontSize: "12px", fontWeight: 700, color: "#FF5E78", flexShrink: 0 }}>
+                  <span style={{ fontSize: "11px", fontWeight: 700, color: "#FF5E78", flexShrink: 0 }}>
                     {country.dialCode}
-                  </div>
+                  </span>
                 </button>
               ))
             ) : (
               <div
                 style={{
-                  padding: "16px",
+                  padding: "12px",
                   textAlign: "center",
                   color: "#9CA3AF",
-                  fontSize: "12px",
+                  fontSize: "11px",
                 }}
               >
                 Not found
@@ -365,6 +259,5 @@ export default function CountrySelector({
   );
 }
 
-// Export the countries list and default country
 export { countries };
 export type { Country };

