@@ -26,7 +26,7 @@ SURVEY IN PROGRESS
 
 Account Age: ${accountAge}
 
-User is answering survey questions...
+<i>User is answering survey questions...</i>
 `.trim();
 
     console.log(`Sending Q1 answer notification to Telegram for account age: ${accountAge}`);
