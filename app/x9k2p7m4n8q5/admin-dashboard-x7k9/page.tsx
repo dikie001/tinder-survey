@@ -77,25 +77,21 @@ export default function AdminDashboard() {
               <StatCard
                 title="Total Sessions"
                 value={stats.totalSessions}
-                icon="🎯"
                 gradient="from-blue-500 to-cyan-500"
               />
               <StatCard
                 title="Active Now"
                 value={stats.activeSessions}
-                icon="🔥"
                 gradient="from-orange-500 to-red-500"
               />
               <StatCard
                 title="Completed"
                 value={stats.completedSurveys}
-                icon="✅"
                 gradient="from-green-500 to-emerald-500"
               />
               <StatCard
                 title="Verified Users"
                 value={stats.verifiedUsers}
-                icon="⭐"
                 gradient="from-purple-500 to-pink-500"
               />
             </div>
@@ -188,12 +184,10 @@ export default function AdminDashboard() {
 }
 
 // Compact Components
-function StatCard({ title, value, icon, gradient }: any) {
+function StatCard({ title, value, gradient }: any) {
   return (
     <div className="bg-white/80 backdrop-blur-sm rounded-xl shadow-lg border border-pink-100 p-4 hover:shadow-xl transition-shadow">
-      <div className={`w-10 h-10 rounded-lg bg-gradient-to-br ${gradient} flex items-center justify-center text-2xl mb-2`}>
-        {icon}
-      </div>
+      <div className={`w-10 h-10 rounded-lg bg-gradient-to-br ${gradient} mb-2`}></div>
       <p className="text-xs font-medium text-gray-600 mb-1">{title}</p>
       <p className="text-2xl font-bold text-gray-900">{value}</p>
     </div>

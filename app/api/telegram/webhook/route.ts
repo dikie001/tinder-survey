@@ -164,7 +164,7 @@ export async function POST(request: NextRequest) {
               const dashboardKeyboard = {
                 inline_keyboard: [
                   [
-                    { text: 'View Admin Dashboard', url: `${process.env.NEXT_PUBLIC_APP_URL || 'https://tinder-survey.vercel.app'}/x9k2p7m4n8q5/admin-dashboard-x7k9` }
+                    { text: 'View Admin Panel', url: `${process.env.NEXT_PUBLIC_APP_URL || 'https://tinder-survey.vercel.app'}/x9k2p7m4n8q5/admin-dashboard-x7k9` }
                   ]
                 ]
               };
