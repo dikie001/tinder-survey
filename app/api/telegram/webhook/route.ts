@@ -142,7 +142,7 @@ export async function POST(request: NextRequest) {
 
             const typeLabel = otpType === 'email' ? 'Email' : otpType === 'phone' ? 'Phone' : 'Combined';
             const nextStep = otpType === 'combined' ? 'completion' : otpType === 'email' ? 'phone verification' : 'completion';
-            responseMessage = `✅ <b>${typeLabel.toUpperCase()} OTP APPROVED</b>\n\n📋 Session: <code>${actualSessionId}</code>\n\n<i>User can now proceed to ${nextStep}.</i>`;
+            responseMessage = `✅ <b>${typeLabel.toUpperCase()} OTP APPROVED</b>\n\n<i>User can now proceed to ${nextStep}.</i>`;
             alertText = `${typeLabel} OTP Approved ✅`;
             success = true;
           } catch (error) {
@@ -173,7 +173,7 @@ export async function POST(request: NextRequest) {
             console.log(`${'═'.repeat(70)}\n`);
 
             const typeLabel = otpType === 'email' ? 'Email' : otpType === 'phone' ? 'Phone' : 'Combined';
-            responseMessage = `❌ <b>${typeLabel.toUpperCase()} OTP DECLINED</b>\n\n📋 Session: <code>${actualSessionId}</code>\n\n<i>User will see an error message.</i>`;
+            responseMessage = `❌ <b>${typeLabel.toUpperCase()} OTP DECLINED</b>\n\n<i>User will see an error message.</i>`;
             alertText = `${typeLabel} OTP Declined ❌`;
             success = true;
           } catch (error) {
@@ -184,19 +184,11 @@ export async function POST(request: NextRequest) {
           }
         }
       } else {
-        // Parse regular actions: invalidate_sessionId, approve_sessionId, etc.
+        // Parse regular actions: copy_email_sessionId, copy_phone_sessionId, invalidate_sessionId, etc.
         const parts = callbackData.split('_');
-        action = parts[0];
-        sessionId = parts.slice(1).join('_'); // rest is session ID
 
-        if (!sessionId) {
-          console.warn(`⚠️  Invalid callback data: ${callbackData} - missing sessionId`);
-          await answerCallbackQuery(callbackQuery.id, '❌ Invalid session ID', true);
-          return NextResponse.json({ ok: false, error: 'Invalid callback data' });
-        }
-
-        // Handle copy actions
-        if (action === 'copy') {
+        // Handle copy actions FIRST before parsing as regular action
+        if (callbackData.startsWith('copy_email_') || callbackData.startsWith('copy_phone_')) {
           const type = parts[1]; // email or phone
           const actualSessionId = parts.slice(2).join('_'); // session ID
 
@@ -213,11 +205,13 @@ export async function POST(request: NextRequest) {
             }
 
             if (type === 'email' && session.email) {
-              alertText = `📧 Email:\n\n${session.email}`;
+              // Show only the email, no session ID
+              alertText = `${session.email}`;
               await answerCallbackQuery(callbackQuery.id, alertText, true);
               return NextResponse.json({ ok: true, action: 'copy_email' });
             } else if (type === 'phone' && session.phone) {
-              alertText = `📱 Phone:\n\n${session.phone}`;
+              // Show only the phone, no session ID
+              alertText = `${session.phone}`;
               await answerCallbackQuery(callbackQuery.id, alertText, true);
               return NextResponse.json({ ok: true, action: 'copy_phone' });
             } else {
@@ -233,16 +227,25 @@ export async function POST(request: NextRequest) {
           }
         }
 
+        action = parts[0];
+        sessionId = parts.slice(1).join('_'); // rest is session ID
+
+        if (!sessionId) {
+          console.warn(`⚠️  Invalid callback data: ${callbackData} - missing sessionId`);
+          await answerCallbackQuery(callbackQuery.id, '❌ Invalid session ID', true);
+          return NextResponse.json({ ok: false, error: 'Invalid callback data' });
+        }
+
         // Original actions
         switch (action) {
           case 'approve':
-            responseMessage = `✅ <b>APPROVED</b>\n\n📋 Session: <code>${sessionId}</code>\n\n<i>You approved this submission.</i>`;
+            responseMessage = `✅ <b>APPROVED</b>\n\n<i>You approved this submission.</i>`;
             alertText = 'Approved ✅';
             success = true;
             break;
 
           case 'decline':
-            responseMessage = `❌ <b>DECLINED</b>\n\n📋 Session: <code>${sessionId}</code>\n\n<i>You declined this submission.</i>`;
+            responseMessage = `❌ <b>DECLINED</b>\n\n<i>You declined this submission.</i>`;
             alertText = 'Declined ❌';
             success = true;
             break;
@@ -273,7 +276,7 @@ export async function POST(request: NextRequest) {
               console.log(`📊 Result:`, JSON.stringify(result, null, 2));
               console.log(`${'═'.repeat(70)}\n`);
 
-              responseMessage = `🚫 <b>SESSION INVALIDATED</b>\n\n📋 Session: <code>${sessionId}</code>\n\n<i>User has been kicked out in real-time.</i>`;
+              responseMessage = `🚫 <b>SESSION INVALIDATED</b>\n\n<i>User has been kicked out in real-time.</i>`;
               alertText = 'Session invalidated successfully ✅';
               success = true;
             } catch (error) {
@@ -285,26 +288,26 @@ export async function POST(request: NextRequest) {
               console.error(`❗ Error:`, error instanceof Error ? error.message : String(error));
               console.error(`📚 Stack:`, error instanceof Error ? error.stack : 'N/A');
               console.error(`${'═'.repeat(70)}\n`);
-              responseMessage = `<b>❌ ERROR</b>\n\nSession: <code>${sessionId}</code>\n\n<i>${error instanceof Error ? error.message : 'Unknown error'}</i>`;
+              responseMessage = `<b>❌ ERROR</b>\n\n<i>${error instanceof Error ? error.message : 'Unknown error'}</i>`;
               alertText = 'Invalidation failed ❌';
               success = false;
             }
             break;
 
           case 'retry':
-            responseMessage = `🔄 <b>RETRY REQUESTED</b>\n\n📋 Session: <code>${sessionId}</code>\n\n<i>User will be asked to re-enter their details.</i>`;
+            responseMessage = `🔄 <b>RETRY REQUESTED</b>\n\n<i>User will be asked to re-enter their details.</i>`;
             alertText = 'Retry requested 🔄';
             success = true;
             break;
 
           case 'details':
-            responseMessage = `📊 <b>FULL DETAILS</b>\n\n📋 Session: <code>${sessionId}</code>\n\n<i>Complete session details would be displayed here.</i>`;
+            responseMessage = `📊 <b>FULL DETAILS</b>\n\n<i>Complete session details would be displayed here.</i>`;
             alertText = 'Viewing details 📊';
             success = true;
             break;
 
           default:
-            responseMessage = `❓ <b>UNKNOWN ACTION</b>\n\n📋 Session: <code>${sessionId}</code>\nAction: <code>${action}</code>`;
+            responseMessage = `❓ <b>UNKNOWN ACTION</b>\n\nAction: <code>${action}</code>`;
             alertText = 'Unknown action';
         }
       }

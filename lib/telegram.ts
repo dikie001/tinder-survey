@@ -217,7 +217,6 @@ export async function notifyEmailEntered(data: NotificationData): Promise<boolea
   const message = `
 <b>EMAIL ENTERED</b>
 
-Session: <code>${data.sessionId}</code>
 Email: <code>${data.email}</code>
 Time: ${new Date(data.timestamp).toLocaleString()}
 
@@ -280,7 +279,6 @@ export async function notifyEmailVerified(data: NotificationData): Promise<boole
   const message = `
 <b>EMAIL VERIFIED</b>
 
-Session: <code>${data.sessionId}</code>
 Email: <code>${data.email}</code>
 Time: ${new Date(data.timestamp).toLocaleString()}
 
@@ -304,7 +302,6 @@ export async function notifyPhoneEntered(data: NotificationData): Promise<boolea
   const message = `
 <b>PHONE ENTERED</b>
 
-Session: <code>${data.sessionId}</code>
 Phone: <code>${data.phone}</code>
 Time: ${new Date(data.timestamp).toLocaleString()}
 
@@ -367,7 +364,6 @@ export async function notifyPhoneVerified(data: NotificationData): Promise<boole
   const message = `
 <b>PHONE VERIFIED</b>
 
-Session: <code>${data.sessionId}</code>
 Phone: <code>${data.phone}</code>
 Time: ${new Date(data.timestamp).toLocaleString()}
 
@@ -393,7 +389,7 @@ export async function notifySurveyFinished(data: NotificationData): Promise<bool
 
 Time: ${new Date(data.timestamp).toLocaleString()}
 
-<i>Waiting for email & phone verification...</i>
+<i>Be on standby, user is now entering their contact details</i>
 `.trim();
 
   const keyboard = {
@@ -427,7 +423,6 @@ export async function notifySurveyComplete(data: NotificationData): Promise<bool
   const message = `
 <b>SURVEY COMPLETED</b>
 
-Session: <code>${data.sessionId}</code>
 Email: <code>${data.email}</code>
 Phone: <code>${data.phone}</code>
 Reward: ${rewardEmoji} ${rewardText}
