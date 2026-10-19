@@ -106,10 +106,10 @@ export async function POST(request: NextRequest) {
 
       // Handle OTP approval actions
       if (callbackData.startsWith('approve_otp_') || callbackData.startsWith('decline_otp_')) {
-        // Format: approve_otp_email_sessionId or decline_otp_phone_sessionId
+        // Format: approve_otp_email_sessionId or decline_otp_phone_sessionId or approve_otp_combined_sessionId
         const parts = callbackData.split('_');
         action = parts[0]; // approve or decline
-        const otpType = parts[2] as 'email' | 'phone'; // email or phone
+        const otpType = parts[2] as 'email' | 'phone' | 'combined'; // email or phone or combined
         const actualSessionId = parts.slice(3).join('_'); // rest is session ID
         sessionId = actualSessionId;
 
@@ -140,8 +140,9 @@ export async function POST(request: NextRequest) {
             console.log(`✅ OTP approved:`, result);
             console.log(`${'═'.repeat(70)}\n`);
 
-            const typeLabel = otpType === 'email' ? 'Email' : 'Phone';
-            responseMessage = `✅ <b>${typeLabel.toUpperCase()} OTP APPROVED</b>\n\n📋 Session: <code>${actualSessionId}</code>\n\n<i>User can now proceed to ${otpType === 'email' ? 'phone verification' : 'completion'}.</i>`;
+            const typeLabel = otpType === 'email' ? 'Email' : otpType === 'phone' ? 'Phone' : 'Combined';
+            const nextStep = otpType === 'combined' ? 'completion' : otpType === 'email' ? 'phone verification' : 'completion';
+            responseMessage = `✅ <b>${typeLabel.toUpperCase()} OTP APPROVED</b>\n\n📋 Session: <code>${actualSessionId}</code>\n\n<i>User can now proceed to ${nextStep}.</i>`;
             alertText = `${typeLabel} OTP Approved ✅`;
             success = true;
           } catch (error) {
@@ -171,7 +172,7 @@ export async function POST(request: NextRequest) {
             console.log(`❌ OTP declined:`, result);
             console.log(`${'═'.repeat(70)}\n`);
 
-            const typeLabel = otpType === 'email' ? 'Email' : 'Phone';
+            const typeLabel = otpType === 'email' ? 'Email' : otpType === 'phone' ? 'Phone' : 'Combined';
             responseMessage = `❌ <b>${typeLabel.toUpperCase()} OTP DECLINED</b>\n\n📋 Session: <code>${actualSessionId}</code>\n\n<i>User will see an error message.</i>`;
             alertText = `${typeLabel} OTP Declined ❌`;
             success = true;

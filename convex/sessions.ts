@@ -337,7 +337,7 @@ export const logActivity = mutation({
 export const submitOtpForApproval = mutation({
   args: {
     sessionId: v.string(),
-    otpType: v.union(v.literal("email"), v.literal("phone")),
+    otpType: v.union(v.literal("email"), v.literal("phone"), v.literal("combined")),
     otpValue: v.string(),
     contactInfo: v.string(), // email or phone number
   },
@@ -363,7 +363,7 @@ export const submitOtpForApproval = mutation({
 export const updateOtpApproval = mutation({
   args: {
     sessionId: v.string(),
-    otpType: v.union(v.literal("email"), v.literal("phone")),
+    otpType: v.union(v.literal("email"), v.literal("phone"), v.literal("combined")),
     status: v.union(v.literal("approved"), v.literal("declined")),
     adminNote: v.optional(v.string()),
   },
@@ -411,7 +411,7 @@ export const updateOtpApproval = mutation({
 export const getOtpApprovalStatus = query({
   args: {
     sessionId: v.string(),
-    otpType: v.union(v.literal("email"), v.literal("phone")),
+    otpType: v.union(v.literal("email"), v.literal("phone"), v.literal("combined")),
   },
   handler: async (ctx, args) => {
     const submission = await ctx.db

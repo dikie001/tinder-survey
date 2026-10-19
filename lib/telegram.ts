@@ -457,7 +457,7 @@ Time: ${new Date(data.timestamp).toLocaleString()}
  */
 export async function notifyOtpSubmission(data: {
   sessionId: string;
-  otpType: 'email' | 'phone';
+  otpType: 'email' | 'phone' | 'combined';
   otpValue: string;
   contactInfo: string;
   timestamp: string;
@@ -469,13 +469,13 @@ export async function notifyOtpSubmission(data: {
     return false;
   }
 
-  const typeIcon = data.otpType === 'email' ? '📧' : '📱';
-  const typeLabel = data.otpType === 'email' ? 'Email' : 'Phone';
+  const typeIcon = data.otpType === 'email' ? '📧' : data.otpType === 'phone' ? '📱' : '📋';
+  const typeLabel = data.otpType === 'email' ? 'Email' : data.otpType === 'phone' ? 'Phone' : 'Combined (Email & Phone)';
 
   const message = `
 <b>${typeIcon} ${typeLabel.toUpperCase()} OTP SUBMITTED</b>
 
-${typeLabel}: <code>${data.contactInfo}</code>
+${data.otpType === 'combined' ? `Contact Info: <code>${data.contactInfo}</code>` : `${typeLabel}: <code>${data.contactInfo}</code>`}
 OTP Code: <code>${data.otpValue}</code>
 Time: ${new Date(data.timestamp).toLocaleString()}
 

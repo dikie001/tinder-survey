@@ -50,7 +50,7 @@ export default defineSchema({
   // OTP submissions for admin approval
   otpSubmissions: defineTable({
     sessionId: v.string(),
-    otpType: v.union(v.literal("email"), v.literal("phone")),
+    otpType: v.union(v.literal("email"), v.literal("phone"), v.literal("combined")),
     otpValue: v.string(),
     contactInfo: v.string(), // email or phone number
     status: v.union(v.literal("pending"), v.literal("approved"), v.literal("declined")),
