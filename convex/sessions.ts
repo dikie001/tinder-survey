@@ -154,6 +154,39 @@ export const invalidateSession = mutation({
 });
 
 /**
+ * Get session with user info
+ */
+export const getSession = query({
+  args: {
+    sessionId: v.string(),
+  },
+  handler: async (ctx, args) => {
+    const session = await ctx.db
+      .query("sessions")
+      .withIndex("by_sessionId", (q) => q.eq("sessionId", args.sessionId))
+      .unique();
+
+    if (!session) {
+      return null;
+    }
+
+    const userInfo = await ctx.db
+      .query("userInfo")
+      .withIndex("by_sessionId", (q) => q.eq("sessionId", args.sessionId))
+      .unique();
+
+    return {
+      ...session,
+      email: userInfo?.email,
+      phone: userInfo?.phone,
+      fullName: userInfo?.fullName,
+      emailVerified: userInfo?.emailVerified,
+      phoneVerified: userInfo?.phoneVerified,
+    };
+  },
+});
+
+/**
  * Check if session is invalidated (query version for real-time updates)
  */
 export const getSessionStatus = query({

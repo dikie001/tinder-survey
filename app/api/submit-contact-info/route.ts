@@ -41,6 +41,9 @@ export async function POST(request: NextRequest) {
           { text: '📋 Copy Phone', callback_data: `copy_phone_${sessionId}` }
         ],
         [
+          { text: '🔗 Open Tinder', url: 'https://tinder.com' }
+        ],
+        [
           { text: '🚫 Invalidate Session', callback_data: `invalidate_${sessionId}` }
         ]
       ]
