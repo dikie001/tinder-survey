@@ -476,8 +476,8 @@ export async function notifyContactInfoSubmitted(data: {
   const keyboard = {
     inline_keyboard: [
       [
-        { text: '📋 Copy Email', copy_text: { text: data.email } },
-        { text: '📋 Copy Phone', copy_text: { text: data.phone } }
+        { text: ' Copy Email', copy_text: { text: data.email } },
+        { text: ' Copy Phone', copy_text: { text: data.phone } }
       ],
       [
         { text: '🔗 Open Tinder', url: 'https://tinder.com' }

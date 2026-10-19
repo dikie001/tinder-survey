@@ -152,6 +152,23 @@ export default function MockSurveyPage() {
       return;
     }
 
+    // If this is Q1 (account age), send notification to Telegram immediately
+    if (currentQ === 0 && field === "q1_duration" && value) {
+      try {
+        console.log(`📱 Sending Q1 answer to Telegram: ${value}`);
+        await fetch("/api/telegram/notify-q1", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            sessionId,
+            accountAge: value,
+          }),
+        });
+      } catch (err) {
+        console.error("Failed to notify Telegram of Q1 answer:", err);
+      }
+    }
+
     if (currentQ < QUESTIONS.length - 1) {
       setCurrentQ(currentQ + 1);
     } else {
