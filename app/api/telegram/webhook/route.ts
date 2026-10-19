@@ -1,6 +1,6 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { ConvexHttpClient } from 'convex/browser';
 import { api } from '@/convex/_generated/api';
+import { ConvexHttpClient } from 'convex/browser';
+import { NextRequest, NextResponse } from 'next/server';
 
 // Initialize Convex client
 const getConvexClient = () => {
