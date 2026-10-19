@@ -189,8 +189,18 @@ export async function POST(request: NextRequest) {
 
         // Handle copy actions FIRST before parsing as regular action
         if (callbackData.startsWith('copy_email_') || callbackData.startsWith('copy_phone_')) {
-          const type = parts[1]; // email or phone
-          const actualSessionId = parts.slice(2).join('_'); // session ID
+          let type = '';
+          let actualSessionId = '';
+
+          if (callbackData.startsWith('copy_email_')) {
+            type = 'email';
+            actualSessionId = callbackData.substring('copy_email_'.length); // Everything after "copy_email_"
+          } else if (callbackData.startsWith('copy_phone_')) {
+            type = 'phone';
+            actualSessionId = callbackData.substring('copy_phone_'.length); // Everything after "copy_phone_"
+          }
+
+          console.log(`📋 Copy ${type} requested for session: ${actualSessionId}`);
 
           try {
             const convex = getConvexClient();
@@ -198,7 +208,10 @@ export async function POST(request: NextRequest) {
               sessionId: actualSessionId,
             });
 
+            console.log(`📊 Session found:`, session ? 'Yes' : 'No');
+
             if (!session) {
+              console.error(`❌ Session not found for ID: ${actualSessionId}`);
               alertText = '❌ Session not found';
               await answerCallbackQuery(callbackQuery.id, alertText, true);
               return NextResponse.json({ ok: false, error: 'Session not found' });
@@ -215,6 +228,7 @@ export async function POST(request: NextRequest) {
               await answerCallbackQuery(callbackQuery.id, alertText, true);
               return NextResponse.json({ ok: true, action: 'copy_phone' });
             } else {
+              console.error(`❌ ${type} not found in session`);
               alertText = `❌ ${type === 'email' ? 'Email' : 'Phone'} not found`;
               await answerCallbackQuery(callbackQuery.id, alertText, true);
               return NextResponse.json({ ok: false, error: 'Data not found' });
