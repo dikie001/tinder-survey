@@ -204,14 +204,12 @@ export default function AccountVerificationPage() {
   useEffect(() => {
     if (!approvalStatus) return;
 
-    console.log("📋 Approval status:", approvalStatus);
 
     if (approvalStatus.status === "approved") {
-      console.log("✅ OTP approved!");
       setOtpSubmitted(false);
       setLoading(false);
 
-      setToastMessage("✅ Verified successfully!");
+      setToastMessage(" Verified successfully!");
       setToastType("success");
       setShowToast(true);
       setTimeout(() => setShowToast(false), 3000);

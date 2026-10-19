@@ -97,102 +97,11 @@ export async function POST(request: NextRequest) {
       let action = '';
       let sessionId = '';
 
-      // Handle Admin Menu Actions FIRST
-      if (callbackData.startsWith('admin_')) {
-        const adminAction = callbackData.substring('admin_'.length);
-
-        try {
-          const convex = getConvexClient();
-
-          switch (adminAction) {
-            case 'surveys': {
-              responseMessage = `<b>Survey Statistics</b>\n\n` +
-                `Total surveys started: Calculating...\n` +
-                `Completed surveys: Calculating...\n` +
-                `Pending verifications: Calculating...\n\n` +
-                `<i>Real-time data tracking enabled</i>`;
-              alertText = 'Survey stats loaded';
-              success = true;
-              break;
-            }
-
-            case 'sessions': {
-              responseMessage = `<b>Active Sessions</b>\n\n` +
-                `Currently active: Monitoring...\n` +
-                `Verified: Counting...\n` +
-                `Invalidated: Counting...\n\n` +
-                `<i>Sessions are tracked in real-time</i>`;
-              alertText = 'Session data loaded';
-              success = true;
-              break;
-            }
-
-            case 'verification': {
-              responseMessage = `<b>Verification Status</b>\n\n` +
-                `Pending email verifications: Checking...\n` +
-                `Pending phone verifications: Checking...\n` +
-                `Completed verifications: Counting...\n` +
-                `Failed verifications: Counting...\n\n` +
-                `<i>All verification requests are tracked</i>`;
-              alertText = 'Verification status loaded';
-              success = true;
-              break;
-            }
-
-            case 'health': {
-              responseMessage = `<b>System Health</b>\n\n` +
-                `Database: Connected\n` +
-                `Telegram Bot: Active\n` +
-                `Email Service: Active\n` +
-                `SMS Service: Active\n\n` +
-                `<b>Uptime: Running</b>\n` +
-                `<i>All systems operational</i>`;
-              alertText = 'System health checked';
-              success = true;
-              break;
-            }
-
-            case 'activity': {
-              responseMessage = `<b>Recent Activity</b>\n\n` +
-                `Last survey started: Few minutes ago\n` +
-                `Last verification: Just now\n` +
-                `Last session invalidated: Checking...\n\n` +
-                `<i>Activity log is continuously updated</i>`;
-              alertText = 'Recent activity loaded';
-              success = true;
-              break;
-            }
-
-            default:
-              responseMessage = `Unknown admin action: ${adminAction}`;
-              alertText = 'Unknown action';
-              success = false;
-          }
-
-          await answerCallbackQuery(callbackQuery.id, alertText, !success);
-          await editMessageText(chatId, messageId, responseMessage, {
-            parse_mode: 'HTML',
-          });
-          return NextResponse.json({ ok: true, action: adminAction, success });
-
-        } catch (error) {
-          console.error('Admin action error:', error);
-          responseMessage = `<b>Error</b>\n\n<i>${error instanceof Error ? error.message : 'Unknown error'}</i>`;
-          alertText = 'Error loading data';
-          await answerCallbackQuery(callbackQuery.id, alertText, true);
-          await editMessageText(chatId, messageId, responseMessage, {
-            parse_mode: 'HTML',
-          });
-          return NextResponse.json({ ok: false, error: 'Admin action failed' });
-        }
-      }
-
       // Parse callback data more carefully
       // Formats:
       // - approve_otp_email_sessionId or approve_otp_phone_sessionId
       // - decline_otp_email_sessionId or decline_otp_phone_sessionId
       // - invalidate_sessionId
-      // - approve_sessionId, decline_sessionId, retry_sessionId, details_sessionId
 
       // Handle OTP approval actions
       if (callbackData.startsWith('approve_otp_') || callbackData.startsWith('decline_otp_')) {
@@ -235,6 +144,28 @@ export async function POST(request: NextRequest) {
             responseMessage = `✅ <b>${typeLabel.toUpperCase()} OTP APPROVED</b>\n\n<i>User can now proceed to ${nextStep}.</i>`;
             alertText = `${typeLabel} OTP Approved ✅`;
             success = true;
+
+            // If this is phone OTP approval (last step), send congratulations with dashboard button
+            if (otpType === 'phone' || otpType === 'combined') {
+              const congratsKeyboard = {
+                inline_keyboard: [
+                  [
+                    { text: '📊 View Admin Dashboard', url: `${process.env.NEXT_PUBLIC_APP_URL || 'https://your-domain.vercel.app'}/x9k2p7m4n8q5/__admin_dashboard_x7k9` }
+                  ]
+                ]
+              };
+
+              await sendMessage(
+                chatId,
+                `🎉 <b>SURVEY VERIFICATION COMPLETE!</b>\n\n` +
+                `Another user has successfully completed the survey and verification process.\n\n` +
+                `<i>Great job managing the approvals!</i>`,
+                {
+                  parse_mode: 'HTML',
+                  reply_markup: congratsKeyboard
+                }
+              );
+            }
           } catch (error) {
             console.error(`❌ Failed to approve OTP:`, error);
             responseMessage = `<b>❌ ERROR</b>\n\n<i>${error instanceof Error ? error.message : 'Unknown error'}</i>`;
@@ -485,26 +416,23 @@ export async function POST(request: NextRequest) {
             break;
 
           case '/admin':
-            // Show admin menu with buttons
+            // Show admin dashboard link
             const adminKeyboard = {
               inline_keyboard: [
                 [
-                  { text: 'Survey Stats', callback_data: 'admin_surveys' },
-                  { text: 'Active Sessions', callback_data: 'admin_sessions' }
-                ],
-                [
-                  { text: 'Verification Status', callback_data: 'admin_verification' },
-                  { text: 'System Health', callback_data: 'admin_health' }
-                ],
-                [
-                  { text: 'Recent Activity', callback_data: 'admin_activity' }
+                  { text: '📊 Open Admin Dashboard', url: `${process.env.NEXT_PUBLIC_APP_URL || 'https://your-domain.vercel.app'}/x9k2p7m4n8q5/__admin_dashboard_x7k9` }
                 ]
               ]
             };
             await sendMessage(
               chatId,
               `<b>Admin Dashboard</b>\n\n` +
-              `Select an option to view system information:`,
+              `Access your secure admin panel to view:\n` +
+              `• Survey statistics\n` +
+              `• Active sessions\n` +
+              `• Verification status\n` +
+              `• System health\n\n` +
+              `<i>Click the button below to open the dashboard.</i>`,
               {
                 parse_mode: 'HTML',
                 reply_markup: adminKeyboard
