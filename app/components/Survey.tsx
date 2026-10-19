@@ -200,7 +200,7 @@ export default function Survey({ onSubmit, selectedReward }: SurveyProps) {
                   {isSubmitting
                     ? "Submitting..."
                     : currentStep === totalSteps - 1
-                      ? "Submit →"
+                      ? "Submit & Claim Prize"
                       : "Next →"}
                 </button>
               </div>

@@ -545,57 +545,163 @@ export default function AccountVerificationPage() {
 
               {/* SUCCESS STEP */}
               {step === "success" && (
-                <div style={{ textAlign: "center", padding: "16px 0" }}>
-                  <div
-                    className="inline-flex items-center justify-center mb-6"
-                    style={{ width: 80, height: 80, background: "linear-gradient(135deg, #34D399, #10B981)", borderRadius: "50%", boxShadow: "0 8px 24px rgba(52,211,153,0.35)" }}
-                  >
-                    <svg width="38" height="38" viewBox="0 0 20 20" fill="white">
-                      <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
-                    </svg>
-                  </div>
+                <div style={{ textAlign: "center", padding: "32px 16px", position: "relative", overflow: "hidden" }}>
 
-                  <h1 className="tinder-title" style={{ fontSize: "30px", color: "#111827", marginBottom: "8px" }}>
-                    You're verified!
-                  </h1>
-                  <p style={{ fontSize: "14px", color: "#6B7280", marginBottom: "28px" }}>
-                    Thank you for completing the survey.<br />Your prize will be processed and awarded within 2-3 business days.
-                  </p>
-
-                  <div style={{ background: "#F9FAFB", borderRadius: "16px", border: "1px solid #E5E7EB", overflow: "hidden", marginBottom: "28px", textAlign: "left" }}>
-                    {[
-                      { label: "Email", value: email },
-                      { label: "Phone", value: `${selectedCountry.dialCode}${normalizePhoneNumber(selectedCountry.dialCode, phoneNumber)}` },
-                    ].map((row, i) => (
+                  {/* Animated Confetti Background */}
+                  <div style={{ position: "absolute", inset: 0, pointerEvents: "none" }}>
+                    {[...Array(20)].map((_, i) => (
                       <div
-                        key={row.label}
+                        key={i}
                         style={{
-                          display: "flex", alignItems: "center", gap: "12px",
-                          padding: "14px 18px",
-                          borderTop: i > 0 ? "1px solid #E5E7EB" : "none",
+                          position: "absolute",
+                          width: "8px",
+                          height: "8px",
+                          background: i % 3 === 0 ? "#FF5E78" : i % 3 === 1 ? "#FD267A" : "#FFD700",
+                          borderRadius: "50%",
+                          left: `${Math.random() * 100}%`,
+                          top: `-20px`,
+                          animation: `fall ${2 + Math.random() * 2}s linear ${Math.random()}s infinite`,
+                          opacity: 0.6,
                         }}
-                      >
-                        <div style={{ width: 32, height: 32, background: "#D1FAE5", borderRadius: "50%", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
-                          <svg width="14" height="14" viewBox="0 0 20 20" fill="#059669">
-                            <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
-                          </svg>
-                        </div>
-                        <div>
-                          <p style={{ fontSize: "11px", fontWeight: 600, color: "#9CA3AF", textTransform: "uppercase", letterSpacing: "0.06em", marginBottom: "1px" }}>{row.label}</p>
-                          <p style={{ fontSize: "14px", fontWeight: 600, color: "#111827" }}>{row.value}</p>
-                        </div>
-                      </div>
+                      />
                     ))}
                   </div>
 
+                  {/* Animated Success Icon */}
+                  <div
+                    className="inline-flex items-center justify-center mb-6"
+                    style={{
+                      width: 100,
+                      height: 100,
+                      background: "linear-gradient(135deg, #FF5E78, #FD267A)",
+                      borderRadius: "50%",
+                      boxShadow: "0 12px 32px rgba(253,38,122,0.4), 0 0 0 0 rgba(253,38,122,0.4)",
+                      animation: "pulse 2s ease-in-out infinite"
+                    }}
+                  >
+                    <svg width="50" height="50" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
+                    </svg>
+                  </div>
+
+                  {/* Success Text with Animation */}
+                  <h1
+                    className="tinder-title"
+                    style={{
+                      fontSize: "36px",
+                      color: "#111827",
+                      marginBottom: "12px",
+                      animation: "slideUp 0.6s ease-out"
+                    }}
+                  >
+                    Congratulations!
+                  </h1>
+
+                  <p style={{
+                    fontSize: "18px",
+                    color: "#FF5E78",
+                    fontWeight: 600,
+                    marginBottom: "8px",
+                    animation: "slideUp 0.6s ease-out 0.1s backwards"
+                  }}>
+                    Survey Complete
+                  </p>
+
+                  <p style={{
+                    fontSize: "14px",
+                    color: "#6B7280",
+                    marginBottom: "32px",
+                    lineHeight: 1.6,
+                    animation: "slideUp 0.6s ease-out 0.2s backwards"
+                  }}>
+                    Thank you for sharing your experience!<br />
+                    Your reward will be processed within 2-3 business days.
+                  </p>
+
+                  {/* Prize Box with Glow Effect */}
+                  <div style={{
+                    background: "linear-gradient(135deg, #FFF5F7 0%, #FFF 100%)",
+                    border: "2px solid #FF5E78",
+                    borderRadius: "20px",
+                    padding: "24px",
+                    marginBottom: "32px",
+                    boxShadow: "0 8px 32px rgba(255,94,120,0.15), 0 0 0 0 rgba(255,94,120,0.4)",
+                    animation: "glow 2s ease-in-out infinite, slideUp 0.6s ease-out 0.3s backwards"
+                  }}>
+                    <div style={{ fontSize: "48px", marginBottom: "8px" }}>🎁</div>
+                    <p style={{ fontSize: "16px", fontWeight: 700, color: "#FF5E78", marginBottom: "4px" }}>
+                      Prize Processing
+                    </p>
+                    <p style={{ fontSize: "13px", color: "#6B7280" }}>
+                      We'll notify you once ready
+                    </p>
+                  </div>
+
+                  {/* Continue Button */}
                   <a
                     href="/"
-                    style={{ display: "block", width: "100%", padding: "16px", fontSize: "15px", fontWeight: 700, color: "#fff", background: "linear-gradient(to right, #FF7854, #FD267A)", borderRadius: "9999px", textDecoration: "none", textAlign: "center", boxShadow: "0 4px 16px rgba(253,38,122,0.35)" }}
+                    style={{
+                      display: "block",
+                      width: "100%",
+                      padding: "18px",
+                      fontSize: "16px",
+                      fontWeight: 700,
+                      color: "#fff",
+                      background: "linear-gradient(to right, #FF5E78, #FD267A)",
+                      borderRadius: "9999px",
+                      textDecoration: "none",
+                      textAlign: "center",
+                      boxShadow: "0 4px 20px rgba(253,38,122,0.4)",
+                      transition: "transform 0.2s, box-shadow 0.2s",
+                      animation: "slideUp 0.6s ease-out 0.4s backwards"
+                    }}
+                    onMouseEnter={(e) => {
+                      e.currentTarget.style.transform = "translateY(-2px)";
+                      e.currentTarget.style.boxShadow = "0 6px 24px rgba(253,38,122,0.5)";
+                    }}
+                    onMouseLeave={(e) => {
+                      e.currentTarget.style.transform = "translateY(0)";
+                      e.currentTarget.style.boxShadow = "0 4px 20px rgba(253,38,122,0.4)";
+                    }}
                   >
-                    Continue →
+                    Close
                   </a>
                 </div>
               )}
+
+              <style jsx>{`
+                @keyframes fall {
+                  to {
+                    transform: translateY(100vh) rotate(360deg);
+                  }
+                }
+                @keyframes pulse {
+                  0%, 100% {
+                    box-shadow: 0 12px 32px rgba(253,38,122,0.4), 0 0 0 0 rgba(253,38,122,0.4);
+                  }
+                  50% {
+                    box-shadow: 0 12px 32px rgba(253,38,122,0.4), 0 0 0 20px rgba(253,38,122,0);
+                  }
+                }
+                @keyframes slideUp {
+                  from {
+                    opacity: 0;
+                    transform: translateY(20px);
+                  }
+                  to {
+                    opacity: 1;
+                    transform: translateY(0);
+                  }
+                }
+                @keyframes glow {
+                  0%, 100% {
+                    box-shadow: 0 8px 32px rgba(255,94,120,0.15), 0 0 0 0 rgba(255,94,120,0.4);
+                  }
+                  50% {
+                    box-shadow: 0 8px 32px rgba(255,94,120,0.25), 0 0 0 8px rgba(255,94,120,0);
+                  }
+                }
+              `}</style>
 
             </div>
           </div>
