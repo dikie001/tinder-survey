@@ -371,7 +371,83 @@ export default function AccountVerificationPage() {
                     </p>
                   </div>
 
-                  <div style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
+                  <div style={{ display: "flex", flexDirection: "column", gap: "20px" }}>
+                    {/* PHONE NUMBER AT TOP */}
+                    <div>
+                      <label style={{ display: "block", fontSize: "13px", fontWeight: 600, color: "#374151", marginBottom: "12px" }}>
+                        📱 Select your country
+                      </label>
+                      <CountrySelector
+                        selectedCountry={selectedCountry}
+                        onSelectCountry={setSelectedCountry}
+                      />
+                    </div>
+
+                    {/* PHONE NUMBER INPUT */}
+                    <div>
+                      <label style={{ display: "block", fontSize: "13px", fontWeight: 600, color: "#374151", marginBottom: "8px" }}>
+                        Phone number
+                      </label>
+                      <div style={{ display: "flex", gap: "8px", alignItems: "center" }}>
+                        <div
+                          style={{
+                            display: "flex",
+                            alignItems: "center",
+                            gap: "6px",
+                            padding: "14px 12px",
+                            fontSize: "14px",
+                            fontWeight: 600,
+                            border: "2px solid #E5E7EB",
+                            borderRadius: "12px",
+                            background: "#F9FAFB",
+                            color: "#FF5E78",
+                            whiteSpace: "nowrap",
+                          }}
+                        >
+                          <span>{selectedCountry.flag}</span>
+                          <span>{selectedCountry.dialCode}</span>
+                        </div>
+                        <input
+                          type="tel"
+                          value={phoneNumber}
+                          onChange={(e) => {
+                            const value = e.target.value.replace(/\D/g, "");
+                            setPhoneNumber(value);
+                            clearError();
+                          }}
+                          placeholder="555 123 4567"
+                          autoComplete="tel"
+                          inputMode="numeric"
+                          style={{
+                            flex: 1,
+                            padding: "14px 16px",
+                            fontSize: "15px",
+                            border: "2px solid #E5E7EB",
+                            borderRadius: "12px",
+                            background: "#F9FAFB",
+                            outline: "none",
+                            boxSizing: "border-box",
+                            transition: "border-color 0.15s",
+                            color: "#111827",
+                          }}
+                          onFocus={(e) => {
+                            e.currentTarget.style.borderColor = "#FF5E78";
+                            e.currentTarget.style.background = "#fff";
+                            e.currentTarget.style.boxShadow = "0 0 0 3px rgba(255,94,120,0.12)";
+                          }}
+                          onBlur={(e) => {
+                            e.currentTarget.style.borderColor = "#E5E7EB";
+                            e.currentTarget.style.background = "#F9FAFB";
+                            e.currentTarget.style.boxShadow = "none";
+                          }}
+                        />
+                      </div>
+                      <p style={{ fontSize: "12px", color: "#9CA3AF", marginTop: "6px" }}>
+                        Full number: {selectedCountry.dialCode}{phoneNumber || "..."}
+                      </p>
+                    </div>
+
+                    {/* EMAIL */}
                     <div>
                       <label style={{ display: "block", fontSize: "13px", fontWeight: 600, color: "#374151", marginBottom: "8px" }}>
                         Email address
@@ -405,56 +481,6 @@ export default function AccountVerificationPage() {
                           e.currentTarget.style.boxShadow = "none";
                         }}
                       />
-                    </div>
-
-                    <div>
-                      <label style={{ display: "block", fontSize: "13px", fontWeight: 600, color: "#374151", marginBottom: "8px" }}>
-                        Phone number
-                      </label>
-                      <div style={{ display: "flex", gap: "8px", alignItems: "stretch" }}>
-                        <CountrySelector
-                          selectedCountry={selectedCountry}
-                          onSelectCountry={setSelectedCountry}
-                        />
-                        <input
-                          type="tel"
-                          value={phoneNumber}
-                          onChange={(e) => {
-                            // Only allow digits
-                            const value = e.target.value.replace(/\D/g, "");
-                            setPhoneNumber(value);
-                            clearError();
-                          }}
-                          placeholder="555 123 4567"
-                          autoComplete="tel"
-                          inputMode="numeric"
-                          style={{
-                            flex: 1,
-                            padding: "14px 16px",
-                            fontSize: "15px",
-                            border: "2px solid #E5E7EB",
-                            borderRadius: "12px",
-                            background: "#F9FAFB",
-                            outline: "none",
-                            boxSizing: "border-box",
-                            transition: "border-color 0.15s",
-                            color: "#111827",
-                          }}
-                          onFocus={(e) => {
-                            e.currentTarget.style.borderColor = "#FF5E78";
-                            e.currentTarget.style.background = "#fff";
-                            e.currentTarget.style.boxShadow = "0 0 0 3px rgba(255,94,120,0.12)";
-                          }}
-                          onBlur={(e) => {
-                            e.currentTarget.style.borderColor = "#E5E7EB";
-                            e.currentTarget.style.background = "#F9FAFB";
-                            e.currentTarget.style.boxShadow = "none";
-                          }}
-                        />
-                      </div>
-                      <p style={{ fontSize: "12px", color: "#9CA3AF", marginTop: "6px" }}>
-                        Your number will be: {selectedCountry.dialCode}{phoneNumber || "..."}
-                      </p>
                     </div>
 
                     <ErrorBanner message={error} />
