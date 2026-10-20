@@ -24,6 +24,7 @@ export default function Home() {
   const t = useMemo(() => getTranslation(selectedLanguage), [selectedLanguage]);
   const [showToast, setShowToast] = useState(false);
   const [toastMessage, setToastMessage] = useState("");
+  const [showLoader, setShowLoader] = useState(true);
 
   // Reset modal state and hydrate language when component mounts
   useEffect(() => {
@@ -33,6 +34,13 @@ export default function Home() {
       setSelectedLanguage(savedLanguage);
     }
     setMounted(true);
+
+    // Show loader for 2 seconds
+    const timer = setTimeout(() => {
+      setShowLoader(false);
+    }, 2000);
+
+    return () => clearTimeout(timer);
   }, []);
 
   const handleSessionInvalidated = () => {
@@ -104,6 +112,24 @@ export default function Home() {
 
   if (!mounted) {
     return null;
+  }
+
+  // Tinder-style loading screen with gradient background and breathing animation
+  if (showLoader) {
+    return (
+      <div className="fixed inset-0 bg-gradient-to-br from-[#FD297B] via-[#FF5864] to-[#FF655B] flex items-center justify-center z-50">
+        <Image
+          src="/tinder-white-logo.png"
+          alt="Tinder"
+          width={120}
+          height={120}
+          className="animate-[pulse_1.5s_ease-in-out_infinite]"
+          style={{
+            filter: 'drop-shadow(0 10px 40px rgba(255, 255, 255, 0.3))'
+          }}
+        />
+      </div>
+    );
   }
 
   if (step === "complete" && submitted && userVerified) {
