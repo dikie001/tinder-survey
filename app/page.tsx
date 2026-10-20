@@ -120,7 +120,7 @@ export default function Home() {
     return (
       <div className="fixed inset-0 bg-gradient-to-br from-[#FD297B] via-[#FF5864] to-[#FF655B] flex items-center justify-center z-50">
         <Image
-          src="/tinder-white.png"
+          src="/flame-icon.svg"
           alt="Tinder"
           width={120}
           height={120}
@@ -128,6 +128,7 @@ export default function Home() {
           style={{
             filter: 'drop-shadow(0 10px 40px rgba(255, 255, 255, 0.3))'
           }}
+          priority
         />
       </div>
     );
