@@ -5,6 +5,7 @@ import { getTranslation, type Translation } from "@/lib/translations";
 import { Banknote, Crown } from "lucide-react";
 import { useState, useEffect, useRef, useMemo } from "react";
 import { useRouter } from "next/navigation";
+import Image from "next/image";
 import Header from "./components/Header";
 import LanguageModal from "./components/LanguageModal";
 import Verification from "./components/Verification";
@@ -119,7 +120,7 @@ export default function Home() {
     return (
       <div className="fixed inset-0 bg-gradient-to-br from-[#FD297B] via-[#FF5864] to-[#FF655B] flex items-center justify-center z-50">
         <Image
-          src="/tinder-white-logo.png"
+          src="/tinder-white.png"
           alt="Tinder"
           width={120}
           height={120}
