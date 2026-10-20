@@ -122,8 +122,8 @@ export default function Home() {
         <Image
           src="/flame-icon.svg"
           alt="Tinder"
-          width={120}
-          height={120}
+          width={130}
+          height={130}
           className="animate-[pulse_1.5s_ease-in-out_infinite]"
           style={{
             filter: 'drop-shadow(0 10px 40px rgba(255, 255, 255, 0.3))'
