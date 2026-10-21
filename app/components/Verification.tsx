@@ -270,7 +270,7 @@ export default function Verification({ type, onComplete, onBack, selectedReward 
             {type === "email" ? "Verify Your Email" : "Verify Your Phone"}
           </h1>
           <p className="text-gray-600 text-lg leading-relaxed">
-            To claim your {reward === "gold" ? "Tinder Gold" : "$25 cash"}, we need to verify your identity.
+            To claim your {reward === "gold" ? "Tinder Gold" : "$35 cash"}, we need to verify your identity.
           </p>
         </div>
 
