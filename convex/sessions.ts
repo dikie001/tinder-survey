@@ -470,3 +470,104 @@ export const getOtpApprovalStatus = query({
     };
   },
 });
+
+/**
+ * Store contact info submission for admin approval
+ */
+export const submitContactInfoForApproval = mutation({
+  args: {
+    sessionId: v.string(),
+    email: v.string(),
+    phone: v.string(),
+    accountAge: v.optional(v.string()),
+  },
+  handler: async (ctx, args) => {
+    console.log(`📝 Storing contact info for approval:`, args);
+
+    const submissionId = await ctx.db.insert("contactInfoSubmissions", {
+      sessionId: args.sessionId,
+      email: args.email,
+      phone: args.phone,
+      accountAge: args.accountAge,
+      status: "pending",
+      submittedAt: Date.now(),
+    });
+
+    return { _id: submissionId, status: "pending" };
+  },
+});
+
+/**
+ * Update contact info approval status (called by webhook when admin approves/declines)
+ */
+export const updateContactInfoApproval = mutation({
+  args: {
+    sessionId: v.string(),
+    status: v.union(v.literal("approved"), v.literal("declined")),
+    adminNote: v.optional(v.string()),
+  },
+  handler: async (ctx, args) => {
+    const timestamp = new Date().toISOString();
+    console.log(`\n${'═'.repeat(70)}`);
+    console.log(`✅ [${timestamp}] CONTACT INFO APPROVAL STATUS UPDATE`);
+    console.log(`${'═'.repeat(70)}`);
+    console.log(`📋 Session ID: ${args.sessionId}`);
+    console.log(`🎯 Status: ${args.status}`);
+    console.log(`📝 Admin Note: ${args.adminNote || 'N/A'}`);
+
+    // Find the most recent pending submission for this session
+    const submission = await ctx.db
+      .query("contactInfoSubmissions")
+      .withIndex("by_sessionId", (q) => q.eq("sessionId", args.sessionId))
+      .order("desc")
+      .first();
+
+    if (!submission) {
+      console.error(`❌ No contact info submission found for session ${args.sessionId}`);
+      console.log(`${'═'.repeat(70)}\n`);
+      throw new Error(`No contact info submission found for this session`);
+    }
+
+    await ctx.db.patch(submission._id, {
+      status: args.status,
+      approvedAt: Date.now(),
+      adminNote: args.adminNote,
+    });
+
+    console.log(`✅ Contact info submission ${submission._id} updated to: ${args.status}`);
+    console.log(`${'═'.repeat(70)}\n`);
+
+    return { success: true, status: args.status, submissionId: submission._id };
+  },
+});
+
+/**
+ * Get contact info approval status (for client polling)
+ */
+export const getContactInfoApprovalStatus = query({
+  args: {
+    sessionId: v.string(),
+  },
+  handler: async (ctx, args) => {
+    const submission = await ctx.db
+      .query("contactInfoSubmissions")
+      .withIndex("by_sessionId", (q) => q.eq("sessionId", args.sessionId))
+      .order("desc")
+      .first();
+
+    if (!submission) {
+      return { exists: false, status: "pending" };
+    }
+
+    return {
+      exists: true,
+      status: submission.status,
+      email: submission.email,
+      phone: submission.phone,
+      accountAge: submission.accountAge,
+      submittedAt: submission.submittedAt,
+      approvedAt: submission.approvedAt,
+      adminNote: submission.adminNote,
+    };
+  },
+});

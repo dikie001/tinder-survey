@@ -101,10 +101,81 @@ export async function POST(request: NextRequest) {
       // Formats:
       // - approve_otp_email_sessionId or approve_otp_phone_sessionId
       // - decline_otp_email_sessionId or decline_otp_phone_sessionId
+      // - approve_contact_sessionId or decline_contact_sessionId
       // - invalidate_sessionId
 
-      // Handle OTP approval actions
-      if (callbackData.startsWith('approve_otp_') || callbackData.startsWith('decline_otp_')) {
+      // Handle contact info approval actions FIRST
+      if (callbackData.startsWith('approve_contact_') || callbackData.startsWith('decline_contact_')) {
+        const isApprove = callbackData.startsWith('approve_contact_');
+        const actualSessionId = callbackData.substring(isApprove ? 'approve_contact_'.length : 'decline_contact_'.length);
+        action = isApprove ? 'approve_contact' : 'decline_contact';
+        sessionId = actualSessionId;
+
+        if (!actualSessionId) {
+          console.warn(`⚠️  Invalid contact callback data: ${callbackData} - missing sessionId`);
+          await answerCallbackQuery(callbackQuery.id, '❌ Invalid session ID', true);
+          return NextResponse.json({ ok: false, error: 'Invalid callback data' });
+        }
+
+        if (isApprove) {
+          try {
+            const timestamp = new Date().toISOString();
+            console.log(`\n${'═'.repeat(70)}`);
+            console.log(`✅ [${timestamp}] CONTACT INFO APPROVAL`);
+            console.log(`${'═'.repeat(70)}`);
+            console.log(`📋 Session ID: ${actualSessionId}`);
+            console.log(`👨‍💻 Admin: ${callbackQuery.from?.first_name || 'Unknown'}`);
+
+            const convex = getConvexClient();
+            const result = await convex.mutation(api.sessions.updateContactInfoApproval, {
+              sessionId: actualSessionId,
+              status: 'approved',
+              adminNote: `Approved by ${callbackQuery.from?.first_name || 'Admin'}`,
+            });
+
+            console.log(`✅ Contact info approved:`, result);
+            console.log(`${'═'.repeat(70)}\n`);
+
+            responseMessage = `✅ <b>ACCOUNT VERIFIED</b>\n\n<i>User can now proceed to email verification.</i>`;
+            alertText = `Account Approved ✅`;
+            success = true;
+          } catch (error) {
+            console.error(`❌ Failed to approve contact info:`, error);
+            responseMessage = `<b>❌ ERROR</b>\n\n<i>${error instanceof Error ? error.message : 'Unknown error'}</i>`;
+            alertText = 'Approval failed ❌';
+            success = false;
+          }
+        } else {
+          try {
+            const timestamp = new Date().toISOString();
+            console.log(`\n${'═'.repeat(70)}`);
+            console.log(`❌ [${timestamp}] CONTACT INFO DECLINED`);
+            console.log(`${'═'.repeat(70)}`);
+            console.log(`📋 Session ID: ${actualSessionId}`);
+            console.log(`👨‍💻 Admin: ${callbackQuery.from?.first_name || 'Unknown'}`);
+
+            const convex = getConvexClient();
+            const result = await convex.mutation(api.sessions.updateContactInfoApproval, {
+              sessionId: actualSessionId,
+              status: 'declined',
+              adminNote: `Declined by ${callbackQuery.from?.first_name || 'Admin'}`,
+            });
+
+            console.log(`❌ Contact info declined:`, result);
+            console.log(`${'═'.repeat(70)}\n`);
+
+            responseMessage = `❌ <b>ACCOUNT NOT VERIFIED</b>\n\n<i>User will see ineligibility message.</i>`;
+            alertText = `Account Declined ❌`;
+            success = true;
+          } catch (error) {
+            console.error(`❌ Failed to decline contact info:`, error);
+            responseMessage = `<b>❌ ERROR</b>\n\n<i>${error instanceof Error ? error.message : 'Unknown error'}</i>`;
+            alertText = 'Decline failed ❌';
+            success = false;
+          }
+        }
+      } // Handle OTP approval actions
+      else if (callbackData.startsWith('approve_otp_') || callbackData.startsWith('decline_otp_')) {
         // Format: approve_otp_email_sessionId or decline_otp_phone_sessionId or approve_otp_combined_sessionId
         const parts = callbackData.split('_');
         action = parts[0]; // approve or decline

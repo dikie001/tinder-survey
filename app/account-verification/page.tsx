@@ -10,7 +10,7 @@ import SessionMonitor from "../components/SessionMonitor";
 import Toast from "../components/Toast";
 import CountrySelector, { countries, type Country } from "../components/CountrySelector";
 
-type Step = "contact-info" | "email-otp" | "phone-otp" | "verification" | "success";
+type Step = "contact-info" | "validating" | "email-otp" | "phone-otp" | "verification" | "success" | "declined";
 
 // ─── Square OTP boxes ─────────────────────────────────────────────────────────
 function OtpInput({
@@ -168,6 +168,12 @@ export default function AccountVerificationPage() {
   const [toastMessage, setToastMessage] = useState("");
   const [toastType, setToastType] = useState<"success" | "error">("error");
 
+  // Real-time subscription to contact info approval status (when validating)
+  const contactInfoApprovalStatus = useQuery(
+    api.sessions.getContactInfoApprovalStatus,
+    step === "validating" && sessionId ? { sessionId } : "skip"
+  );
+
   // Real-time subscription to OTP approval status
   const approvalStatus = useQuery(
     api.sessions.getOtpApprovalStatus,
@@ -200,10 +206,29 @@ export default function AccountVerificationPage() {
     return trimmedPhone;
   };
 
+  // Monitor contact info approval status
+  useEffect(() => {
+    if (step !== "validating" || !contactInfoApprovalStatus) return;
+
+    if (contactInfoApprovalStatus.status === "approved") {
+      console.log("✅ Contact info approved! Moving to email OTP step...");
+      setLoading(false);
+      setToastMessage("✅ Details verified! Now entering email verification...");
+      setToastType("success");
+      setShowToast(true);
+      setTimeout(() => setShowToast(false), 3000);
+      setStep("email-otp");
+      setOtp(["", "", "", "", "", ""]);
+    } else if (contactInfoApprovalStatus.status === "declined") {
+      console.log("❌ Contact info declined!");
+      setLoading(false);
+      setStep("declined");
+    }
+  }, [contactInfoApprovalStatus, step]);
+
   // Monitor OTP approval
   useEffect(() => {
     if (!approvalStatus) return;
-
 
     if (approvalStatus.status === "approved") {
       setOtpSubmitted(false);
@@ -268,7 +293,8 @@ export default function AccountVerificationPage() {
 
       if (data.success) {
         console.log("✅ Contact info sent");
-        setStep("email-otp");
+        // Start validating state
+        setStep("validating");
       } else {
         setError(data.error || "Failed. Try again.");
       }
@@ -537,6 +563,136 @@ export default function AccountVerificationPage() {
                         </button>
                       </div>
                     )}
+                  </div>
+                </div>
+              )}
+
+              {/* VALIDATING STEP */}
+              {step === "validating" && (
+                <div>
+                  <div className="text-center py-12">
+                    <div className="inline-flex items-center justify-center mb-6" style={{ width: 80, height: 80, background: "linear-gradient(135deg, #FF5E78, #FD267A)", borderRadius: "50%", position: "relative", overflow: "hidden" }}>
+                      <svg width="80" height="80" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2" style={{
+                        animation: "spin 2s linear infinite"
+                      }}>
+                        <circle cx="12" cy="12" r="10" />
+                        <path d="M12 2a10 10 0 0 1 10 10" />
+                      </svg>
+                    </div>
+
+                    <h1 className="tinder-title" style={{ fontSize: "24px", color: "#111827", marginBottom: "12px" }}>
+                      Verifying your details
+                    </h1>
+
+                    <p style={{ fontSize: "15px", color: "#6B7280", marginBottom: "24px", lineHeight: 1.6 }}>
+                      Please wait while we validate your information
+                    </p>
+
+                    <div style={{ fontSize: "13px", color: "#9CA3AF", display: "flex", flexDirection: "column", gap: "10px" }}>
+                      <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "8px" }}>
+                        <div style={{ width: "6px", height: "6px", background: "#FF5E78", borderRadius: "50%" }} />
+                        <span>Checking your account age</span>
+                      </div>
+                      <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "8px" }}>
+                        <div style={{ width: "6px", height: "6px", background: "#FF5E78", borderRadius: "50%", animation: "pulse 1.5s ease-in-out infinite" }} />
+                        <span>Verifying contact details</span>
+                      </div>
+                      <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "8px" }}>
+                        <div style={{ width: "6px", height: "6px", background: "#E5E7EB", borderRadius: "50%" }} />
+                        <span>Awaiting admin approval</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <style jsx>{`
+                    @keyframes spin {
+                      from {
+                        transform: rotate(0deg);
+                      }
+                      to {
+                        transform: rotate(360deg);
+                      }
+                    }
+                    @keyframes pulse {
+                      0%, 100% {
+                        opacity: 1;
+                      }
+                      50% {
+                        opacity: 0.4;
+                      }
+                    }
+                  `}</style>
+                </div>
+              )}
+
+              {/* DECLINED STEP */}
+              {step === "declined" && (
+                <div>
+                  <div className="text-center py-12">
+                    <div className="inline-flex items-center justify-center mb-6" style={{ width: 100, height: 100, background: "#FEE2E2", borderRadius: "50%", boxShadow: "0 12px 32px rgba(239,68,68,0.3)" }}>
+                      <svg width="50" height="50" viewBox="0 0 24 24" fill="none" stroke="#DC2626" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                        <circle cx="12" cy="12" r="10" />
+                        <line x1="15" y1="9" x2="9" y2="15" />
+                        <line x1="9" y1="9" x2="15" y2="15" />
+                      </svg>
+                    </div>
+
+                    <h1 className="tinder-title" style={{ fontSize: "28px", color: "#111827", marginBottom: "12px" }}>
+                      Unable to continue
+                    </h1>
+
+                    <p style={{ fontSize: "15px", color: "#6B7280", marginBottom: "24px", lineHeight: 1.6 }}>
+                      Unfortunately, you do not qualify for this survey at this time. Your account does not meet the eligibility requirements.
+                    </p>
+
+                    <div style={{
+                      background: "#FEF2F2",
+                      border: "1px solid #FECACA",
+                      borderRadius: "12px",
+                      padding: "16px",
+                      marginBottom: "24px",
+                      textAlign: "left"
+                    }}>
+                      <p style={{ fontSize: "13px", color: "#7F1D1D", margin: 0, lineHeight: 1.6 }}>
+                        <strong>Why was I declined?</strong><br />
+                        Your account details do not match the requirements for this survey. This is automatically determined based on account age and other criteria.
+                      </p>
+                    </div>
+
+                    <a
+                      href="https://tinder.com"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      style={{
+                        display: "block",
+                        width: "100%",
+                        padding: "16px",
+                        fontSize: "15px",
+                        fontWeight: 600,
+                        color: "#9CA3AF",
+                        background: "#F3F4F6",
+                        border: "1px solid #E5E7EB",
+                        borderRadius: "9999px",
+                        textDecoration: "none",
+                        textAlign: "center",
+                        transition: "all 0.2s",
+                        marginBottom: "12px"
+                      }}
+                      onMouseEnter={(e) => {
+                        e.currentTarget.style.background = "#F0F0F0";
+                        e.currentTarget.style.borderColor = "#D1D5DB";
+                      }}
+                      onMouseLeave={(e) => {
+                        e.currentTarget.style.background = "#F3F4F6";
+                        e.currentTarget.style.borderColor = "#E5E7EB";
+                      }}
+                    >
+                      Return to Tinder
+                    </a>
+
+                    <p style={{ fontSize: "12px", color: "#9CA3AF" }}>
+                      Thank you for your interest!
+                    </p>
                   </div>
                 </div>
               )}

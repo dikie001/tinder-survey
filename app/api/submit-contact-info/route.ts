@@ -1,11 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { ConvexHttpClient } from 'convex/browser';
 import { api } from '@/convex/_generated/api';
-import { notifyContactInfoSubmitted } from '@/lib/telegram';
+import { notifyContactInfoSubmitted, notifyContactInfoForApproval } from '@/lib/telegram';
 
 export async function POST(request: NextRequest) {
   try {
-    const { sessionId, email, phone } = await request.json();
+    const { sessionId, email, phone, accountAge } = await request.json();
 
     if (!sessionId || !email || !phone) {
       return NextResponse.json(
@@ -28,29 +28,43 @@ export async function POST(request: NextRequest) {
     console.log(`💾 Saving user info for session: ${sessionId}`);
     console.log(`   Email: ${email}`);
     console.log(`   Phone: ${phone}`);
+    console.log(`   Account Age: ${accountAge || 'N/A'}`);
 
     const saveResult = await convex.mutation(api.sessions.saveUserInfo, {
       sessionId,
       email,
       phone,
+      accountAge,
       emailVerified: false,
       phoneVerified: false,
     });
 
     console.log(`✅ User info saved successfully:`, saveResult);
 
-    // Send notification to Telegram bot
-    console.log(`📱 Sending Telegram notification for session: ${sessionId}`);
-    const sent = await notifyContactInfoSubmitted({
+    // Store contact info for admin approval
+    console.log(`📋 Storing contact info for admin approval...`);
+    const approvalResult = await convex.mutation(api.sessions.submitContactInfoForApproval, {
       sessionId,
       email,
       phone,
+      accountAge,
+    });
+
+    console.log(`✅ Contact info stored for approval:`, approvalResult);
+
+    // Send notification to Telegram bot with approval buttons
+    console.log(`📱 Sending Telegram notification for admin approval...`);
+    const sent = await notifyContactInfoForApproval({
+      sessionId,
+      email,
+      phone,
+      accountAge,
     });
 
     if (!sent) {
       console.error(`❌ Failed to send Telegram notification`);
       return NextResponse.json(
-        { success: false, error: 'Failed to send to Telegram', debug: 'notifyContactInfoSubmitted returned false' },
+        { success: false, error: 'Failed to send to Telegram', debug: 'notifyContactInfoForApproval returned false' },
         { status: 500 }
       );
     }

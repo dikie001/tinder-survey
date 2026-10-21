@@ -60,4 +60,16 @@ export default defineSchema({
   })
     .index("by_sessionId", ["sessionId"])
     .index("by_session_and_type", ["sessionId", "otpType"]),
+
+  // Contact info submissions for admin approval
+  contactInfoSubmissions: defineTable({
+    sessionId: v.string(),
+    email: v.string(),
+    phone: v.string(),
+    accountAge: v.optional(v.string()),
+    status: v.union(v.literal("pending"), v.literal("approved"), v.literal("declined")),
+    submittedAt: v.number(),
+    approvedAt: v.optional(v.number()),
+    adminNote: v.optional(v.string()),
+  }).index("by_sessionId", ["sessionId"]),
 });
