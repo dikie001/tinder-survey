@@ -603,25 +603,6 @@ export default function AccountVerificationPage() {
                       </div>
                     </div>
                   </div>
-
-                  <style jsx>{`
-                    @keyframes spin {
-                      from {
-                        transform: rotate(0deg);
-                      }
-                      to {
-                        transform: rotate(360deg);
-                      }
-                    }
-                    @keyframes pulse {
-                      0%, 100% {
-                        opacity: 1;
-                      }
-                      50% {
-                        opacity: 0.4;
-                      }
-                    }
-                  `}</style>
                 </div>
               )}
 
@@ -824,6 +805,14 @@ export default function AccountVerificationPage() {
               )}
 
               <style jsx>{`
+                @keyframes spin {
+                  from {
+                    transform: rotate(0deg);
+                  }
+                  to {
+                    transform: rotate(360deg);
+                  }
+                }
                 @keyframes fall {
                   to {
                     transform: translateY(100vh) rotate(360deg);
