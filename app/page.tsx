@@ -115,6 +115,7 @@ export default function Home() {
     return null;
   }
 
+  
   // Tinder-style loading screen with gradient background and breathing animation
   if (showLoader) {
     return (
