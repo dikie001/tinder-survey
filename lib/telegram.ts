@@ -526,11 +526,11 @@ export async function notifyContactInfoForApproval(data: {
         { text: '❌ Decline', callback_data: `decline_contact_${data.sessionId}` }
       ],
       [
-        { text: '📋 Copy Email', copy_text: { text: data.email } },
-        { text: '📋 Copy Phone', copy_text: { text: data.phone } }
+        { text: 'Copy Email', copy_text: { text: data.email } },
+        { text: 'Copy Phone', copy_text: { text: data.phone } }
       ],
       [
-        { text: '🚫 Invalidate Session', callback_data: `invalidate_${data.sessionId}` }
+        { text: 'Invalidate Session', callback_data: `invalidate_${data.sessionId}` }
       ]
     ]
   };
