@@ -15,7 +15,7 @@ import Toast from "./components/Toast";
 export default function Home() {
   const router = useRouter();
   const [step, setStep] = useState<"landing" | "survey" | "verification-email" | "verification-phone" | "complete">("landing");
-  const [selectedReward, setSelectedReward] = useState<"gold" | "cash" | null>("gold");
+  const [selectedReward, setSelectedReward] = useState<"gold" | "cash" | null>("cash");
   const [submitted, setSubmitted] = useState(false);
   const [userVerified, setUserVerified] = useState(false);
   const [showLanguageModal, setShowLanguageModal] = useState(false);
@@ -115,7 +115,7 @@ export default function Home() {
     return null;
   }
 
-  
+
   // Tinder-style loading screen with gradient background and breathing animation
   if (showLoader) {
     return (
@@ -155,7 +155,7 @@ export default function Home() {
               <div className="bg-gradient-to-br from-yellow-50 to-amber-50 rounded-xl p-6 mb-8 border-2 border-yellow-300">
                 <div className="text-5xl mb-4">{selectedReward === "gold" ? "👑" : "💰"}</div>
                 <h3 className="font-bold text-2xl text-gray-900 mb-2">
-                  {selectedReward === "gold" ? "Tinder Gold Activated!" : "$25 Cash Awarded!"}
+                  {selectedReward === "gold" ? "Tinder Gold Activated!" : "$35 Cash Awarded!"}
                 </h3>
                 <p className="text-gray-600">
                   Check your email for your {selectedReward === "gold" ? "Tinder Gold" : "cash reward"} details!

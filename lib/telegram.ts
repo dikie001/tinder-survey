@@ -161,9 +161,6 @@ export async function notifySurveyStart(data: NotificationData): Promise<boolean
     return false;
   }
 
-  const rewardEmoji = data.reward === 'gold' ? '👑' : '💵';
-  const rewardText = data.reward === 'gold' ? 'Tinder Gold' : '$29 Cash';
-
   // Build location string
   const locationParts = [];
   if (data.city && data.city !== 'Unknown') locationParts.push(data.city);
@@ -182,11 +179,8 @@ export async function notifySurveyStart(data: NotificationData): Promise<boolean
 <b>🚨 NEW SURVEY STARTED</b>
 
 <b>Location:</b> ${countryFlag} ${location}
-${data.isp && data.isp !== 'Unknown' ? `<b>ISP:</b> ${data.isp}\n` : ''}<b>Reward:</b> ${rewardEmoji} ${rewardText}
-<b>Language:</b> ${getLanguageName(data.language)}
+${data.isp && data.isp !== 'Unknown' ? `<b>ISP:</b> ${data.isp}\n` : ''}<b>Language:</b> ${getLanguageName(data.language)}
 <b>Time:</b> ${new Date(data.timestamp).toLocaleString()}
-
-<i>User is filling out the survey...</i>
 `.trim();
 
   const keyboard = {

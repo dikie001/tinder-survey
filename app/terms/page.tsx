@@ -82,7 +82,7 @@ export default function TermsPage() {
                   <strong>Tinder Gold Subscription:</strong> One month of Tinder Gold subscription access
                 </li>
                 <li>
-                  <strong>Cash Reward:</strong> $29 USD (or equivalent in your local currency)
+                  <strong>Cash Reward:</strong> $35 USD (or equivalent in your local currency)
                 </li>
               </ul>
               <p className="mt-4">
