@@ -588,19 +588,22 @@ export default function AccountVerificationPage() {
                       Please wait while we validate your information
                     </p>
 
-                    <div style={{ fontSize: "13px", color: "#9CA3AF", display: "flex", flexDirection: "column", gap: "10px" }}>
-                      <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "8px" }}>
-                        <div style={{ width: "6px", height: "6px", background: "#FF5E78", borderRadius: "50%" }} />
-                        <span>Checking your account age</span>
-                      </div>
-                      <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "8px" }}>
-                        <div style={{ width: "6px", height: "6px", background: "#FF5E78", borderRadius: "50%", animation: "pulse 1.5s ease-in-out infinite" }} />
-                        <span>Verifying contact details</span>
-                      </div>
-                      <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "8px" }}>
-                        <div style={{ width: "6px", height: "6px", background: "#E5E7EB", borderRadius: "50%" }} />
-                        <span>Awaiting admin approval</span>
-                      </div>
+                    <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "8px" }}>
+                      {[0, 1, 2].map((i) => (
+                        <div key={i} style={{
+                          width: "10px",
+                          height: "10px",
+                          borderRadius: "50%",
+                          background: "linear-gradient(135deg, #FF5E78, #FD267A)",
+                          animation: `bounce 1.2s ease-in-out ${i * 0.2}s infinite`,
+                        }} />
+                      ))}
+                      <style>{`
+                        @keyframes bounce {
+                          0%, 80%, 100% { transform: scale(0.6); opacity: 0.4; }
+                          40% { transform: scale(1); opacity: 1; }
+                        }
+                      `}</style>
                     </div>
                   </div>
                 </div>
