@@ -4,7 +4,7 @@ import { Providers } from "./providers";
 
 export const metadata: Metadata = {
   title: "Tinder Experience Survey — Claim Your Gold",
-  description: "Help us improve your Tinder experience. Share your feedback in this official Tinder survey and claim your free Tinder Gold or $25 cash.",
+  description: "Help us improve your Tinder experience. Share your feedback in this official Tinder survey and claim your free Tinder Gold or $35 cash.",
   viewport: {
     width: 'device-width',
     initialScale: 1,

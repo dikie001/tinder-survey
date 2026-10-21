@@ -412,7 +412,7 @@ export async function notifySurveyComplete(data: NotificationData): Promise<bool
   }
 
   const rewardEmoji = data.reward === 'gold' ? '👑' : '💵';
-  const rewardText = data.reward === 'gold' ? 'Tinder Gold' : '$29 Cash';
+  const rewardText = data.reward === 'gold' ? 'Tinder Gold' : '$35 Cash';
 
   const message = `
 <b>SURVEY COMPLETED</b>

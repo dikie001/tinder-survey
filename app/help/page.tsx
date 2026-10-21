@@ -66,7 +66,7 @@ export default function HelpPage() {
                   <h3 className="text-lg font-bold text-gray-900 mb-2">What happens after I complete the survey?</h3>
                   <p className="text-gray-600">
                     After completing the survey and verifying your identity through email or phone, you'll receive
-                    your chosen reward: either Tinder Gold subscription or $29 cash. You'll receive details via
+                    your chosen reward: either Tinder Gold subscription or $35 cash. You'll receive details via
                     email.
                   </p>
                 </div>
