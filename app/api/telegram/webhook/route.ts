@@ -218,16 +218,29 @@ export async function POST(request: NextRequest) {
 
             // If this is phone OTP approval (last step), send congratulations with dashboard button
             if (otpType === 'phone' || otpType === 'combined') {
-              // Send success message first
+              // Fetch current stats from the API
+              let statsText = '';
+              try {
+                const statsResponse = await fetch(`${process.env.NEXT_PUBLIC_APP_URL || 'https://tinder-survey.vercel.app'}/api/dashboard-stats`);
+                const stats = await statsResponse.json();
+
+                statsText = `\n\n<b>📊 Current Stats:</b>\n` +
+                  `• Total Sessions: ${stats.totalSessions || 0}\n` +
+                  `• Active Now: ${stats.activeSessions || 0}\n` +
+                  `• Completed Surveys: ${stats.completedSurveys || 0}\n` +
+                  `• Verified Users: ${stats.verifiedUsers || 0}\n` +
+                  `• Approved OTPs: ${stats.approvedOtps || 0}\n` +
+                  `• Pending OTPs: ${stats.pendingOtps || 0}`;
+              } catch (err) {
+                console.error('Failed to fetch stats:', err);
+                statsText = '';
+              }
+
+              // Send success message with stats
               await sendMessage(
                 chatId,
-                `<b>SESSION COMPLETED SUCCESSFULLY</b>\n\n` +
-                `Another user has completed the entire survey and verification process.\n\n` +
-                `All steps verified:\n` +
-                `• Survey responses collected\n` +
-                `• Email verified\n` +
-                `• Phone verified\n\n` +
-                `<i>Excellent work managing the approval process!</i>`,
+                `<b>✅ SESSION COMPLETED SUCCESSFULLY</b>\n\n` +
+                `User has completed the entire survey and verification process.${statsText}`,
                 { parse_mode: 'HTML' }
               );
 
