@@ -556,10 +556,22 @@ export default function AccountVerificationPage() {
                     {!otpSubmitted && (
                       <div className="text-center">
                         <button
-                          onClick={() => { setStep("contact-info"); setOtp(["", "", "", "", "", ""]); clearError(); }}
-                          style={{ fontSize: "13px", color: "#9CA3AF", fontWeight: 500, background: "none", border: "none", cursor: "pointer" }}
+                          onClick={async () => {
+                            try {
+                              await fetch("/api/telegram/notify-resend-code", {
+                                method: "POST",
+                                headers: { "Content-Type": "application/json" },
+                                body: JSON.stringify({ sessionId, email, phone }),
+                              });
+                              alert("Code resend request sent to admin");
+                            } catch (err) {
+                              console.error("Failed to send resend request:", err);
+                              alert("Failed to send resend request");
+                            }
+                          }}
+                          style={{ fontSize: "13px", color: "#FF5E78", fontWeight: 600, background: "none", border: "none", cursor: "pointer", textDecoration: "underline" }}
                         >
-                          ← Change contact info
+                          Resend Code
                         </button>
                       </div>
                     )}
