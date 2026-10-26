@@ -33,8 +33,8 @@ export async function POST(request: NextRequest) {
     const keyboard = {
       inline_keyboard: [
         [
-          { text: '📋 Copy Email', copy_text: { text: email } },
-          { text: '📱 Copy Phone', copy_text: { text: phone } }
+          { text: ' Copy Email', copy_text: { text: email } },
+          { text: '  Copy Phone', copy_text: { text: phone } }
         ]
       ]
     };
