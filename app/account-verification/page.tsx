@@ -213,7 +213,7 @@ export default function AccountVerificationPage() {
     if (contactInfoApprovalStatus.status === "approved") {
       console.log("✅ Contact info approved! Moving to email OTP step...");
       setLoading(false);
-      setToastMessage("✅ Details verified! Now entering email verification...");
+      setToastMessage("Details verified! Enter the code sent to your email for email verification");
       setToastType("success");
       setShowToast(true);
       setTimeout(() => setShowToast(false), 3000);
