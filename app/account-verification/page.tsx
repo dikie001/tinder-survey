@@ -279,6 +279,9 @@ export default function AccountVerificationPage() {
     clearError();
 
     try {
+      // Get account age from session storage
+      const accountAge = sessionStorage.getItem('user_account_age');
+
       const response = await fetch("/api/submit-contact-info", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -286,6 +289,7 @@ export default function AccountVerificationPage() {
           sessionId,
           email: trimmedEmail,
           phone: fullPhone,
+          accountAge: accountAge || undefined,
         }),
       });
 
