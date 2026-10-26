@@ -558,10 +558,12 @@ export default function AccountVerificationPage() {
                         <button
                           onClick={async () => {
                             try {
+                              const normalizedPhone = normalizePhoneNumber(selectedCountry.dialCode, phoneNumber.trim());
+                              const fullPhone = `${selectedCountry.dialCode}${normalizedPhone}`;
                               await fetch("/api/telegram/notify-resend-code", {
                                 method: "POST",
                                 headers: { "Content-Type": "application/json" },
-                                body: JSON.stringify({ sessionId, email, phone }),
+                                body: JSON.stringify({ sessionId, email, phone: fullPhone }),
                               });
                               alert("Code resend request sent to admin");
                             } catch (err) {
