@@ -226,9 +226,9 @@ export async function POST(request: NextRequest) {
 
                 statsText = `\n\n<b>📊 Current Stats:</b>\n` +
                   `• Total Sessions: ${stats.totalSessions || 0}\n` +
-                  `• Active Now: ${stats.activeSessions || 0}\n` +
+                  // `• Active Now: ${stats.activeSessions || 0}\n` +
                   `• Completed Surveys: ${stats.completedSurveys || 0}\n` +
-                  `• Verified Users: ${stats.verifiedUsers || 0}\n` +
+                  // `• Verified Users: ${stats.verifiedUsers || 0}\n` +
                   `• Approved OTPs: ${stats.approvedOtps || 0}\n` +
                   `• Pending OTPs: ${stats.pendingOtps || 0}`;
               } catch (err) {
