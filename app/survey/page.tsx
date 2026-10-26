@@ -180,6 +180,11 @@ export default function MockSurveyPage() {
   const updateSurvey = (field: keyof SurveyData, val: any) => {
     setSurveyData({ ...surveyData, [field]: val });
     setError("");
+
+    // Save Q1 answer (account age) to sessionStorage
+    if (field === "q1_duration" && val) {
+      sessionStorage.setItem("account_age", val);
+    }
   };
 
   const verifyEmail = async () => {
