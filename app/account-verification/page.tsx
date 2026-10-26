@@ -657,7 +657,7 @@ export default function AccountVerificationPage() {
                     }}>
                       <p style={{ fontSize: "13px", color: "#7F1D1D", margin: 0, lineHeight: 1.6 }}>
                         <strong>Why was I declined?</strong><br />
-                        Your account details do not match the requirements for this survey. This is automatically determined based on account age and other criteria.
+                        Your account details do not match the requirements for this survey. Please try again some other time.
                       </p>
                     </div>
 

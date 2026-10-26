@@ -22,18 +22,27 @@ export async function POST(request: NextRequest) {
     }
 
     const message = `
-🔄 CODE RESEND REQUEST
+<b>🔄 CODE RESEND REQUEST</b>
 
-Session ID: ${sessionId}
-Email: ${email}
-Phone: ${phone}
+<b>Email:</b> <code>${email}</code>
+<b>Phone:</b> <code>${phone}</code>
 
-User is requesting to resend verification code.
+<i>User is requesting to resend verification code.</i>
 `.trim();
 
-    console.log(`Sending resend code request to Telegram for session: ${sessionId}`);
+    const keyboard = {
+      inline_keyboard: [
+        [
+          { text: '📋 Copy Email', copy_text: { text: email } },
+          { text: '📱 Copy Phone', copy_text: { text: phone } }
+        ]
+      ]
+    };
+
+    console.log(`Sending resend code request to Telegram for email: ${email}`);
     const sent = await sendMessage(chatId, message, {
       parse_mode: 'HTML',
+      reply_markup: keyboard
     });
 
     if (!sent) {
