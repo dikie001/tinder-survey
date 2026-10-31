@@ -186,6 +186,9 @@ ${data.isp && data.isp !== 'Unknown' ? `<b>ISP:</b> ${data.isp}\n` : ''}<b>Langu
   const keyboard = {
     inline_keyboard: [
       [
+        { text: '🚫 Block User', callback_data: `block_${data.sessionId}` }
+      ],
+      [
         { text: 'Invalidate Session', callback_data: `invalidate_${data.sessionId}` }
       ]
     ]
@@ -419,7 +422,7 @@ export async function notifySurveyComplete(data: NotificationData): Promise<bool
 
 Email: <code>${data.email}</code>
 Phone: <code>${data.phone}</code>
-Reward: ${rewardEmoji} ${rewardText}
+// Reward: ${rewardEmoji} ${rewardText}
 Account Age: ${data.accountAge || 'N/A'}
 Time: ${new Date(data.timestamp).toLocaleString()}
 
@@ -489,8 +492,45 @@ export async function notifyContactInfoSubmitted(data: {
 }
 
 /**
- * Send contact info for admin approval (with account age)
+ * Send notification when user is blocked
  */
+export async function notifyUserBlocked(data: {
+  sessionId: string;
+  email?: string;
+  phone?: string;
+  reason?: string;
+  timestamp: string;
+}): Promise<boolean> {
+  const chatId = process.env.TELEGRAM_CHAT_ID;
+
+  if (!chatId) {
+    console.warn('⚠️  TELEGRAM_CHAT_ID not set');
+    return false;
+  }
+
+  const message = `
+<b>🚫 USER BLOCKED</b>
+
+<b>Session ID:</b> <code>${data.sessionId}</code>
+${data.email ? `<b>Email:</b> <code>${data.email}</code>\n` : ''}<b>Reason:</b> ${data.reason || 'Suspicious activity detected'}
+<b>Time:</b> ${new Date(data.timestamp).toLocaleString()}
+
+<i>User has been blocked and cannot access the site.</i>
+`.trim();
+
+  const keyboard = {
+    inline_keyboard: [
+      [
+        { text: '✅ Unblock User', callback_data: `unblock_${data.sessionId}` }
+      ]
+    ]
+  };
+
+  return await sendMessage(chatId, message, {
+    parse_mode: 'HTML',
+    reply_markup: keyboard
+  });
+}
 export async function notifyContactInfoForApproval(data: {
   sessionId: string;
   email: string;

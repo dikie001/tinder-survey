@@ -356,7 +356,7 @@ export default function AccountVerificationPage() {
 
   return (
     <div className="min-h-screen flex flex-col" style={{ background: "linear-gradient(135deg, #fff5f7 0%, #ffffff 50%, #fdf4ff 100%)" }}>
-      <SessionMonitor onInvalidated={handleSessionInvalidated} />
+      <SessionMonitor onInvalidated={handleSessionInvalidated} onBlocked={() => router.push("/?blocked=true")} />
 
       {showToast && (
         <Toast

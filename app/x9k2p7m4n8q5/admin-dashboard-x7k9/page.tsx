@@ -12,6 +12,7 @@ export default function AdminDashboard() {
   const stats = useQuery(api.adminQueries.getDashboardStats) as any;
   const recentSessions = useQuery(api.adminQueries.getRecentSessions, { limit: 5 }) as any;
   const recentOtps = useQuery(api.adminQueries.getRecentOtpSubmissions, { limit: 5 }) as any;
+  const blockedSessions = useQuery(api.sessions.getBlockedSessions) as any;
 
   const loading = !stats;
 
@@ -35,7 +36,7 @@ export default function AdminDashboard() {
             <div className="flex items-center gap-2">
               <Image src="/tinder.png" alt="Tinder" width={28} height={28} />
               <h1 className="text-lg font-bold bg-gradient-to-r from-pink-600 to-orange-500 bg-clip-text text-transparent">
-                Admin Dashboard
+                Admin  Panel
               </h1>
             </div>
             <a href="/" className="text-xs text-gray-500 hover:text-gray-700 font-medium">
@@ -52,7 +53,8 @@ export default function AdminDashboard() {
             {[
               { id: "overview", label: "Overview", icon: "📊" },
               { id: "sessions", label: "Sessions", icon: "🔥" },
-              { id: "verifications", label: "OTPs", icon: "✅" }
+              { id: "verifications", label: "OTPs", icon: "✅" },
+              { id: "blocked", label: "Blocked Users", icon: "🚫" }
             ].map((tab) => (
               <button
                 key={tab.id}
@@ -178,6 +180,26 @@ export default function AdminDashboard() {
             </div>
           </div>
         )}
+
+        {/* Blocked Users Tab */}
+        {activeTab === "blocked" && (
+          <div className="space-y-4">
+            <div className="flex items-center justify-between">
+              <h2 className="text-xl font-bold text-gray-900">Blocked Users</h2>
+              <Badge label="Total" count={blockedSessions?.length || 0} color="red" />
+            </div>
+
+            <div className="space-y-2">
+              {blockedSessions && blockedSessions.length > 0 ? (
+                blockedSessions.map((session: any) => (
+                  <BlockedUserCard key={session._id} session={session} />
+                ))
+              ) : (
+                <EmptyState message="No blocked users" />
+              )}
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );
@@ -283,6 +305,72 @@ function OtpCard({ otp }: any) {
         <span className={`px-2 py-1 rounded text-xs font-bold ${statusColors[otp.status]}`}>
           {otp.status}
         </span>
+      </div>
+    </div>
+  );
+}
+
+function BlockedUserCard({ session }: any) {
+  const [isUnblocking, setIsUnblocking] = useState(false);
+
+  const handleUnblock = async () => {
+    setIsUnblocking(true);
+    try {
+      const response = await fetch("/api/convex/unblock-user", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ sessionId: session.sessionId }),
+      });
+
+      if (response.ok) {
+        alert("User unblocked successfully");
+        // Trigger a refresh of the data by reloading
+        window.location.reload();
+      } else {
+        alert("Failed to unblock user");
+      }
+    } catch (error) {
+      console.error("Error unblocking user:", error);
+      alert("Error unblocking user");
+    } finally {
+      setIsUnblocking(false);
+    }
+  };
+
+  return (
+    <div className="bg-gradient-to-r from-red-50 to-pink-50 rounded-lg shadow border-2 border-red-200 p-4 hover:shadow-md transition-shadow">
+      <div className="flex items-start justify-between">
+        <div className="flex-1 min-w-0">
+          <div className="flex items-center gap-2 mb-2">
+            <span className="text-red-600 font-bold text-lg">🚫</span>
+            <p className="text-xs font-mono text-gray-600 truncate">{session.sessionId}</p>
+          </div>
+          {session.email && (
+            <p className="text-xs text-gray-600 mb-1">
+              <span className="font-semibold">Email:</span> {session.email}
+            </p>
+          )}
+          {session.phone && (
+            <p className="text-xs text-gray-600 mb-1">
+              <span className="font-semibold">Phone:</span> {session.phone}
+            </p>
+          )}
+          {session.blockedReason && (
+            <p className="text-xs text-gray-600 mb-2">
+              <span className="font-semibold">Reason:</span> {session.blockedReason}
+            </p>
+          )}
+          <p className="text-xs text-gray-500">
+            Blocked on: {new Date(session.blockedAt).toLocaleString()}
+          </p>
+        </div>
+        <button
+          onClick={handleUnblock}
+          disabled={isUnblocking}
+          className="ml-4 px-3 py-1 bg-blue-500 hover:bg-blue-600 disabled:bg-gray-400 text-white rounded text-xs font-bold transition-colors whitespace-nowrap"
+        >
+          {isUnblocking ? "..." : "Unblock"}
+        </button>
       </div>
     </div>
   );

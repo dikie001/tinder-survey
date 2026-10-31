@@ -206,7 +206,7 @@ export default function MockSurveyPage() {
     <div className="min-h-screen flex flex-col" style={{ background: "linear-gradient(135deg, #FFF5F7, #FFF, #FDF4FF)" }}>
 
       {/* Session Monitor */}
-      <SessionMonitor onInvalidated={handleSessionInvalidated} />
+      <SessionMonitor onInvalidated={handleSessionInvalidated} onBlocked={() => router.push("/?blocked=true")} />
 
       {/* Toast Notification */}
       {showToast && (

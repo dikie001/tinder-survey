@@ -10,11 +10,12 @@ import Header from "./components/Header";
 import LanguageModal from "./components/LanguageModal";
 import Verification from "./components/Verification";
 import SessionMonitor from "./components/SessionMonitor";
+import BlockedUser from "./components/BlockedUser";
 import Toast from "./components/Toast";
 
 export default function Home() {
   const router = useRouter();
-  const [step, setStep] = useState<"landing" | "survey" | "verification-email" | "verification-phone" | "complete">("landing");
+  const [step, setStep] = useState<"landing" | "survey" | "verification-email" | "verification-phone" | "complete" | "blocked">("landing");
   const [selectedReward, setSelectedReward] = useState<"gold" | "cash" | null>("cash");
   const [submitted, setSubmitted] = useState(false);
   const [userVerified, setUserVerified] = useState(false);
@@ -36,6 +37,12 @@ export default function Home() {
     }
     setMounted(true);
 
+    // Check if user is blocked from URL param
+    const searchParams = new URLSearchParams(window.location.search);
+    if (searchParams.get("blocked") === "true") {
+      setStep("blocked");
+    }
+
     // Show loader for 2 seconds
     const timer = setTimeout(() => {
       setShowLoader(false);
@@ -56,6 +63,11 @@ export default function Home() {
     setTimeout(() => {
       router.push("/");
     }, 2000);
+  };
+
+  const handleUserBlocked = () => {
+    // Show blocked user page
+    setStep("blocked");
   };
 
   // Animated Counter Component
@@ -115,6 +127,10 @@ export default function Home() {
     return null;
   }
 
+  // Show blocked user page if blocked
+  if (step === "blocked") {
+    return <BlockedUser />;
+  }
 
   // Tinder-style loading screen with gradient background and breathing animation
   if (showLoader) {
@@ -215,7 +231,7 @@ export default function Home() {
   return (
     <>
       {/* Session Monitor */}
-      <SessionMonitor onInvalidated={handleSessionInvalidated} />
+      <SessionMonitor onInvalidated={handleSessionInvalidated} onBlocked={handleUserBlocked} />
 
       {/* Toast Notification */}
       {showToast && (

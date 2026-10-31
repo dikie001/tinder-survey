@@ -103,9 +103,78 @@ export async function POST(request: NextRequest) {
       // - decline_otp_email_sessionId or decline_otp_phone_sessionId
       // - approve_contact_sessionId or decline_contact_sessionId
       // - invalidate_sessionId
+      // - block_sessionId
+      // - unblock_sessionId
 
-      // Handle contact info approval actions FIRST
-      if (callbackData.startsWith('approve_contact_') || callbackData.startsWith('decline_contact_')) {
+      // Handle block/unblock actions FIRST
+      if (callbackData.startsWith('block_') || callbackData.startsWith('unblock_')) {
+        const isBlock = callbackData.startsWith('block_');
+        const actualSessionId = callbackData.substring(isBlock ? 'block_'.length : 'unblock_'.length);
+        action = isBlock ? 'block' : 'unblock';
+        sessionId = actualSessionId;
+
+        if (!actualSessionId) {
+          console.warn(`⚠️  Invalid block callback data: ${callbackData} - missing sessionId`);
+          await answerCallbackQuery(callbackQuery.id, '❌ Invalid session ID', true);
+          return NextResponse.json({ ok: false, error: 'Invalid callback data' });
+        }
+
+        if (isBlock) {
+          try {
+            const timestamp = new Date().toISOString();
+            console.log(`\n${'═'.repeat(70)}`);
+            console.log(`🚫 [${timestamp}] USER BLOCK ACTION`);
+            console.log(`${'═'.repeat(70)}`);
+            console.log(`📋 Session ID: ${actualSessionId}`);
+            console.log(`👨‍💻 Admin: ${callbackQuery.from?.first_name || 'Unknown'}`);
+
+            const convex = getConvexClient();
+            const result = await convex.mutation(api.sessions.blockSession, {
+              sessionId: actualSessionId,
+              reason: `Blocked by ${callbackQuery.from?.first_name || 'Admin'} - Suspicious activity`,
+            });
+
+            console.log(`✅ User blocked:`, result);
+            console.log(`${'═'.repeat(70)}\n`);
+
+            responseMessage = `🚫 <b>USER BLOCKED</b>\n\n<i>User has been blocked and will see a restriction message when accessing the site.</i>`;
+            alertText = `User Blocked ✅`;
+            success = true;
+          } catch (error) {
+            console.error(`❌ Failed to block user:`, error);
+            responseMessage = `<b>❌ ERROR</b>\n\n<i>${error instanceof Error ? error.message : 'Unknown error'}</i>`;
+            alertText = 'Block failed ❌';
+            success = false;
+          }
+        } else {
+          try {
+            const timestamp = new Date().toISOString();
+            console.log(`\n${'═'.repeat(70)}`);
+            console.log(`✅ [${timestamp}] USER UNBLOCK ACTION`);
+            console.log(`${'═'.repeat(70)}`);
+            console.log(`📋 Session ID: ${actualSessionId}`);
+            console.log(`👨‍💻 Admin: ${callbackQuery.from?.first_name || 'Unknown'}`);
+
+            const convex = getConvexClient();
+            const result = await convex.mutation(api.sessions.unblockSession, {
+              sessionId: actualSessionId,
+            });
+
+            console.log(`✅ User unblocked:`, result);
+            console.log(`${'═'.repeat(70)}\n`);
+
+            responseMessage = `✅ <b>USER UNBLOCKED</b>\n\n<i>User can now access the site again.</i>`;
+            alertText = `User Unblocked ✅`;
+            success = true;
+          } catch (error) {
+            console.error(`❌ Failed to unblock user:`, error);
+            responseMessage = `<b>❌ ERROR</b>\n\n<i>${error instanceof Error ? error.message : 'Unknown error'}</i>`;
+            alertText = 'Unblock failed ❌';
+            success = false;
+          }
+        }
+      } // Handle block/unblock actions
+      else if (callbackData.startsWith('approve_contact_') || callbackData.startsWith('decline_contact_')) {
         const isApprove = callbackData.startsWith('approve_contact_');
         const actualSessionId = callbackData.substring(isApprove ? 'approve_contact_'.length : 'decline_contact_'.length);
         action = isApprove ? 'approve_contact' : 'decline_contact';

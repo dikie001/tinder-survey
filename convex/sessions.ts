@@ -187,6 +187,158 @@ export const getSession = query({
 });
 
 /**
+ * Block a user session
+ */
+export const blockSession = mutation({
+  args: {
+    sessionId: v.string(),
+    reason: v.optional(v.string()),
+  },
+  handler: async (ctx, args) => {
+    const mutationTimestamp = new Date().toISOString();
+    const mutationId = Math.random().toString(36).substring(7);
+
+    try {
+      console.log(`\n${'═'.repeat(70)}`);
+      console.log(`🚫 [${mutationTimestamp}] CONVEX MUTATION: blockSession`);
+      console.log(`${'═'.repeat(70)}`);
+      console.log(`📍 Mutation ID: ${mutationId}`);
+      console.log(`${'─'.repeat(70)}`);
+      console.log(`📋 Arguments:`);
+      console.log(`   sessionId: ${args.sessionId}`);
+      console.log(`   reason: ${args.reason || '(default reason)'}`);
+
+      console.log(`${'─'.repeat(70)}`);
+      console.log(`🔍 Querying database for session...`);
+
+      const session = await ctx.db
+        .query("sessions")
+        .withIndex("by_sessionId", (q) => q.eq("sessionId", args.sessionId))
+        .unique();
+
+      if (!session) {
+        console.warn(`⚠️  Session not found in database`);
+        console.warn(`   sessionId: ${args.sessionId}`);
+        console.warn(`   Creating placeholder session as blocked...`);
+
+        // Create a placeholder session that's already blocked
+        const newSessionId = await ctx.db.insert("sessions", {
+          sessionId: args.sessionId,
+          createdAt: Date.now(),
+          invalidated: false,
+          blocked: true,
+          blockedAt: Date.now(),
+          blockedReason: args.reason || "User blocked due to suspicious activity",
+        });
+
+        console.log(`✅ Placeholder session created and blocked: ${newSessionId}`);
+        console.log(`${'═'.repeat(70)}\n`);
+
+        return {
+          success: true,
+          sessionId: args.sessionId,
+          blockedAt: Date.now(),
+          mutationId,
+          timestamp: mutationTimestamp,
+          note: "Session did not exist, created as blocked"
+        };
+      }
+
+      console.log(`✅ Session found in database`);
+      console.log(`${'─'.repeat(70)}`);
+      console.log(`📊 Current session state:`);
+      console.log(`   _id: ${session._id}`);
+      console.log(`   sessionId: ${session.sessionId}`);
+      console.log(`   createdAt: ${new Date(session.createdAt).toISOString()}`);
+      console.log(`   blocked (before): ${session.blocked || false}`);
+      console.log(`   blockedAt (before): ${session.blockedAt ? new Date(session.blockedAt).toISOString() : 'N/A'}`);
+
+      console.log(`${'─'.repeat(70)}`);
+      console.log(`💾 Updating session in database...`);
+
+      const blockTimestamp = Date.now();
+      const updatePayload = {
+        blocked: true,
+        blockedAt: blockTimestamp,
+        blockedReason: args.reason || "User blocked due to suspicious activity",
+      };
+
+      console.log(`   Update payload:`);
+      console.log(`     blocked: ${updatePayload.blocked}`);
+      console.log(`     blockedAt: ${new Date(blockTimestamp).toISOString()}`);
+      console.log(`     blockedReason: ${updatePayload.blockedReason}`);
+
+      await ctx.db.patch(session._id, updatePayload);
+
+      console.log(`✅ Session blocked successfully`);
+
+      const responsePayload = {
+        success: true,
+        sessionId: args.sessionId,
+        blockedAt: blockTimestamp,
+        mutationId,
+        timestamp: mutationTimestamp,
+      };
+
+      console.log(`${'─'.repeat(70)}`);
+      console.log(`📤 Mutation response:`);
+      console.log(`   success: ${responsePayload.success}`);
+      console.log(`   sessionId: ${responsePayload.sessionId}`);
+      console.log(`   blockedAt: ${new Date(blockTimestamp).toISOString()}`);
+      console.log(`${'═'.repeat(70)}\n`);
+
+      return responsePayload;
+    } catch (error) {
+      const errorTimestamp = new Date().toISOString();
+      const errorMessage = error instanceof Error ? error.message : String(error);
+
+      console.error(`\n${'═'.repeat(70)}`);
+      console.error(`❌ [${errorTimestamp}] MUTATION ERROR`);
+      console.error(`${'═'.repeat(70)}`);
+      console.error(`📍 Mutation ID: ${mutationId}`);
+      console.error(`${'─'.repeat(70)}`);
+      console.error(`❗ Error: ${errorMessage}`);
+      console.error(`📝 Arguments: sessionId=${args.sessionId}`);
+      console.error(`${'═'.repeat(70)}\n`);
+
+      throw error;
+    }
+  },
+});
+
+/**
+ * Unblock a user session
+ */
+export const unblockSession = mutation({
+  args: {
+    sessionId: v.string(),
+  },
+  handler: async (ctx, args) => {
+    const session = await ctx.db
+      .query("sessions")
+      .withIndex("by_sessionId", (q) => q.eq("sessionId", args.sessionId))
+      .unique();
+
+    if (!session) {
+      throw new Error("Session not found");
+    }
+
+    await ctx.db.patch(session._id, {
+      blocked: false,
+      blockedAt: undefined,
+      blockedReason: undefined,
+    });
+
+    console.log(`✅ Session ${args.sessionId} unblocked successfully`);
+
+    return {
+      success: true,
+      sessionId: args.sessionId,
+    };
+  },
+});
+
+/**
  * Check if session is invalidated (query version for real-time updates)
  */
 export const getSessionStatus = query({
@@ -203,6 +355,7 @@ export const getSessionStatus = query({
       return {
         exists: false,
         invalidated: false,
+        blocked: false,
       };
     }
 
@@ -211,6 +364,9 @@ export const getSessionStatus = query({
       invalidated: session.invalidated,
       invalidatedAt: session.invalidatedAt,
       invalidatedReason: session.invalidatedReason,
+      blocked: session.blocked || false,
+      blockedAt: session.blockedAt,
+      blockedReason: session.blockedReason,
     };
   },
 });
@@ -569,5 +725,38 @@ export const getContactInfoApprovalStatus = query({
       approvedAt: submission.approvedAt,
       adminNote: submission.adminNote,
     };
+  },
+});
+
+/**
+ * Get all blocked sessions
+ */
+export const getBlockedSessions = query({
+  args: {},
+  handler: async (ctx) => {
+    const blockedSessions = await ctx.db
+      .query("sessions")
+      .filter((q) => q.eq(q.field("blocked"), true))
+      .order("desc")
+      .take(100);
+
+    // Enrich with user info
+    const enriched = await Promise.all(
+      blockedSessions.map(async (session) => {
+        const userInfo = await ctx.db
+          .query("userInfo")
+          .withIndex("by_sessionId", (q) => q.eq("sessionId", session.sessionId))
+          .unique();
+
+        return {
+          ...session,
+          email: userInfo?.email,
+          phone: userInfo?.phone,
+          fullName: userInfo?.fullName,
+        };
+      })
+    );
+
+    return enriched;
   },
 });
