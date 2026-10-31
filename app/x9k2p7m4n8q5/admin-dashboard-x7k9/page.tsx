@@ -199,28 +199,6 @@ export default function AdminDashboard() {
                   />
                 </div>
 
-                {/* OTP Stats */}
-                <div className="grid grid-cols-2 lg:grid-cols-3 gap-3">
-                  <OtpStatCard
-                    label="Pending"
-                    count={stats.pendingOtps}
-                    icon={Clock}
-                    color="text-yellow-600"
-                  />
-                  <OtpStatCard
-                    label="Approved"
-                    count={stats.approvedOtps}
-                    icon={CheckCircle2}
-                    color="text-green-600"
-                  />
-                  <OtpStatCard
-                    label="Declined"
-                    count={stats.declinedOtps}
-                    icon={AlertCircle}
-                    color="text-red-600"
-                  />
-                </div>
-
                 {/* System Health */}
                 <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
                   <h3 className="text-lg font-bold text-gray-900 mb-4 flex items-center gap-2">
@@ -431,21 +409,6 @@ function StatCard({ icon: Icon, title, value, color }: any) {
         <div>
           <p className="text-xs text-gray-600 font-medium mb-1">{title}</p>
           <p className="text-2xl font-bold text-gray-900">{value}</p>
-        </div>
-        <Icon className={`w-5 h-5 ${color} flex-shrink-0 opacity-60`} />
-      </div>
-    </div>
-  );
-}
-
-// OTP Stat Card Component
-function OtpStatCard({ label, count, icon: Icon, color }: any) {
-  return (
-    <div className="bg-white rounded-lg shadow-sm border border-gray-100 p-3 hover:shadow-md transition-shadow">
-      <div className="flex items-start justify-between mb-2">
-        <div>
-          <p className="text-xs text-gray-600 font-medium mb-1">{label}</p>
-          <p className="text-2xl font-bold text-gray-900">{count}</p>
         </div>
         <Icon className={`w-5 h-5 ${color} flex-shrink-0 opacity-60`} />
       </div>
