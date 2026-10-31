@@ -7,6 +7,8 @@ import Image from "next/image";
 
 export default function AdminDashboard() {
   const [activeTab, setActiveTab] = useState("overview");
+  const [showClearConfirm, setShowClearConfirm] = useState(false);
+  const [isClearing, setIsClearing] = useState(false);
 
   // Fetch real-time data from Convex
   const stats = useQuery(api.adminQueries.getDashboardStats) as any;
@@ -15,6 +17,31 @@ export default function AdminDashboard() {
   const blockedSessions = useQuery(api.sessions.getBlockedSessions) as any;
 
   const loading = !stats;
+
+  const handleClearAllData = async () => {
+    setIsClearing(true);
+    try {
+      const response = await fetch("/api/convex/clear-all-data", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+      });
+
+      if (response.ok) {
+        alert("✅ All data cleared successfully!");
+        setShowClearConfirm(false);
+        // Reload the page to refresh all data
+        window.location.reload();
+      } else {
+        const error = await response.json();
+        alert(`❌ Failed to clear data: ${error.message}`);
+      }
+    } catch (error) {
+      console.error("Error clearing data:", error);
+      alert("❌ Error clearing data");
+    } finally {
+      setIsClearing(false);
+    }
+  };
 
   if (loading) {
     return (
@@ -54,7 +81,8 @@ export default function AdminDashboard() {
               { id: "overview", label: "Overview", icon: "📊" },
               { id: "sessions", label: "Sessions", icon: "🔥" },
               { id: "verifications", label: "OTPs", icon: "✅" },
-              { id: "blocked", label: "Blocked Users", icon: "🚫" }
+              { id: "blocked", label: "Blocked Users", icon: "🚫" },
+              { id: "settings", label: "Settings", icon: "⚙️" }
             ].map((tab) => (
               <button
                 key={tab.id}
@@ -197,6 +225,85 @@ export default function AdminDashboard() {
               ) : (
                 <EmptyState message="No blocked users" />
               )}
+            </div>
+          </div>
+        )}
+
+        {/* Settings Tab */}
+        {activeTab === "settings" && (
+          <div className="space-y-6 max-w-2xl">
+            <div className="bg-white/80 backdrop-blur-sm rounded-2xl shadow-lg border border-pink-100 p-6">
+              <h2 className="text-xl font-bold text-gray-900 mb-4">⚙️ Admin Settings</h2>
+
+              {/* Clear All Data Section */}
+              <div className="bg-red-50 border-2 border-red-200 rounded-xl p-4">
+                <div className="flex items-start justify-between">
+                  <div className="flex-1">
+                    <h3 className="text-lg font-bold text-red-700 mb-2">🧹 Clear All Data</h3>
+                    <p className="text-sm text-gray-700 mb-4">
+                      Delete all application data from the database including:
+                    </p>
+                    <ul className="text-xs text-gray-600 space-y-1 ml-4 mb-4">
+                      <li>• All user sessions</li>
+                      <li>• User information</li>
+                      <li>• Survey responses</li>
+                      <li>• OTP submissions</li>
+                      <li>• Contact info submissions</li>
+                      <li>• Activity logs</li>
+                    </ul>
+                    <p className="text-xs font-semibold text-red-600">
+                      ⚠️ This action is <strong>IRREVERSIBLE</strong>. All data will be permanently deleted.
+                    </p>
+                  </div>
+                  <button
+                    onClick={() => setShowClearConfirm(true)}
+                    disabled={isClearing}
+                    className="ml-4 px-4 py-2 bg-red-600 hover:bg-red-700 disabled:bg-gray-400 text-white rounded-lg font-bold transition-colors whitespace-nowrap flex-shrink-0"
+                  >
+                    {isClearing ? "Clearing..." : "Clear All Data"}
+                  </button>
+                </div>
+
+                {/* Confirmation Modal */}
+                {showClearConfirm && (
+                  <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-[1000]">
+                    <div className="bg-white rounded-2xl shadow-2xl p-8 max-w-md border-2 border-red-300">
+                      <h3 className="text-2xl font-bold text-red-700 mb-4">🚨 Confirm Data Deletion</h3>
+                      <p className="text-gray-700 mb-2 font-semibold">Are you absolutely sure?</p>
+                      <p className="text-gray-600 text-sm mb-6">
+                        This will permanently delete <strong>ALL</strong> data from the database:
+                      </p>
+                      <div className="bg-red-50 p-3 rounded-lg mb-6 text-xs text-gray-600 space-y-1">
+                        <div>✗ Sessions</div>
+                        <div>✗ User Information</div>
+                        <div>✗ Survey Responses</div>
+                        <div>✗ OTP Submissions</div>
+                        <div>✗ Contact Info</div>
+                        <div>✗ Activity Logs</div>
+                      </div>
+                      <p className="text-red-600 font-bold text-xs mb-6">
+                        This action CANNOT be undone!
+                      </p>
+                      <div className="flex gap-3">
+                        <button
+                          onClick={() => setShowClearConfirm(false)}
+                          disabled={isClearing}
+                          className="flex-1 px-4 py-2 bg-gray-200 hover:bg-gray-300 disabled:bg-gray-400 text-gray-800 rounded-lg font-bold transition-colors"
+                        >
+                          Cancel
+                        </button>
+                        <button
+                          onClick={handleClearAllData}
+                          disabled={isClearing}
+                          className="flex-1 px-4 py-2 bg-red-600 hover:bg-red-700 disabled:bg-gray-400 text-white rounded-lg font-bold transition-colors"
+                        >
+                          {isClearing ? "Deleting..." : "Yes, Delete All"}
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </div>
             </div>
           </div>
         )}

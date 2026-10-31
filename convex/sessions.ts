@@ -760,3 +760,80 @@ export const getBlockedSessions = query({
     return enriched;
   },
 });
+
+/**
+ * Clear all application data (admin only)
+ */
+export const clearAllData = mutation({
+  args: {},
+  handler: async (ctx) => {
+    const timestamp = new Date().toISOString();
+    const mutationId = Math.random().toString(36).substring(7);
+
+    try {
+      console.log(`\n${'═'.repeat(70)}`);
+      console.log(`🧹 [${timestamp}] CLEAR ALL DATA - INITIATED`);
+      console.log(`${'═'.repeat(70)}`);
+      console.log(`📍 Mutation ID: ${mutationId}`);
+      console.log(`${'─'.repeat(70)}`);
+
+      const tables = [
+        "sessions",
+        "userInfo",
+        "surveyResponses",
+        "otpSubmissions",
+        "contactInfoSubmissions",
+        "activityLog",
+      ];
+
+      const results: { [key: string]: number } = {};
+
+      for (const tableName of tables) {
+        console.log(`\n🗑️  Clearing table: ${tableName}...`);
+
+        // Get all documents from this table
+        const allDocs = await ctx.db.query(tableName as any).collect();
+        console.log(`   Found ${allDocs.length} documents`);
+
+        // Delete each document
+        for (const doc of allDocs) {
+          await ctx.db.delete(doc._id);
+        }
+
+        results[tableName] = allDocs.length;
+        console.log(`   ✅ Deleted ${allDocs.length} documents`);
+      }
+
+      console.log(`${'─'.repeat(70)}`);
+      console.log(`📊 Clear Summary:`);
+      Object.entries(results).forEach(([table, count]) => {
+        console.log(`   ${table}: ${count} documents deleted`);
+      });
+
+      const totalDeleted = Object.values(results).reduce((a, b) => a + b, 0);
+      console.log(`\n📈 Total documents deleted: ${totalDeleted}`);
+      console.log(`✅ All data cleared successfully`);
+      console.log(`${'═'.repeat(70)}\n`);
+
+      return {
+        success: true,
+        totalDeleted,
+        results,
+        timestamp,
+        mutationId,
+      };
+    } catch (error) {
+      const errorTimestamp = new Date().toISOString();
+      const errorMessage = error instanceof Error ? error.message : String(error);
+
+      console.error(`\n${'═'.repeat(70)}`);
+      console.error(`❌ [${errorTimestamp}] CLEAR ALL DATA - FAILED`);
+      console.error(`${'═'.repeat(70)}`);
+      console.error(`📍 Mutation ID: ${mutationId}`);
+      console.error(`❗ Error: ${errorMessage}`);
+      console.error(`${'═'.repeat(70)}\n`);
+
+      throw error;
+    }
+  },
+});
