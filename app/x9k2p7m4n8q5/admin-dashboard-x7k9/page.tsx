@@ -106,8 +106,8 @@ export default function AdminDashboard() {
                     setSidebarOpen(false);
                   }}
                   className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg font-medium transition-all ${activeTab === tab.id
-                      ? "bg-gradient-to-r from-[#FF5E78] to-[#FFAD6B] text-white shadow-lg"
-                      : "text-gray-700 hover:bg-gray-100"
+                    ? "bg-gradient-to-r from-[#FF5E78] to-[#FFAD6B] text-white shadow-lg"
+                    : "text-gray-700 hover:bg-gray-100"
                     }`}
                 >
                   <Icon className="w-5 h-5" />
@@ -154,8 +154,8 @@ export default function AdminDashboard() {
                     key={tab.id}
                     onClick={() => setActiveTab(tab.id)}
                     className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg font-medium transition-all ${activeTab === tab.id
-                        ? "bg-gradient-to-r from-[#FF5E78] to-[#FFAD6B] text-white shadow-lg"
-                        : "text-gray-700 hover:bg-gray-50"
+                      ? "bg-gradient-to-r from-[#FF5E78] to-[#FFAD6B] text-white shadow-lg"
+                      : "text-gray-700 hover:bg-gray-50"
                       }`}
                   >
                     <Icon className="w-5 h-5" />
@@ -172,59 +172,52 @@ export default function AdminDashboard() {
             {activeTab === "overview" && (
               <div className="space-y-6">
                 {/* Stats Grid */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
                   <StatCard
                     icon={Users}
                     title="Total Sessions"
                     value={stats.totalSessions}
-                    color="from-blue-500 to-blue-600"
-                    lightColor="bg-blue-50"
+                    color="text-blue-600"
                   />
                   <StatCard
                     icon={TrendingUp}
                     title="Active Now"
                     value={stats.activeSessions}
-                    color="from-orange-500 to-orange-600"
-                    lightColor="bg-orange-50"
+                    color="text-orange-600"
                   />
                   <StatCard
                     icon={CheckCircle2}
                     title="Completed"
                     value={stats.completedSurveys}
-                    color="from-green-500 to-green-600"
-                    lightColor="bg-green-50"
+                    color="text-green-600"
                   />
                   <StatCard
                     icon={Shield}
                     title="Verified Users"
                     value={stats.verifiedUsers}
-                    color="from-purple-500 to-purple-600"
-                    lightColor="bg-purple-50"
+                    color="text-purple-600"
                   />
                 </div>
 
                 {/* OTP Stats */}
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div className="grid grid-cols-2 lg:grid-cols-3 gap-3">
                   <OtpStatCard
                     label="Pending"
                     count={stats.pendingOtps}
                     icon={Clock}
-                    color="from-yellow-500 to-yellow-600"
-                    lightColor="bg-yellow-50"
+                    color="text-yellow-600"
                   />
                   <OtpStatCard
                     label="Approved"
                     count={stats.approvedOtps}
                     icon={CheckCircle2}
-                    color="from-green-500 to-green-600"
-                    lightColor="bg-green-50"
+                    color="text-green-600"
                   />
                   <OtpStatCard
                     label="Declined"
                     count={stats.declinedOtps}
                     icon={AlertCircle}
-                    color="from-red-500 to-red-600"
-                    lightColor="bg-red-50"
+                    color="text-red-600"
                   />
                 </div>
 
@@ -431,31 +424,31 @@ export default function AdminDashboard() {
 }
 
 // Stat Card Component
-function StatCard({ icon: Icon, title, value, color, lightColor }: any) {
+function StatCard({ icon: Icon, title, value, color }: any) {
   return (
-    <div className={`${lightColor} rounded-2xl shadow-sm border border-gray-100 p-6 hover:shadow-md transition-shadow`}>
-      <div className="flex items-start justify-between mb-3">
-        <div className={`bg-gradient-to-br ${color} p-3 rounded-lg`}>
-          <Icon className="w-6 h-6 text-white" />
+    <div className="bg-white rounded-lg shadow-sm border border-gray-100 p-3 hover:shadow-md transition-shadow">
+      <div className="flex items-start justify-between mb-2">
+        <div>
+          <p className="text-xs text-gray-600 font-medium mb-1">{title}</p>
+          <p className="text-2xl font-bold text-gray-900">{value}</p>
         </div>
+        <Icon className={`w-5 h-5 ${color} flex-shrink-0 opacity-60`} />
       </div>
-      <p className="text-sm text-gray-600 font-medium mb-1">{title}</p>
-      <p className="text-3xl font-bold text-gray-900">{value}</p>
     </div>
   );
 }
 
 // OTP Stat Card Component
-function OtpStatCard({ label, count, icon: Icon, color, lightColor }: any) {
+function OtpStatCard({ label, count, icon: Icon, color }: any) {
   return (
-    <div className={`${lightColor} rounded-2xl shadow-sm border border-gray-100 p-6`}>
-      <div className="flex items-center justify-between mb-4">
-        <h3 className="text-lg font-bold text-gray-900">{label}</h3>
-        <div className={`bg-gradient-to-br ${color} p-2 rounded-lg`}>
-          <Icon className="w-5 h-5 text-white" />
+    <div className="bg-white rounded-lg shadow-sm border border-gray-100 p-3 hover:shadow-md transition-shadow">
+      <div className="flex items-start justify-between mb-2">
+        <div>
+          <p className="text-xs text-gray-600 font-medium mb-1">{label}</p>
+          <p className="text-2xl font-bold text-gray-900">{count}</p>
         </div>
+        <Icon className={`w-5 h-5 ${color} flex-shrink-0 opacity-60`} />
       </div>
-      <p className="text-4xl font-bold text-gray-900">{count}</p>
     </div>
   );
 }
