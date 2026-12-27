@@ -8,6 +8,7 @@
  * @module
  */
 
+import type * as admin from "../admin.js";
 import type * as adminQueries from "../adminQueries.js";
 import type * as http from "../http.js";
 import type * as sessions from "../sessions.js";
@@ -19,6 +20,7 @@ import type {
 } from "convex/server";
 
 declare const fullApi: ApiFromModules<{
+  admin: typeof admin;
   adminQueries: typeof adminQueries;
   http: typeof http;
   sessions: typeof sessions;

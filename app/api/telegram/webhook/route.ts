@@ -41,15 +41,6 @@ async function answerCallbackQuery(callbackQueryId: string, text?: string, showA
   });
 }
 
-async function editMessageText(chatId: string | number, messageId: number, text: string, options: any = {}) {
-  return sendTelegramRequest('editMessageText', {
-    chat_id: chatId,
-    message_id: messageId,
-    text,
-    ...options,
-  });
-}
-
 async function sendMessage(chatId: string | number, text: string, options: any = {}) {
   return sendTelegramRequest('sendMessage', {
     chat_id: chatId,
@@ -84,12 +75,35 @@ export async function POST(request: NextRequest) {
       const callbackData = callbackQuery.data;
       const chatId = callbackQuery.message.chat.id;
       const messageId = callbackQuery.message.message_id;
+      const adminChatIdString = chatId.toString();
 
       console.log(`\n🔘 [${requestTimestamp}] CALLBACK QUERY RECEIVED`);
       console.log(`   Data: ${callbackData}`);
       console.log(`   Chat ID: ${chatId}`);
       console.log(`   Message ID: ${messageId}`);
       console.log(`   Admin: ${callbackQuery.from?.first_name || 'Unknown'} (@${callbackQuery.from?.username || 'unknown'})`);
+
+      // Verify this is an authorized admin
+      try {
+        const convex = getConvexClient();
+        const isAuthorized = await convex.query(api.admin.isAuthorizedAdmin, {
+          chatId: adminChatIdString,
+        });
+
+        if (!isAuthorized) {
+          console.warn(`⚠️  Unauthorized callback attempt from chat ID: ${chatId}`);
+          await answerCallbackQuery(callbackQuery.id, '❌ Unauthorized access', true);
+          return NextResponse.json({ ok: false, error: 'Unauthorized' }, { status: 403 });
+        }
+
+        // Update last active timestamp for this admin
+        await convex.mutation(api.admin.updateAdminLastActive, {
+          chatId: adminChatIdString,
+        });
+      } catch (error) {
+        console.error('⚠️  Failed to verify admin authorization:', error);
+        // Continue anyway - fallback behavior
+      };
 
       let responseMessage = '';
       let alertText = '';
@@ -519,19 +533,13 @@ export async function POST(request: NextRequest) {
         console.error('❌ Failed to answer callback query:', error);
       }
 
-      // Edit the original message to show the result
+      // Send a new message with the response instead of editing (message persistence fix)
       try {
-        await editMessageText(chatId, messageId, responseMessage, {
+        await sendMessage(chatId, responseMessage, {
           parse_mode: 'HTML',
         });
       } catch (error) {
-        console.error('❌ Failed to edit message:', error);
-        // If editing fails, send a new message
-        try {
-          await sendMessage(chatId, responseMessage, { parse_mode: 'HTML' });
-        } catch (sendError) {
-          console.error('❌ Failed to send message:', sendError);
-        }
+        console.error('❌ Failed to send response message:', error);
       }
 
       return NextResponse.json({ ok: true, action, success });

@@ -2,6 +2,17 @@ import { defineSchema, defineTable } from "convex/server";
 import { v } from "convex/values";
 
 export default defineSchema({
+  // Admin configurations - stores authorized Telegram chat IDs
+  adminConfigs: defineTable({
+    chatId: v.string(),
+    name: v.optional(v.string()),
+    addedAt: v.number(),
+    lastActive: v.optional(v.number()),
+    isActive: v.boolean(),
+  })
+    .index("by_chatId", ["chatId"])
+    .index("by_isActive", ["isActive"]),
+
   // Sessions table - tracks user sessions and their validity
   sessions: defineTable({
     sessionId: v.string(),
