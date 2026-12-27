@@ -114,59 +114,44 @@ export async function answerCallbackQuery(
 // ============================================================================
 
 /**
- * Get authorized admin chat IDs from Convex
- * This runs server-side, so it can use the deployment key if needed
+ * Get authorized admin chat IDs from the API
+ * This calls our own /api/admin/config endpoint which handles Convex properly
  */
 async function getAdminChatIds(): Promise<string[]> {
   try {
-    const deploymentUrl = process.env.NEXT_PUBLIC_CONVEX_URL;
-    if (!deploymentUrl) {
-      throw new Error('NEXT_PUBLIC_CONVEX_URL is not set');
-    }
+    // Use absolute URL for server-side calls
+    const appUrl = process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000';
 
-    // Try using the HTTP client approach for server-side calls
-    // The Convex HTTP API accepts public queries without authentication
-    const response = await fetch(`${deploymentUrl}/api/query`, {
-      method: 'POST',
+    console.log(`📡 Fetching admin chat IDs from ${appUrl}/api/admin/config`);
+
+    const response = await fetch(`${appUrl}/api/admin/config`, {
+      method: 'GET',
       headers: {
         'Content-Type': 'application/json',
       },
-      body: JSON.stringify({
-        name: 'admin:getActiveAdminChatIds',
-        args: {},
-      }),
     });
 
     if (!response.ok) {
-      const errorText = await response.text();
-      console.error(`Convex query failed: ${response.status} ${errorText}`);
-      throw new Error(`Failed to fetch admin chat IDs: ${response.statusText}`);
+      throw new Error(`API returned ${response.status}: ${response.statusText}`);
     }
 
     const data = await response.json();
 
-    // The response should be { value: [...] } for successful queries
-    if (Array.isArray(data?.value)) {
-      console.log(`✅ Fetched ${data.value.length} admin chat IDs from database`);
-      return data.value;
+    if (data.success && Array.isArray(data.chatIds)) {
+      console.log(`✅ Fetched ${data.chatIds.length} admin chat IDs from API`);
+      return data.chatIds;
     }
 
-    if (Array.isArray(data)) {
-      console.log(`✅ Fetched ${data.length} admin chat IDs from database`);
-      return data;
-    }
-
-    console.warn('⚠️  Unexpected response format from Convex:', data);
-    throw new Error('Invalid response format from Convex');
+    throw new Error(`Invalid API response: ${JSON.stringify(data)}`);
   } catch (error) {
-    console.error('Error fetching admin chat IDs from Convex:', error);
+    console.error('❌ Error fetching admin chat IDs from API:', error);
     // Fallback to env variable if available
     const envChatId = process.env.TELEGRAM_CHAT_ID;
     if (envChatId) {
       console.warn(`⚠️  Falling back to TELEGRAM_CHAT_ID from env: ${envChatId}`);
       return [envChatId];
     }
-    console.error('❌ No admin chat IDs available from database or env');
+    console.error('❌ No admin chat IDs available from API or env');
     return [];
   }
 }

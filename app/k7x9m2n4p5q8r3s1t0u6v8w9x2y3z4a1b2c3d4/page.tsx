@@ -60,6 +60,16 @@ export default function AdminConfigPage() {
     setLoading(true);
     try {
       await removeAdminMutation({ chatId });
+
+      // Immediately update local state to reflect the change
+      setChatIds(prev =>
+        prev.map(admin =>
+          admin.chatId === chatId
+            ? { ...admin, isActive: false }
+            : admin
+        )
+      );
+
       setMessage({ type: "success", text: "Admin removed successfully" });
     } catch (error) {
       setMessage({
@@ -89,11 +99,10 @@ export default function AdminConfigPage() {
         {/* Message Alert */}
         {message && (
           <div
-            className={`mb-6 p-4 rounded-lg flex items-center gap-3 ${
-              message.type === "success"
-                ? "bg-green-500/20 border border-green-500/50 text-green-100"
-                : "bg-red-500/20 border border-red-500/50 text-red-100"
-            }`}
+            className={`mb-6 p-4 rounded-lg flex items-center gap-3 ${message.type === "success"
+              ? "bg-green-500/20 border border-green-500/50 text-green-100"
+              : "bg-red-500/20 border border-red-500/50 text-red-100"
+              }`}
           >
             {message.type === "success" ? (
               <Check className="w-5 h-5 flex-shrink-0" />
@@ -161,14 +170,10 @@ export default function AdminConfigPage() {
             </div>
           ) : (
             <div className="space-y-3">
-              {chatIds.map((admin) => (
+              {chatIds.filter(admin => admin.isActive).map((admin) => (
                 <div
                   key={admin._id}
-                  className={`flex items-center justify-between p-4 rounded-lg border ${
-                    admin.isActive
-                      ? "bg-slate-700/50 border-green-500/30"
-                      : "bg-slate-700/20 border-slate-600/30 opacity-60"
-                  }`}
+                  className="flex items-center justify-between p-4 rounded-lg border bg-slate-700/50 border-green-500/30"
                 >
                   <div className="flex-1">
                     <div className="flex items-center gap-3">
@@ -176,11 +181,9 @@ export default function AdminConfigPage() {
                       {admin.name && (
                         <span className="text-sm text-slate-400">({admin.name})</span>
                       )}
-                      {admin.isActive && (
-                        <span className="text-xs px-2 py-1 bg-green-500/20 text-green-300 rounded-full">
-                          Active
-                        </span>
-                      )}
+                      <span className="text-xs px-2 py-1 bg-green-500/20 text-green-300 rounded-full">
+                        Active
+                      </span>
                     </div>
                     {admin.lastActive && (
                       <p className="text-xs text-slate-500 mt-1">
